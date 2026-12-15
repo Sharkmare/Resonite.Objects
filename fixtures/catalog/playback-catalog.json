@@ -1,0 +1,116 @@
+{
+ "format": "resonite-code-catalog",
+ "formatVersion": 1,
+ "engineVersion": "2026.12.15.39",
+ "componentBase": {
+  "members": {
+   "persistent": {
+    "kind": "field",
+    "type": "bool",
+    "nonPersistent": true
+   },
+   "UpdateOrder": {
+    "kind": "field",
+    "type": "int"
+   },
+   "Enabled": {
+    "kind": "field",
+    "type": "bool"
+   }
+  }
+ },
+ "components": {
+  "Animator": {
+   "encoded": "[FrooxEngine]FrooxEngine.Animator",
+   "implements": [
+    "ICustomInspector",
+    "IPlayable"
+   ],
+   "members": {
+    "_playback": {
+     "kind": "playback"
+    },
+    "Clip": {
+     "kind": "reference",
+     "target": "IAssetProvider<Animation>"
+    },
+    "Fields": {
+     "kind": "structList",
+     "value": {
+      "kind": "drive",
+      "target": "IField"
+     }
+    }
+   },
+   "complete": true,
+   "methods": {
+    "OnSetupFieldsByName": [
+     "(IButton,ButtonEventData)"
+    ]
+   }
+  },
+  "StaticAnimationProvider": {
+   "encoded": "[FrooxEngine]FrooxEngine.StaticAnimationProvider",
+   "implements": [
+    "AssetProvider<Animation>",
+    "IAssetProvider",
+    "IAssetProvider<Animation>",
+    "IAssetRequester",
+    "ICustomInspector",
+    "IStaticAssetProvider",
+    "StaticAssetProvider<Animation,DummyMetadata,AnimationVariantDescriptor>"
+   ],
+   "members": {
+    "URL": {
+     "kind": "field",
+     "type": "Uri"
+    }
+   },
+   "complete": true
+  },
+  "ValueField<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ValueField",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "IValueSource",
+    "IValueSource<T>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    }
+   },
+   "complete": true
+  }
+ },
+ "nodes": {},
+ "types": {
+  "Animation": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Animation"
+  },
+  "IField": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.IField"
+  },
+  "Uri": {
+   "kind": "value",
+   "encoded": "Uri"
+  },
+  "bool": {
+   "kind": "value",
+   "encoded": "bool"
+  },
+  "float": {
+   "kind": "value",
+   "encoded": "float"
+  },
+  "int": {
+   "kind": "value",
+   "encoded": "int"
+  }
+ }
+}

@@ -53,7 +53,8 @@
         "dotnet/tests/Resonite.Objects.Tests/LayerFixtures.cs",
         "external/Resonite.Assets/fixtures/import_checks/**",
         "dotnet/tests/Resonite.Objects.Tests/MemberFixtures.cs",
-        "dotnet/tests/Resonite.Objects.Tests/DoorFixtures.cs"
+        "dotnet/tests/Resonite.Objects.Tests/DoorFixtures.cs",
+        "dotnet/tests/Resonite.Objects.Tests/PlaybackFixtures.cs"
       ],
       "run": [
         [

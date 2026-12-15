@@ -62,11 +62,12 @@ This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecor
 - an array holds bare values (`SyncArrayBase`); a keyframe array holds `{ Time, Value }` (`SyncLinear`) or `{ Time, Value, LeftTangent, RightTangent }` (`SyncCurve`);
 - a dictionary keys each entry by `Coder<K>.EncodeToString` (an enum by its name, a string as it is, a number by its invariant text) and saves each value as a member (`SyncDictionary`);
 - a list of structures holds one structure per element (`SyncList`);
-- a delegate is `{ Target, Method }`, or `{ Target }` empty for none (`SyncDelegate`); a list of delegates or of types holds each as a member of its own.
+- a delegate is `{ Target, Method }`, or `{ Target }` empty for none (`SyncDelegate`); a list of delegates or of types holds each as a member of its own;
+- a playback is `{ Play, Loop, RawPosition, Speed, MaxError, MaxDeviation }` (`SyncPlayback`): the text's `Position` is `RawPosition`, a part the text leaves out is written as a new playback holds it (`InternalLoad` reads the first four with no default), and `MaxError` and `MaxDeviation` are `DEFAULT_MAX_ERROR`. `Play = true` loads playing from that position.
 
-`MemberRecordEngineTests` holds an object with every one of these kinds equal to the object the engine builds with the members' own calls, and checks each delegate resolved to the method it names.
+`MemberRecordEngineTests` holds an object with every one of these kinds equal to the object the engine builds with the members' own calls, and checks each delegate resolved to the method it names. `PlaybackEngineTests` holds a stopped Animator's playback equal to the one Animator's own properties set, and watches one saved playing advance its clip with world time.
 
-Nothing is left out silently. What version 1 cannot save stops the save with `ObjectSaveException` naming it: a graph with no node set, a node with several operations, a list port, an `external`, a reference into a structure, a dictionary key of several flags, a member kind without a writer.
+Nothing is left out silently. What version 1 cannot save stops the save with `ObjectSaveException` naming it: a graph Resonite.Code does not lower, an impulse into a node with several operations that names none, a list port, an `external`, a reference into a structure, a dictionary key of several flags, a member kind without a writer.
 
 ## Sources
 

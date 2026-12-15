@@ -1,0 +1,5 @@
+{
+ "components": ["Animator", "StaticAnimationProvider", "ValueField<T>"],
+ "nodes": [],
+ "types": ["float", "bool"]
+}

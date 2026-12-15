@@ -24,6 +24,7 @@
     <Compile Include="..\Resonite.Objects.Tests\MemberFixtures.cs" Link="MemberFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\LayerFixtures.cs" Link="LayerFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\DoorFixtures.cs" Link="DoorFixtures.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\PlaybackFixtures.cs" Link="PlaybackFixtures.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(HasEngine)' == 'true'">
     <EngineAssembly Include="FrooxEngine;FrooxEngine.Store;ProtoFlux.Core;ProtoFlux.Nodes.Core;ProtoFlux.Nodes.FrooxEngine;ProtoFluxBindings;Elements.Core;Elements.Data;Elements.Assets;Renderite.Shared;Awwdio;SkyFrost.Base;SkyFrost.Base.Models" />

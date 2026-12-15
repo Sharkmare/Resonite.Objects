@@ -11,6 +11,9 @@ public sealed partial class ObjectRecordWriter
     private const string LinearKey = "LinearKey";
     private const string CurveKey = "CurveKey";
     private static readonly string[] CurveKeyParts = ["Time", "Value", "LeftTangent", "RightTangent"];
+    // A new SyncPlayback's speed, and SyncPlayback.DEFAULT_MAX_ERROR.
+    private const double PlaybackSpeed = 1;
+    private const double PlaybackMaxError = 5;
 
     private DataTreeNode SaveMember(CatalogMember member, Expression value, string id) =>
         member.Kind == MemberKind.Struct ? SaveStructure(member, value, id) : Field(id, EncodeMember(member, value));
@@ -28,6 +31,7 @@ public sealed partial class ObjectRecordWriter
         MemberKind.Array => ArrayValue(member, value),
         MemberKind.StructList => ElementsOf(value, item => SaveMember(member.Value!, item, NewId())),
         MemberKind.Dictionary => DictionaryValue(member, value),
+        MemberKind.Playback => PlaybackValue(value),
         _ => throw new ObjectSaveException($"version 1 cannot save the {member.Kind} member {member.Name}"),
     };
 
@@ -54,6 +58,22 @@ public sealed partial class ObjectRecordWriter
         }
 
         return structure;
+    }
+
+    // InternalLoad has no default for Play, Loop, RawPosition or Speed, so an unset part is written as a new playback holds it.
+    private DataTreeDictionary PlaybackValue(Expression value)
+    {
+        var parts = ((BlockExpression)value).Entries.ToDictionary(entry => ((NameExpression)entry.Key).Name, entry => entry.Value);
+        object Part(string name, string type, object unset) =>
+            parts.TryGetValue(name, out var part) ? ((DataTreeValue)ValueEncoder.Encode(part, type, _catalog)).Value! : unset;
+        var playback = new DataTreeDictionary();
+        playback.Add("Play", new DataTreeValue(Part("Play", "bool", false)));
+        playback.Add("Loop", new DataTreeValue(Part("Loop", "bool", false)));
+        playback.Add("RawPosition", new DataTreeValue(Part("Position", "float", 0.0)));
+        playback.Add("Speed", new DataTreeValue(Part("Speed", "float", PlaybackSpeed)));
+        playback.Add("MaxError", new DataTreeValue(PlaybackMaxError));
+        playback.Add("MaxDeviation", new DataTreeValue(PlaybackMaxError));
+        return playback;
     }
 
     // SyncDictionary.InternalSave: each key as Coder<K>.EncodeToString gives it, each value saved as a member.
