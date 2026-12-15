@@ -6,6 +6,8 @@
 |---|---|
 | `dotnet/src/Resonite.Objects/Saving` | The writer: a checked object to the engine's saved data tree, and the tree to a container. |
 | `dotnet/src/Resonite.Objects/Import/Gltf` | The glTF package writer: one mesh of a glTF file as Resonite Code with its materials and textures, saved through the writer above with the mesh and images as package assets. |
+| `dotnet/src/Resonite.Objects/Reading` | The reader: a saved record to Resonite Code, and the comparison that holds the text's own save to the record. |
+| `dotnet/src/Resonite.Objects/Text` | Literals and names written as Resonite Code text, each parsing back to what it was written from. |
 | `dotnet/src/Resonite.Objects.Cli` | The `resonite-objects` command line. |
 | `dotnet/tests/Resonite.Objects.Tests` | Record layout, value encoding, refusals, container round trips, command line. |
 | `dotnet/tests/Resonite.Objects.EngineTests` | Saved packages loaded in the installed engine, offline, and held to their records. |
@@ -26,6 +28,14 @@
 A `Uri` is stored as `@` and its text and a string starting with `@` gets a second one (`DataTreeValue.UpdateValue`, `PreprocessString`); the package importer finds the URLs it rewrites by that prefix.
 
 **glTF packages** (`GltfPackageWriter`) run before step 1. The mesh is converted by Resonite.Assets (`GltfToMesh`) and written to the package with every image a material samples. Then each glTF material becomes the Resonite Code of the component that holds what its author wrote (`GltfMaterialText`), from the glTF 2.0 defaults where the file leaves a value out. The object text goes through the same check and writer as any other object. Each rule is keyed by the Resonite.Assets finding id it avoids (`GltfFindings`); `GltfPackageOptions.LeaveAtEngineDefault` turns a rule off. Where no component can hold the file's value, `GltfPackageException` names the reason and the id that accepts the loss.
+
+**Reading** (`RecordReader`) is the writer run backwards, against the same catalog:
+- every saved id is indexed to the slot, component, member or list item it names;
+- each component type is decoded from the type table, and its saved type version is held to the catalog's;
+- every value is read by its catalog type;
+- the text is laid out, with an `as` name on each element something points at.
+
+`RecordEquality.ReadAndSaveAgain` saves the text through the checker and writer with the record's own header. It then compares the two trees with each id replaced by its order of first appearance; anything else that differs is a difference.
 
 Nothing is left out silently. What version 1 cannot save (a graph, an `external`, a reference into a structure, a member kind without a writer) stops the save with `ObjectSaveException` naming it.
 

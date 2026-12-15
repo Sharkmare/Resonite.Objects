@@ -1,6 +1,7 @@
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
 using Resonite.Objects.Import.Gltf;
+using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
 
 namespace Resonite.Objects.Cli;
@@ -18,6 +19,7 @@ public static class Program
                                 [--catalog CATALOG.json] [--object NAME]
           resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--mesh INDEX] [--text OUT.rcode]
+          resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
 
         save   checks the file and saves its object (or the one --object names) as a ResonitePackage or a
                BRSON record. PROFILE.json is the engine version and feature flags the record is written for;
@@ -27,6 +29,9 @@ public static class Program
                renderer hold what the file's author wrote. --leave names import findings to write as if the file
                said nothing about them, which is also how a refused material is accepted with that part left out.
                --text writes the object as Resonite Code too. Exit 0: written; 1: refused or does not check; 2: misuse.
+        read   writes a saved object record as Resonite Code (to --out, or to the output), after saving the text
+               again with the record's own header and finding it the same record but for ids. Exit 0: read; 1: the
+               record holds what the text cannot say, or the text does not save back the same; 2: misuse.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -45,6 +50,7 @@ public static class Program
             {
                 "save" => RunSave(arguments[1..], output),
                 "import-gltf" => RunImportGltf(arguments[1..], output),
+                "read" => RunRead(arguments[1..], output),
                 _ => throw new UsageException($"unknown command {arguments[0]}"),
             };
         }
@@ -54,7 +60,7 @@ public static class Program
             errors.WriteLine(Usage);
             return Misuse;
         }
-        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException)
+        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or RecordReadException)
         {
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return FoundErrors;
@@ -159,6 +165,63 @@ public static class Program
             File.WriteAllText(textPath, result.Text);
         output.WriteLine($"wrote {outPath}");
         return Saved;
+    }
+
+    private static int RunRead(string[] arguments, TextWriter output)
+    {
+        string? source = null, outPath = null, catalogPath = null;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case var option when option.StartsWith("--", StringComparison.Ordinal):
+                    throw new UsageException($"unknown option {option}");
+                default:
+                    if (source is not null)
+                        throw new UsageException("read takes one file");
+                    source = arguments[index];
+                    break;
+            }
+        }
+
+        if (source is null)
+            throw new UsageException("read needs a file");
+        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
+        if (string.IsNullOrEmpty(catalogPath))
+            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+        Resonite.Assets.DataTrees.DataTreeDictionary record;
+        try
+        {
+            record = ObjectSaver.FormatFor(source) == SaveFormat.Package
+                ? ReadPackage(source)
+                : Resonite.Assets.DataTrees.DataTreeFile.Read(source);
+        }
+        catch (ObjectSaveException exception)
+        {
+            throw new UsageException(exception.Message);
+        }
+
+        var readBack = RecordEquality.ReadAndSaveAgain(record, Catalog.Load(catalogPath));
+        if (readBack.Differences.Count > 0)
+        {
+            foreach (string difference in readBack.Differences)
+                output.WriteLine($"{source}: saved again, {difference}");
+            return FoundErrors;
+        }
+
+        if (outPath is null)
+            output.Write(readBack.Text);
+        else
+            File.WriteAllText(outPath, readBack.Text);
+        return Saved;
+    }
+
+    private static Resonite.Assets.DataTrees.DataTreeDictionary ReadPackage(string path)
+    {
+        using var package = Resonite.Assets.Packages.ResonitePackage.Open(path);
+        return package.ReadMainTree();
     }
 
     private static string Value(string[] arguments, ref int index)

@@ -4,6 +4,7 @@
 
 - **Milestone 1: slots to BRSON.** An object text of slots and components, checked by Resonite.Code, saved as a BRSON record or a ResonitePackage that Resonite.Assets reads back unchanged.
 - **Engine tests.** Every example package loaded in the installed engine, offline, and held to its record: slot tree, component types, references landing on the right member, and the effect of what was wired after frames run.
+- **Read back, slots and components.** A saved record turned into Resonite Code that saves back to the same record, proven again in the engine by comparing what it saves of both.
 - **glTF materials in a package.** One unskinned glTF mesh written as a package whose materials, textures and renderer follow the file where the engine's import does not (the Resonite.Assets findings with package route `format-can`), each proven in the engine.
 
 ## Next
@@ -11,5 +12,15 @@
 - **ProtoFlux in saved records.** Save the graphs of an object: nodes as components, wires as references, with the feature flags that keep the engine from running its legacy converters on them.
 - **Externals.** Resolve an `external` at install time instead of refusing it.
 - **Import into a package.** Bring the rest of a model into the package: the node tree with its transforms, skins and their bone slots, every mesh and image, animations, and FBX and `.blend`. A metallic-roughness texture needs Resonite.Assets to repack it into Resonite's layout before a material can use it.
-- **Read back.** Turn a saved record into Resonite Code text.
+- **Read back graphs.** Write the ProtoFlux nodes of a record as graphs instead of refusing them. This needs the catalog's node encodings (Resonite.Code's generated catalog), and it reads records the engine saved with that catalog.
+- **UIX.** A declarative UIX model and builder that writes canvases, layouts and controls into records and packages, ported from our internal EX0Link mod.
+- **Animated atlases.** An animated image as an object: AtlasInfo and UVAtlasAnimator timed by an Animator playing an AnimX clip, each frame at its own delay; a world-time driver as an option. A world form on a quad and a UIX form on a RawImage.
+- **HTML to UIX.** A module users opt into that turns an HTML page into UIX through the builder, with its measured limits and its diff check.
+- **Layered animation.** Additive and override layers with masks and blend weights, as a generic mechanism with neutral fixtures.
+- **Particle systems.** A model, builder and presets for PhotonDust effects, each preset proven on the offline engine.
+- **Avatar setup.** A full avatar written as a record or package: biped rig, IK, measured references, dynamic bones, blendshape drives, context menu and materials, on neutral fixtures.
+- **Relational bone mapping.** A humanoid mapped from the skeleton's structure and relations as well as its bone names.
+- **Finger curls without clipping.** Finger poses fitted to the avatar's own geometry so fingers close without passing through each other or the palm.
+- **Avatar materials.** Change an avatar's shaders, textures and values, keeping every value as the user set it.
+- **Avatars from Unity packages.** Find an avatar and its setup in a Unity package scene or prefab and build the Resonite avatar from it.
 - **Python and Rust ports**, held to the same tests.

@@ -63,6 +63,28 @@ Where no component can hold what the file says, the writer refuses with the exac
 
 This version writes one unskinned mesh at the object's root. A skinned mesh is refused, and the warnings name what the package leaves out: other meshes, animations, cameras, lights, node transforms, images no written material samples.
 
+## Reading a record back as text
+
+`resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]`
+
+`read` writes the object of a saved record as Resonite Code:
+- the slot tree, with the slot properties that differ from a new slot's;
+- every component, with every member the record holds;
+- a reference written against an `as` name the text gives the element it lands on.
+
+A dynamic variable space or variable holding exactly what `space` or `var` writes reads back in that form. Before it writes anything, `read` saves the text again with the record's own header and compares the two records. The only difference allowed is the ids, which the engine assigns again on every save.
+
+Whatever the text cannot say stops the read, listed together:
+- a component or member the catalog does not have;
+- a type saved at another version than the catalog's;
+- a reference to an element outside the record, or to an item of a list;
+- a value with no literal (NaN, a URL saved as a plain string);
+- a member kind the language does not write yet (delegates, arrays, dictionaries).
+
+A record the engine saved holds every member of every component, so reading one needs a catalog that lists them all. That is the catalog Resonite.Code generates from an install, not the test catalog.
+
+Exit codes: 0 read, 1 refused or not saved back the same, 2 misuse.
+
 ## Layout
 
 | Path | Contents |
@@ -90,6 +112,8 @@ dotnet test dotnet/Resonite.Objects.slnx
 ```
 
 The unit tests save every example and the test objects, read each container back with Resonite.Assets and hold the record to the engine's layout.
+
+The reader is held to the same round trip in the unit tests and in the engine. The engine loads an original package and the package saved from its read-back text, saves each loaded object, and the two saves may differ only in their ids.
 
 The engine tests (`dotnet/tests/Resonite.Objects.EngineTests`) load every example package in the installed engine's own `World`, offline: no renderer, network, cloud session or audio device. After frames run they hold what the engine built to the record (slot tree, component types in order, every reference on the element it names) and read values the running engine holds, such as a `ValueCopy` that has copied. For each import finding a glTF package avoids, they load the package written from that finding's Resonite.Assets fixture and read the component the engine built, once following the file and once with the finding left at the engine default; the two must differ. They prove what the engine loads, not how it renders. They are compiled against and loaded from the install's `Headless` folder (`RESONITE_DIR`, default the Steam install); without one each reports Skipped. Nothing of the engine is copied into this repository or beside the tests.
 
