@@ -109,6 +109,47 @@ public class GltfPackageEngineTests(OfflineEngineFixture fixture)
         WithLoaded(path, root => Assert.Null(root.GetComponentInChildren<PBS_Metallic>().MetallicMap.Target));
     }
 
+    // The engine's MeshX encoder is deterministic, so a package mesh must re-encode to its own bytes.
+    [Theory]
+    [InlineData("morph_target_weights")]
+    [InlineData("alpha_modes")]
+    [InlineData("second_uv_set")]
+    public void A_package_mesh_is_the_bytes_the_engine_writes_for_that_mesh(string fixture) =>
+        AssertEngineMeshBytes(GltfFixtures.Write(fixture, GltfCatalog, Profile).Path);
+
+    // The fixtures' meshes encode the same either way, a regular grid tells the encoders apart.
+    [Theory]
+    [InlineData(8)]
+    [InlineData(64)]
+    [InlineData(256)]
+    public void A_grid_mesh_is_encoded_as_the_engine_encodes_it(int points)
+    {
+        var mesh = new Elements.Assets.MeshX();
+        new Elements.Assets.Grid(mesh.AddSubmesh<Elements.Assets.TriangleSubmesh>(), new int2(points, points), false).Update();
+        var plain = new MemoryStream(mesh.SaveToArray(Elements.Assets.MeshX.Encoding.Plain));
+        byte[] written = Resonite.Assets.Meshes.MeshXFormat.ToArray(Resonite.Assets.Meshes.MeshXFormat.Read(plain));
+        Assert.Equal(GltfEngineReads.EngineMeshBytes(written), written);
+    }
+
+    private static void AssertEngineMeshBytes(string path)
+    {
+        try
+        {
+            using var package = Resonite.Assets.Packages.ResonitePackage.Open(path);
+            var meshes = package.AssetSignatures.Where(signature => GltfEngineReads.IsMeshX(package.ReadAsset(signature))).ToList();
+            Assert.NotEmpty(meshes);
+            foreach (string signature in meshes)
+            {
+                byte[] written = package.ReadAsset(signature);
+                Assert.Equal(GltfEngineReads.EngineMeshBytes(written), written);
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     private void Twice<T>(string finding, string fixture, Func<Slot, T> read, Func<System.Text.Json.Nodes.JsonObject, T> authored, Func<System.Text.Json.Nodes.JsonObject, T> engineDefault)
     {
         var file = GltfFixtures.Json(fixture);
@@ -184,6 +225,12 @@ internal static class GltfEngineReads
             Assert.True(url is not null && Resonite.Assets.Packages.PackageLayout.SignatureFromUrl(url.ToString()) is { } signature && opened.HasAsset(signature),
                 $"{url} is not an asset of the package");
     }
+
+    // MeshX.SaveToStream opens with BinaryWriter.Write(MAGIC_STRING): its length, then "MeshX".
+    internal static bool IsMeshX(byte[] asset) => asset.Length > 6 && asset[0] == 5 && asset.AsSpan(1, 5).SequenceEqual("MeshX"u8);
+
+    internal static byte[] EngineMeshBytes(byte[] meshX) =>
+        new Elements.Assets.MeshX(new MemoryStream(meshX)).SaveToArray(Elements.Assets.MeshX.Encoding.LZ4);
 
     internal static TextureWrapMode Wrap(int code) => code switch { 33071 => TextureWrapMode.Clamp, 33648 => TextureWrapMode.Mirror, _ => TextureWrapMode.Repeat };
 }
