@@ -3,6 +3,14 @@
  "formatVersion": 1,
  "engineVersion": "2026.12.15.39",
  "note": "A subset of the catalog Resonite.Code's catalog generator writes from the installed build: every PhotonDust component except the legacy converters that upgrade old worlds, plus UnlitMaterial and StaticTexture2D, and the types their members use. ParticleEngineTests holds every entry to the installed engine.",
+ "source": {
+  "generator": "Resonite.Code catalog generator",
+  "generatorCommit": "b36214f",
+  "engineVersion": "2026.12.15.39",
+  "components": "every component whose encoded name contains [PhotonDust], less names matching ^Legacy, Adapter$ or Converter$, plus UnlitMaterial and StaticTexture2D",
+  "types": "every type named in those components' member types and target types, and in componentBase",
+  "copiedAsIs": "componentBase and each chosen component and type entry are the generator's output unchanged; nodes is empty"
+ },
  "types": {
   "AngleMultiplier": {
    "kind": "enum",

@@ -172,7 +172,7 @@ The presets are `fire`, `smoke`, `sparks`, `magic`, `dust` and `trails`. Each dr
 
 `ParticleEffectReader` reads a checked object back into a `ParticleEffect`. It finds the system and follows its wiring wherever the components sit, so it reads the engine helper's one-slot layout as well as the writer's. A member kind the model does not hold yet is refused by name: a structure (`SimulationSpace`, a force's `OverrideForceSpace`, a sub-emitter's `Parameters`, `ColorListInitializer.Colors`), or an array (the gradient modules' keys). The Resonite Code writer refuses those kinds too, so an effect cannot use them yet.
 
-[fixtures/catalog/particle-catalog.json](fixtures/catalog/particle-catalog.json) holds every PhotonDust component of the tested build, except the legacy converters that upgrade old worlds, plus the material and texture the presets use.
+[fixtures/catalog/particle-catalog.json](fixtures/catalog/particle-catalog.json) holds every PhotonDust component of the tested build, except the legacy converters that upgrade old worlds, plus the material and texture the presets use. Its `source` header names the generator commit and engine version it was cut from, and the selection, so the next cut can be made the same way.
 
 ## Layout
 
