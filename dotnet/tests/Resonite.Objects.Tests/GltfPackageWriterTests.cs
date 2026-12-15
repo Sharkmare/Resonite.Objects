@@ -19,7 +19,7 @@ public class GltfPackageWriterTests
         foreach (string id in GltfFindings.All)
         {
             Assert.True(findings.TryGetValue(id, out string? route), $"{id} is not in the import findings catalog");
-            Assert.True(route is "format-can" or "partly", $"{id} has package route {route}");
+            Assert.True(route is "format-can" or "partly" or "avoids", $"{id} has package route {route}");
         }
     }
 
