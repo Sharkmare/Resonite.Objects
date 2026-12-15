@@ -1,6 +1,6 @@
 namespace Resonite.Objects.Hands;
 
-/// <summary>FrooxEngine.HandPoser on a skeleton at rest: its coordinate compensation and the rotation OnCommonUpdate drives onto each finger bone.</summary>
+/// <summary>FrooxEngine.HandPoser on a skeleton at rest: its coordinate compensation and per-bone rotation.</summary>
 public sealed class HandPoserModel
 {
     // FingerSegment.IsValidSegment: a slot at its parent's origin is not a segment.
@@ -36,7 +36,7 @@ public sealed class HandPoserModel
 
     public Quat CoordinateCompensation(int bone) => compensation[bone];
 
-    /// <summary>The local rotation OnCommonUpdate writes onto each driven bone; metacarpals move only while PoseMetacarpals is set and the source tracks them.</summary>
+    /// <summary>The local rotation OnCommonUpdate writes per bone, metacarpals only under PoseMetacarpals.</summary>
     public Dictionary<int, Quat> Drive(FingerPose pose, bool sourceTracksMetacarpals = true)
     {
         var local = new Dictionary<int, Quat>();
@@ -54,7 +54,7 @@ public sealed class HandPoserModel
             }
             Quat handSpace = handCompensation * pose.Rotations[joint];
             int parent = skeleton.Bones[bone].Parent;
-            // segmentRoot.SpaceRotationToLocal(rotation, root): the parent's current rotation, already posed for a finger bone.
+            // segmentRoot.SpaceRotationToLocal(rotation, root): the parent's rotation, already posed for a finger.
             Quat parentGlobal = parent >= 0 ? skeleton.GlobalRotation(parent, local) : Quat.Identity;
             Quat rootGlobal = skeleton.GlobalRotation(root, local);
             local[bone] = parentGlobal.Inverted * (rootGlobal * handSpace) * compensation[bone];
@@ -103,7 +103,7 @@ public sealed class HandPoserModel
                 metacarpals++;
             }
         }
-        // OnAwake sets PoseMetacarpals; ComputeCoordinateCompensation changes it only for a hand with metacarpals.
+        // HandPoser.OnAwake sets PoseMetacarpals, which compensation changes only for a hand with metacarpals.
         PoseMetacarpals = true;
         if (metacarpals == 0)
             return;
@@ -146,7 +146,7 @@ public sealed class HandPoserModel
             : Quat.LookRotation(localForward, localUp).Inverted;
     }
 
-    // FingerSegment.GetNeighborSegment: parents upward, the only child downward, skipping slots at their parent's origin.
+    // FingerSegment.GetNeighborSegment: parents up, the only child down, skipping zero-offset slots.
     private int? Neighbour(int bone, bool upwards)
     {
         int? current = bone;

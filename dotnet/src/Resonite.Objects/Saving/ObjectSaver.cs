@@ -28,7 +28,7 @@ public static class ObjectSaver
         var other => throw new ObjectSaveException($"an object is saved as {PackageExtension} or {BrsonExtension}, not {other}"),
     };
 
-    // LowerGraphs replaces Resonite.Code's own lowering and layout of the object's graphs, for a test that writes a node set by hand.
+    // LowerGraphs replaces Resonite.Code's lowering and layout, for a test that writes a node set by hand.
     public static SaveOutcome Build(string source, Catalog catalog, SaveProfile profile, string? objectName = null,
         Func<ObjectModel, IReadOnlyDictionary<GraphDeclaration, LayoutResult>>? lowerGraphs = null)
     {

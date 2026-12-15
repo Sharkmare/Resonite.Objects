@@ -18,7 +18,7 @@ using IDrive = FrooxEngine.ProtoFlux.CoreNodes.IDrive;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>The written GraphFixtures graph saves, once loaded, as the engine saves it built with the ProtoFlux tool's calls.</summary>
+/// <summary>The written GraphFixtures graph, once loaded, saves as the one the ProtoFlux tool's calls build.</summary>
 // PROTOFLUX_PROBE_OUT names a file to keep the engine-built save in as JSON.
 [Collection(OfflineEngineCollection.Name)]
 public class GraphRecordEngineTests(OfflineEngineFixture fixture)
@@ -112,7 +112,7 @@ public class GraphRecordEngineTests(OfflineEngineFixture fixture)
     }
 }
 
-// Engine types kept out of the test class, which xUnit reflects over before the engine's resolvers run.
+// Engine types stay out of the test class, which xUnit reflects over before the resolvers run.
 internal static class ProbeGraph
 {
     public static object Build(World world, IReadOnlyDictionary<string, (double X, double Y, double Z)> positions)

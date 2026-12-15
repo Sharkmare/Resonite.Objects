@@ -8,7 +8,7 @@ namespace Resonite.Objects.Uix;
 /// <summary>What was written: the UI as Resonite Code, the checker's result and the saved record.</summary>
 public sealed record UixResult(string Text, CheckResult Check, DataTreeDictionary Tree);
 
-/// <summary>Saves a UI spec as an object: written as Resonite Code, then saved through the checker and the record writer.</summary>
+/// <summary>Saves a UI spec as an object, written as Resonite Code then saved through the checker.</summary>
 public static class UixObjectWriter
 {
     public static UixResult Build(UixDocument document, Catalog catalog, SaveProfile profile)

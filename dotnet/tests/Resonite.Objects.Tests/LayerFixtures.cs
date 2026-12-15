@@ -5,8 +5,7 @@ using Resonite.Objects.AnimationLayers;
 
 namespace Resonite.Objects.Tests;
 
-// A neutral three-bone arm and clips made here, and the pose a layer stack must give, computed from the clips with
-// System.Numerics, apart from anything the writer or the engine computes.
+// The pose a layer stack must give, computed with System.Numerics, not by the writer or engine.
 internal static class LayerFixtures
 {
     public const string Space = "Arm";
@@ -28,7 +27,7 @@ internal static class LayerFixtures
         Rotation("Wrist", AxisAngle(1, 0, 0, 10), AxisAngle(1, 0, 0, 35)),
         Vector("Elbow", "Position", new Float3(0, 0.3f, 0), new Float3(0, 0.32f, 0)));
 
-    // Override: the shoulder whole, the elbow's rotation at half weight. The wrist is in the clip and out of the mask.
+    // The wrist is in the clip and out of the mask, so the mask must hold it back.
     public static Animation ReachClip() => Clip("Reach",
         Rotation("Shoulder", AxisAngle(1, 0, 0, 60), AxisAngle(1, 0, 0, 80)),
         Rotation("Elbow", AxisAngle(0, 1, 0, 45), AxisAngle(0, 1, 0, 90)),
@@ -37,8 +36,7 @@ internal static class LayerFixtures
 
     public static readonly Dictionary<string, float> ReachMask = new() { ["Shoulder"] = 1f, ["Elbow.Rotation"] = 0.5f };
 
-    // Override over the base on the wrist, and over Reach on the shoulder at half weight. Its wrist track comes first:
-    // the refusal tests replace track 0 with a wrongly typed wrist rotation.
+    // The wrist track comes first because the refusal tests replace track 0 with a wrongly typed one.
     public static Animation BraceClip() => Clip("Brace",
         Rotation("Wrist", AxisAngle(0, 1, 0, -40), AxisAngle(0, 1, 0, -20)),
         Rotation("Shoulder", AxisAngle(0, 1, 0, 20), AxisAngle(0, 1, 0, 40)));
@@ -83,7 +81,7 @@ internal static class LayerFixtures
             _ => (below.Position, below.Rotation, Vector3.Lerp(below.Scale, ToVector(Sample((CurveTrack<Float3>)track, time)), weight)),
         };
 
-    // The fixture clips are sampled at their keyframe times only, where every sampler returns the key itself.
+    // Sampled at keyframe times only, where every sampler returns the key itself.
     private static T Sample<T>(CurveTrack<T> track, float time) =>
         track.Keyframes.SingleOrDefault(key => key.Time == time) is var key && key.Time == time
             ? key.Value

@@ -5,7 +5,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
 
-/// <summary>Members as ISyncMember.Save saves them: a SyncElement as { ID, Data }, a SyncObject as a Worker, { ID, members }.</summary>
+/// <summary>Members as ISyncMember.Save saves them: SyncElement as { ID, Data }, SyncObject as { ID, members }.</summary>
 public sealed partial class ObjectRecordWriter
 {
     private const string LinearKey = "LinearKey";
@@ -44,7 +44,7 @@ public sealed partial class ObjectRecordWriter
         return list;
     }
 
-    // Only the members the text sets: Worker.Load skips absent members, so the rest keep the structure's defaults.
+    // Only the members the text sets, because Worker.Load leaves an absent member at its default.
     private DataTreeDictionary SaveStructure(CatalogMember member, Expression value, string id)
     {
         var members = _catalog.SyncObjectMembers(member.Type!)
@@ -60,7 +60,7 @@ public sealed partial class ObjectRecordWriter
         return structure;
     }
 
-    // InternalLoad has no default for Play, Loop, RawPosition or Speed, so an unset part is written as a new playback holds it.
+    // SyncPlayback.InternalLoad defaults no part, so an unset one is written as a new playback holds it.
     private DataTreeDictionary PlaybackValue(Expression value)
     {
         var parts = ((BlockExpression)value).Entries.ToDictionary(entry => ((NameExpression)entry.Key).Name, entry => entry.Value);
@@ -76,7 +76,7 @@ public sealed partial class ObjectRecordWriter
         return playback;
     }
 
-    // SyncDictionary.InternalSave: each key as Coder<K>.EncodeToString gives it, each value saved as a member.
+    // SyncDictionary.InternalSave: keys as Coder<K>.EncodeToString gives them, values saved as members.
     private DataTreeDictionary DictionaryValue(CatalogMember member, Expression value)
     {
         var dictionary = new DataTreeDictionary();
@@ -85,7 +85,7 @@ public sealed partial class ObjectRecordWriter
         return dictionary;
     }
 
-    // Coder<K>.EncodeToString: an enum by its name (Enums.AsString), anything else by its invariant ToString.
+    // Coder<K>.EncodeToString: an enum by name (Enums.AsString), anything else by invariant ToString.
     private string DictionaryKey(Expression key, string keyType)
     {
         if (_catalog.FindType(keyType) is { Kind: TypeKind.Enum })
@@ -109,7 +109,7 @@ public sealed partial class ObjectRecordWriter
 
     private static double Number(LiteralExpression literal) => literal.Value is decimal whole ? (double)whole : (double)literal.Value!;
 
-    // SyncType.InternalSave: SaveControl.SaveType, the type's index in the record's type table, or -1 for none.
+    // SyncType.InternalSave: the type's index in the record's type table (SaveControl.SaveType), or -1.
     private DataTreeValue TypeValue(Expression value) => value switch
     {
         LiteralExpression { Kind: LiteralKind.Null } => new DataTreeValue(-1),
@@ -133,7 +133,7 @@ public sealed partial class ObjectRecordWriter
         return saved;
     }
 
-    // SyncArrayBase.InternalSave gives an element no id of its own; SyncLinear and SyncCurve save a keyframe by its parts.
+    // SyncLinear and SyncCurve save each keyframe as its parts, with no id of its own (SyncArrayBase).
     private DataTreeList ArrayValue(CatalogMember member, Expression value)
     {
         var (name, arguments) = TypeText.Split(member.Type!);

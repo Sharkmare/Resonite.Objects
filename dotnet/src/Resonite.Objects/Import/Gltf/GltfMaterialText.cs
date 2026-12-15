@@ -3,7 +3,7 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Gltf;
 
-/// <summary>A texture a material samples: one StaticTexture2D per glTF texture and use, since a normal map is flagged.</summary>
+/// <summary>One StaticTexture2D per glTF texture and use, because a normal map is flagged.</summary>
 internal readonly record struct TextureUse(int Texture, bool NormalMap);
 
 /// <summary>One glTF material as the Resonite Code of a material component holding what its author wrote.</summary>
@@ -11,7 +11,7 @@ internal sealed class GltfMaterialText
 {
     private const string AlbedoSlot = "Albedo", EmissionSlot = "EmissionMap", NormalSlot = "NormalMap", OcclusionSlot = "OcclusionMap", MetallicSlot = "MetallicMap";
 
-    /// <summary>A UV transform; v runs flipped from glTF's, so its v offset becomes 1 - offset - scale.</summary>
+    /// <summary>A UV transform whose v offset becomes `1 - offset - scale`, as v runs flipped from glTF's.</summary>
     private readonly record struct MapTransform(float OffsetX, float OffsetY, float ScaleX, float ScaleY)
     {
         public static readonly MapTransform Identity = new(0, 0, 1, 1);
@@ -37,7 +37,7 @@ internal sealed class GltfMaterialText
         _refusals = refusals;
     }
 
-    /// <summary>The component line, `Type as id { ... }`. A material the file leaves out is glTF's default material.</summary>
+    /// <summary>The component line `Type as id { ... }`, glTF's default material when the file has none.</summary>
     public static string Write(JsonElement? material, string label, string id, GltfPackageOptions options, Func<TextureUse, string?> textureId, List<string> refusals) =>
         new GltfMaterialText(material, label, options, textureId, refusals).Write(id);
 
@@ -86,7 +86,7 @@ internal sealed class GltfMaterialText
         if (_options.Follows(GltfFindings.MetallicRoughnessFactors))
         {
             Set("Metallic", Float(Number(pbr, "metallicFactor") ?? 1));
-            // glTF's roughness is perceptual roughness, and Resonite's smoothness is one minus it, as Unity's Standard shader.
+            // Resonite's smoothness is one minus glTF's perceptual roughness, as in Unity's Standard shader.
             Set("Smoothness", Float(1 - (Number(pbr, "roughnessFactor") ?? 1)));
         }
         float[] emissive = Numbers(_material, "emissiveFactor") ?? [0, 0, 0];
@@ -148,7 +148,7 @@ internal sealed class GltfMaterialText
         Set("Sidedness", doubleSided ? "Double" : "Front");
     }
 
-    // glTF BLEND is the over operator on the whole shaded colour, which is BlendMode Alpha; Transparent keeps the specular.
+    // glTF BLEND fades the whole shaded colour like BlendMode Alpha, where Transparent keeps the specular.
     private void WriteBlendMode(string alphaMode, float alphaCutoff)
     {
         if (!_options.Follows(GltfFindings.AlphaMode))
@@ -189,8 +189,7 @@ internal sealed class GltfMaterialText
     {
         if (info is null)
             return;
-        // Resonite reads metallic from red and smoothness from alpha; glTF packs metal in blue and roughness in green.
-        // The repacked image is Resonite.Assets' conversion, so until it exists the map is refused, not misread.
+        // glTF packs metal and roughness unlike Resonite, so the map is refused (docs/gltf-import.md).
         if (_options.Follows(GltfFindings.MetallicRoughnessTexture))
             Refuse(GltfFindings.MetallicRoughnessTexture, null, "it has a metallicRoughnessTexture, which needs repacking into Resonite's metallic map layout (metallic in red, smoothness in alpha) before a material can use it");
     }

@@ -1,6 +1,6 @@
 namespace Resonite.Objects.Avatars.BoneMapping;
 
-/// <summary>The body bones a BipedRig maps, with the names and numbers of the engine's BodyNode (Renderite.Shared).</summary>
+/// <summary>The body bones a BipedRig maps, named and numbered as Renderite.Shared.BodyNode.</summary>
 public enum BipedBone
 {
     Hips = 5, Spine = 6, Chest = 7, UpperChest = 8, Neck = 9, Head = 10, Jaw = 11, LeftEye = 12, RightEye = 13,
@@ -78,7 +78,7 @@ public static class BipedBones
         _ => throw new ArgumentException($"{kind} has no sided bone"),
     };
 
-    /// <summary>The BodyNode of a finger joint; the thumb has no Intermediate.</summary>
+    /// <summary>The BodyNode of a finger joint, where a thumb has no Intermediate.</summary>
     public static BipedBone FingerBone(Finger finger, FingerSegment segment, Side side)
     {
         if (finger == Finger.Thumb && segment == FingerSegment.Intermediate)

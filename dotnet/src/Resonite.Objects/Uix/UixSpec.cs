@@ -5,7 +5,7 @@ using Resonite.Objects.Text;
 
 namespace Resonite.Objects.Uix;
 
-// Where the mod warns and builds on, a saved object is refused, so every problem is collected and thrown at once.
+// A saved object is refused where the mod would warn and build on, so all problems are thrown at once.
 /// <summary>Reads a UI spec in the vocabulary of our internal EX0Link mod's buildUIX (docs/uix.md).</summary>
 public static class UixSpec
 {
@@ -384,7 +384,7 @@ public static class UixSpec
             }
         }
 
-        // A sheet name, or an object whose "$use" names sheets merged in first; later keys win.
+        // A sheet name, or an object whose "$use" names sheets merged in first, later keys winning.
         private JsonObject? Style(JsonNode style, string label)
         {
             var merged = new JsonObject();

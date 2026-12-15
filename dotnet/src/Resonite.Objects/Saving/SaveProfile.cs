@@ -3,7 +3,7 @@ using Resonite.Assets.DataTrees;
 
 namespace Resonite.Objects.Saving;
 
-/// <summary>A saved record's engine version and feature flags; without a flag, legacy converters load it.</summary>
+/// <summary>A saved record's engine version and feature flags, without which legacy converters load it.</summary>
 public sealed record SaveProfile(string VersionNumber, IReadOnlyList<KeyValuePair<string, int>> FeatureFlags)
 {
     public static SaveProfile Load(string path)

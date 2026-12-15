@@ -12,7 +12,7 @@ using AssetsTree = Resonite.Assets.DataTrees.DataTreeDictionary;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>A UI saved from its spec is the UI the engine's own UIBuilder makes from it, and the engine lays it out as the spec says.</summary>
+/// <summary>A UI saved from its spec is the one the engine's UIBuilder makes, laid out as the spec says.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class UixEngineTests(OfflineEngineFixture fixture)
 {
@@ -119,7 +119,7 @@ public class UixEngineTests(OfflineEngineFixture fixture)
         Assert.NotEmpty(RecordEquality.Differences(engineBuilt, Written(changed)));
     }
 
-    // Loaded and laid out, each row is inset by the stack's padding on its own side, its preferred height, one spacing apart.
+    // Loaded and laid out, rows are inset by the stack's padding, at preferred height, one spacing apart.
     [Fact]
     public void The_rows_lay_out_at_the_sizes_the_spec_gives()
     {
@@ -143,7 +143,7 @@ public class UixEngineTests(OfflineEngineFixture fixture)
     }
 
 #if FONTS
-    // A text of the loaded object lays out with its own font chain exactly as a text UIBuilder makes with the world's default font.
+    // A loaded text lays out with its own font chain exactly as a UIBuilder text with the default font.
     [Fact]
     public void The_loaded_text_has_its_own_font_and_lays_out_as_the_world_default()
     {
@@ -231,7 +231,7 @@ public class UixEngineTests(OfflineEngineFixture fixture)
     }
 }
 
-/// <summary>The default fonts served from local files, and a text's laid-out width as Text.PrepareCompute lays it out.</summary>
+/// <summary>The default fonts served from local files, and a text's width as Text.PrepareCompute lays it out.</summary>
 internal static class UixFonts
 {
     public const string Sample = "Silvally types 0123456789";
@@ -250,7 +250,7 @@ internal static class UixFonts
         return canvas;
     }
 
-    // resdb fonts only the cloud serves: each StaticFont whose URL hash names a file here is imported into the LocalDB and pointed at it.
+    // Only the cloud serves resdb fonts, so each StaticFont with a local file is pointed at the LocalDB.
     public static void Serve(OfflineEngine engine, string directory)
     {
         var filesByHash = System.IO.Directory.EnumerateFiles(directory)
@@ -287,14 +287,14 @@ internal readonly record struct RowRect(float Left, float Width, float Height, f
 
 internal static class UixLayout
 {
-    // The rows are the stack's children, in order; spec ids name them only in the text.
+    // The rows are the stack's children in order, as spec ids name them only in the text.
     public static List<RowRect> RowRects(Slot root) => root.GetComponentInChildren<VerticalLayout>().Slot.Children
         .Select(slot => slot.GetComponent<RectTransform>().LocalComputeRect)
         .Select(rect => new RowRect(rect.xmin, rect.width, rect.height, rect.ymax, rect.ymin))
         .ToList();
 }
 
-// The writer's two choices are stated here in engine terms: the backstop only when asked, the text assets in the holder.
+// In engine terms: a backstop only when asked, and the text assets in the holder, as the writer does.
 /// <summary>A UI spec built with the engine's own UIBuilder, element by element as buildUIX builds it.</summary>
 internal static class UixEngineTwin
 {
@@ -1128,7 +1128,7 @@ internal static class UixEngineTwin
 
         private static Alignment Align(JsonNode node) => Enum.Parse<Alignment>(UixValues.String(node, ""), ignoreCase: true);
 
-        // Hex and named colours come from the engine's own parser and RadiantUI_Constants, not from the writer's table.
+        // Hex and named colours come from the engine's parser and RadiantUI_Constants, not the writer's table.
         private static colorX Color(JsonNode node)
         {
             if (node.GetValueKind() == System.Text.Json.JsonValueKind.String)

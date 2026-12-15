@@ -58,13 +58,12 @@ public static partial class ValueEncoder
         _ => throw new ObjectSaveException($"version 1 cannot save a {type} value"),
     };
 
-    // DataTreeValue stores a Uri as "@" and its text, which is how SavedGraph.URLNodes and the package importer find URLs;
-    // a string of two or more characters starting with "@" gets a second "@" (PreprocessString) so it is not read as one.
+    // DataTreeValue saves a Uri as "@text", so the string "@x" is saved as "@@x" (docs/records.md).
     private const string UrlPrefix = "@";
 
     public static string EscapeString(string text) => text.Length > 1 && text[0] == '@' ? UrlPrefix + text : text;
 
-    // FrooxEngine floatQ.Euler: degrees to radians, then floatQ.EulerRad, in single precision as the engine computes it.
+    // FrooxEngine floatQ.Euler then floatQ.EulerRad, in single precision as the engine computes it.
     public static (float X, float Y, float Z, float W) EulerToQuaternion(float x, float y, float z)
     {
         const float degreesToRadians = (float)Math.PI / 180f;

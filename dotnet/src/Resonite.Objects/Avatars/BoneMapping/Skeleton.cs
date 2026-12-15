@@ -2,14 +2,14 @@ using System.Numerics;
 
 namespace Resonite.Objects.Avatars.BoneMapping;
 
-/// <summary>Which way a skeleton's coordinates turn: Resonite and Unity are left handed, glTF and Blender right handed.</summary>
+/// <summary>Which way a skeleton's axes turn: Resonite and Unity are left handed, glTF and Blender right.</summary>
 public enum Handedness
 {
     Left,
     Right,
 }
 
-/// <summary>One transform of a skeleton: its name, its parent's index (-1 for a root) and its local rest transform.</summary>
+/// <summary>One transform of a skeleton: name, parent index (-1 for a root) and local rest transform.</summary>
 public sealed record SkeletonNode(string Name, int Parent, Vector3 Position, Quaternion Rotation, Vector3 Scale);
 
 /// <summary>A tree of rest transforms in any order, holding the body and whatever else the model carries.</summary>

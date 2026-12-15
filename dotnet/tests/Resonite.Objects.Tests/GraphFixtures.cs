@@ -62,7 +62,7 @@ public static class GraphFixtures
         return graph;
     }
 
-    // Shared inputs and no relays keep the node set as it is, so the engine-built twin holds the same nodes.
+    // Shared inputs and no relays keep the node set, so the engine-built twin holds the same nodes.
     public static LayoutResult Layout(FluxGraph graph) => GraphLayout.LayOut(graph, new LayoutOptions { Inputs = InputSources.Shared, Relays = false });
 
     public static NodeContent Content(FluxNode node) => node.Id switch
@@ -72,7 +72,7 @@ public static class GraphFixtures
         "Drive" => NodeContent.Empty with { DriveTarget = Reference("target", "Value") },
         "Source" => Members(("Source", new GlobalNodeValue(Reference("probe"), "Slot"))),
         "SlotDrive" => NodeContent.Empty with { DriveTarget = Reference("slotTarget", "Reference") },
-        // as GraphLowering writes a runner: an empty UpdatingUser companion a drive fills, and SkipIfNull holding true
+        // As GraphLowering writes a runner, with an empty UpdatingUser for a drive to fill, SkipIfNull true
         "Update" => Members(("UpdatingUser", new GlobalNodeValue(null, "User")),
             ("SkipIfNull", new GlobalNodeValue(null, "bool", new LiteralExpression(LiteralKind.Boolean, true, Here)))),
         "UserDrive" => NodeContent.Empty with { DrivesCompanion = new CompanionTarget("Update", "UpdatingUser") },
@@ -94,7 +94,7 @@ public static class GraphFixtures
     internal static NodeContent Members(params (string Name, NodeValue Value)[] members) =>
         new(members.ToDictionary(member => member.Name, member => member.Value));
 
-    // A given layout carries the given graph, so a test can change the graph after laying out the original.
+    // A given layout keeps its own graph, so a test can change the graph after laying it out.
     public static SaveOutcome Save(FluxGraph? graph = null, Func<FluxNode, NodeContent>? content = null, LayoutResult? layout = null)
     {
         var withContent = WithContent(graph ?? Graph(), content ?? Content);

@@ -6,10 +6,10 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
 
-/// <summary>Writes a checked object as the data tree Slot.SaveObject produces, leaving out every member the text does not set.</summary>
+/// <summary>Writes a checked object as Slot.SaveObject's data tree, without the members the text leaves unset.</summary>
 public sealed partial class ObjectRecordWriter
 {
-    // The slot fields in the order Slot.Save writes them, with the value of a slot the text says nothing about.
+    // The slot fields in the order Slot.Save writes them.
     private static readonly (string Name, string Type)[] SlotFields =
     [
         ("Name", "string"), ("Tag", "string"), ("Active", "bool"), ("Persistent", "bool"),
@@ -36,7 +36,7 @@ public sealed partial class ObjectRecordWriter
         _profile = profile;
     }
 
-    // Graphs holds each graph of the object as Resonite.Code lowered and laid it out; a graph without one is refused.
+    // Graphs holds each graph as Resonite.Code lowered and laid it out, refusing a graph missing from it.
     public static DataTreeDictionary Write(ObjectModel model, Catalog catalog, SaveProfile profile, IReadOnlyDictionary<GraphDeclaration, LayoutResult>? graphs = null) =>
         new ObjectRecordWriter(model, catalog, profile, graphs).Write();
 
@@ -67,7 +67,7 @@ public sealed partial class ObjectRecordWriter
         return root;
     }
 
-    // ReferenceTranslator gives every saved element a Guid; the order only has to be unique within the record.
+    // ReferenceTranslator reads any Guid unique within the record, so a counter is enough.
     private string NewId() => new Guid((uint)_nextId++, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0).ToString();
 
     private string IdOf(object element)
@@ -88,7 +88,7 @@ public sealed partial class ObjectRecordWriter
     {
         var dictionary = new DataTreeDictionary();
         dictionary.Add("ID", new DataTreeValue(IdOf(slot)));
-        // Slot.Save gives the component bag its id before the components, so the ids follow the engine's order.
+        // Slot.Save gives the component bag its id before the components, and the ids follow that order.
         var componentsId = MemberIdOf(slot, "Components");
         var components = new DataTreeList();
         foreach (var component in slot.Components)
@@ -119,7 +119,7 @@ public sealed partial class ObjectRecordWriter
         return dictionary;
     }
 
-    // Slot.Save's fields for a slot the writer makes itself (a graph or a node slot): a name and a position.
+    // Slot.Save's fields for a graph or node slot the writer makes, set only by a name and a position.
     private void AddSlotFields(DataTreeDictionary dictionary, string name, IReadOnlyList<double> position)
     {
         foreach (var (field, _) in SlotFields)
@@ -232,7 +232,7 @@ public sealed partial class ObjectRecordWriter
         return nested < 0 ? encoded + text : encoded.Insert(nested, text);
     }
 
-    // TypeManager.EncodeType through ReflectionExtensions.FormatType: arguments joined by "," alone, a nullable as "T?".
+    // ReflectionExtensions.FormatType joins arguments by "," alone and writes a nullable as "T?".
     private string EncodeTypeArgument(TypeName type)
     {
         string encoded;

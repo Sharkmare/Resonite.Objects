@@ -238,7 +238,7 @@ public class UixWriterTests
         Assert.Contains("slot Backstop", UixWriter.Write(UixSpec.Parse(Spec("", """{ "backstop": true }"""))));
     }
 
-    // Text.OnAttach points every text at the world's default font and text material; the object holds one copy of each.
+    // Text.OnAttach points every text at the world's default font and material, held once in the object.
     [Fact]
     public void Texts_share_one_default_font_and_material_in_the_holder()
     {

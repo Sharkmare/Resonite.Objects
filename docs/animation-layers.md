@@ -95,6 +95,8 @@ This module writes structure. Playing clips, state machines and fading weights o
 
 `LayerMeasurementEngineTests` measures one rotation channel. Over 175 combinations of rotation and weight, a change of clip time and weight together must reach the bone within one update. While the clips play, over weights 0 to 1 and a rotation sweeping to 180 degrees, the bone must hold every update's own blend with no lag. The error in both must stay under 0.001 degrees, against about 0.00001 measured.
 
+The playing-clip test holds each update to the blend for its own clip time and for earlier updates' times, to count how many updates the bone trails. The layer's rotation sweeps 0 to 180 degrees about a slanted axis, keyed every 15 degrees and then at 179, 179.9 and 180, and the value below it turns about another axis. Its inputs are sampled from the engine's own loaded clips. The 0.001 degree bound sits three orders of magnitude above the engine's measured noise and far below a visible error.
+
 `OfflineEngineImportTests` checks the import the engine tests use: the clips land in the local database and load, where a package loaded as it is keeps its `packdb` URLs.
 
 `AnimationCatalogEngineTests` holds the catalog fixture to the installed engine.

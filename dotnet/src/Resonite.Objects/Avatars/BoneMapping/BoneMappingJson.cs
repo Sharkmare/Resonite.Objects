@@ -34,7 +34,7 @@ public static class BoneMappingJson
         return new Skeleton(name, list, hand);
     }
 
-    /// <summary>Body proportions from {"ThighToShin": {"centre": 0.9, "spread": 0.3}, "AnkleHeightLow": 0.03, ...}; a name left out keeps its default.</summary>
+    /// <summary>Reads {"ThighToShin": {"centre": 0.9, "spread": 0.3}, ...}, a name left out keeping its default.</summary>
     public static BodyProportions ReadProportions(string json)
     {
         JsonObject root = JsonNode.Parse(json)?.AsObject() ?? throw new FormatException("the proportions file is empty");

@@ -9,12 +9,12 @@ using Segment = Resonite.Objects.Hands.Segment;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>The offline hand poser held to the engine's HandPoser and FingerPoseLerp on the neutral hand built as slots.</summary>
+/// <summary>The offline hand poser held to the engine's HandPoser and FingerPoseLerp on the neutral hand.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class HandPoserEngineTests(OfflineEngineFixture fixture)
 {
     private const int SettleFrames = 3;
-    // Degrees. The engine computes in single precision; the model in double.
+    // Degrees, as the engine computes in single precision and the model in double.
     private const double RotationTolerance = 0.01;
     private const float PresetTolerance = 1e-6f;
     private readonly OfflineEngine engine = fixture.Engine;

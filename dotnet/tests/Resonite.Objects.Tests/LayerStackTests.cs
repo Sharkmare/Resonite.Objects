@@ -36,7 +36,7 @@ public class LayerStackTests
     public void A_channel_out_of_the_mask_gets_no_stage_and_its_track_no_field()
     {
         string text = Text(LayerFixtures.Stack());
-        // Reach's tracks are Shoulder.Rotation, Elbow.Rotation, Elbow.Position, Wrist.Rotation; the mask keeps the first two
+        // Reach's mask keeps Shoulder.Rotation and Elbow.Rotation, not Elbow.Position or Wrist.Rotation
         Assert.Contains("Animator as animator_0 { Clip = @clip_0; Fields = [@override_0_0_rotation.TargetMax, @override_0_1_rotation.TargetMax, null, null] }", text);
         Assert.DoesNotContain("override_0_2_", text);
         Assert.DoesNotContain("override_0_1_position", text);

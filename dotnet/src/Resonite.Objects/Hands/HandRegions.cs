@@ -1,6 +1,6 @@
 namespace Resonite.Objects.Hands;
 
-/// <summary>The parts of one hand's skin by each vertex's dominant bone, fixed by the skin and reused for every pose.</summary>
+/// <summary>One hand's skin split by each vertex's dominant bone, fixed by the skin and reused for every pose.</summary>
 public sealed class HandRegions
 {
     /// <summary>Levels above the hand bone the depth surface reaches, so the skin stays closed past the wrist.</summary>
@@ -100,7 +100,7 @@ public sealed class HandRegions
     }
 }
 
-/// <summary>One finger's skin: the tip crossed with the palm, the moving part left out of its depth surface, and the part past the proximal that is measured.</summary>
+/// <summary>One finger's skin: the tip, the moving part left out of its depth surface, and the measured part.</summary>
 public sealed record FingerRegion(
     Finger Finger,
     int TipBone,

@@ -86,7 +86,7 @@ public class RecordReaderTests
         Assert.Contains("  DynamicValueVariable<int> { VariableName = \"Game/Kept\"; Value = 1; OverrideOnLink = true }\n", text, StringComparison.Ordinal);
     }
 
-    // Enum.ToString joins the names of a flags value with ", "; the text joins them with "|".
+    // Enum.ToString joins flags with ", ", which the text must read back joined with "|".
     [Fact]
     public void A_flags_value_reads_back_as_its_names()
     {
@@ -234,7 +234,7 @@ public class RecordReaderTests
     private static List<string> Ids(DataTreeDictionary record) =>
         [.. Slots(Object(record)).Select(slot => (string)((DataTreeValue)slot["ID"]).Value!)];
 
-    // The record as the engine would give it ids: random Guids, the same one wherever the record repeats an id.
+    // Random Guids as the engine gives them, the same one wherever the record repeats an id.
     private static DataTreeDictionary WithFreshIds(DataTreeDictionary record)
     {
         var fresh = new Dictionary<string, string>(StringComparer.Ordinal);

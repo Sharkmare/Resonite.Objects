@@ -72,7 +72,7 @@ internal sealed class UiStyle
         set => (MinWidth, MinHeight, PreferredWidth, PreferredHeight, FlexibleWidth, FlexibleHeight) = value;
     }
 
-    // UIXSpec.ApplyStyle: keys match without case; font is resolved by the writer, which needs a holder slot.
+    // UIXSpec.ApplyStyle matches keys without case, the writer resolving font since it needs a holder.
     public void Apply(JsonObject style, string label)
     {
         foreach (var (key, value) in style)

@@ -5,7 +5,7 @@ using Resonite.Objects.Text;
 
 namespace Resonite.Objects.Uix;
 
-/// <summary>A colour as the engine holds it after the spec is read: sRGB channels, which is every form the spec accepts.</summary>
+/// <summary>A colour as the engine holds it after the spec is read, in sRGB as every spec form is.</summary>
 public readonly record struct UiColor(float R, float G, float B, float A)
 {
     // color32 widens a byte by this factor (Elements.Core color32 to color), not by dividing by 255.
@@ -81,7 +81,7 @@ public static class UixValues
 
     public static string Float(float value) => RcodeText.Float(value) ?? throw new UixSpecException([$"{value} is not a finite number"]);
 
-    // color32.FromHexCode: three, four, six or eight hex digits after an optional '#'; a short digit is repeated.
+    // color32.FromHexCode: 3, 4, 6 or 8 hex digits after an optional '#', each short digit doubled.
     public static bool TryHex(string text, out UiColor color)
     {
         color = default;

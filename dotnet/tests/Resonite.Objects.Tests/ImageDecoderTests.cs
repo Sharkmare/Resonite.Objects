@@ -34,8 +34,7 @@ public class ImageDecoderTests
             Assert.True(Math.Abs(stored[index] - read[index]) <= tolerance, $"{name} channel {index}: stored {stored[index]}, read {read[index]}");
     }
 
-    // The DDS storage chosen for a decoded image holds every value it decoded, so 16-bit channels are not narrowed to 8.
-    // Level 0 is compared; the levels below it are generated from it, as a linear data texture's are.
+    // The chosen DDS storage holds every decoded value, so 16-bit channels are not narrowed to 8.
     [Theory]
     [InlineData("rgba_8bit.png", DdsStorage.Bgra8)]
     [InlineData("rgba_16bit.png", DdsStorage.Rgba32F)]

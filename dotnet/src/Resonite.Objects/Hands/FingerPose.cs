@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Resonite.Objects.Hands;
 
-/// <summary>The 24 finger joints of one hand in Renderite.Shared.BodyNode order, as a pose source hands them to a HandPoser.</summary>
+/// <summary>The 24 finger joints of one hand in Renderite.Shared.BodyNode order, as a HandPoser receives them.</summary>
 public static class FingerJoints
 {
     public const int Count = 24;
@@ -38,7 +38,7 @@ public static class FingerJoints
     }
 }
 
-/// <summary>A hand pose as IFingerPoseSource.GetFingerData returns it: each joint relative to the hand, not to its parent.</summary>
+/// <summary>A hand pose as IFingerPoseSource.GetFingerData returns it, each joint relative to the hand.</summary>
 public sealed class FingerPose
 {
     public FingerPose(Vec3[] positions, Quat[] rotations)
@@ -54,7 +54,7 @@ public sealed class FingerPose
 
     public Quat Rotation(Finger finger, Segment segment) => Rotations[FingerJoints.IndexOf(finger, segment)];
 
-    /// <summary>FingerPoseLerp (0 is a, 1 is b) through the parent-relative hierarchy, exact per finger because that hierarchy never crosses fingers.</summary>
+    /// <summary>FingerPoseLerp (0 is a), exact per finger because the parent hierarchy never crosses fingers.</summary>
     public static FingerPose Lerp(FingerPose a, FingerPose b, Func<Finger, double> lerp)
     {
         (Vec3[] aPositions, Quat[] aRotations) = ToHierarchy(a);
@@ -97,7 +97,7 @@ public sealed class FingerPose
         foreach (Finger finger in Enum.GetValues<Finger>())
         {
             int[] chain = Chain(finger);
-            // TransformPosesToFlat walks from the distal down to the metacarpal; the tip is never a parent.
+            // TransformPosesToFlat walks from the distal down to the metacarpal, the tip never being a parent.
             for (int at = chain.Length - 2; at >= 0; at--)
             {
                 Quat rotation = rotations[chain[at]];
@@ -124,7 +124,7 @@ public static class FingerPosePresets
 
     public static FingerPose Get(FingerPresetName preset, HandSide side) => Presets.Value[(preset, side)];
 
-    /// <summary>The open hand: the Point preset with middle, ring and pinky turned as the index past the metacarpal, the thumb left tucked.</summary>
+    /// <summary>The open hand: the Point preset with middle, ring and pinky turned as the index, the thumb tucked.</summary>
     public static FingerPose FlatHand(HandSide side)
     {
         FingerPose point = Get(FingerPresetName.Point, side);

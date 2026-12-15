@@ -9,8 +9,7 @@ namespace Resonite.Objects.AnimationLayers;
 /// <summary>What was written: the object as Resonite Code and the checker's result.</summary>
 public sealed record LayerStackResult(string Text, CheckResult Check);
 
-/// <summary>Writes a layer stack as a ResonitePackage: each clip as an AnimX package asset (Resonite.Assets writes it),
-/// and the object as Resonite Code saved through the checker and the record writer.</summary>
+/// <summary>Writes a ResonitePackage: each clip as an AnimX asset, the object as checked Resonite Code.</summary>
 public static class LayerStackPackageWriter
 {
     public static LayerStackResult Write(LayerStack stack, string packagePath, Catalog catalog, SaveProfile profile)

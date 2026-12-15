@@ -24,7 +24,7 @@ public sealed record NeutralSkeletonOptions
     public float ArmDropDegrees { get; init; }
     /// <summary>Stand the body along +Z, as a Z-up source holds it.</summary>
     public bool ZUp { get; init; }
-    /// <summary>Give the root a quarter turn and store the children in the turned frame, leaving world positions unchanged.</summary>
+    /// <summary>Give the root a quarter turn, storing children in the turned frame at unchanged positions.</summary>
     public bool TurnedRoot { get; init; }
     /// <summary>Write the positions right-handed (Z mirrored), as an OpenGL or glTF source holds them.</summary>
     public bool RightHanded { get; init; }
@@ -33,7 +33,7 @@ public sealed record NeutralSkeletonOptions
     public int Seed { get; init; } = 1;
 }
 
-/// <summary>A procedurally made adult humanoid about 1.8 units tall, taken from no model, with the answer to its mapping.</summary>
+/// <summary>A procedural adult humanoid about 1.8 units tall, from no model, with its mapping's answer.</summary>
 public sealed record NeutralSkeleton(Skeleton Skeleton, IReadOnlyDictionary<BipedBone, int> Truth)
 {
     private sealed record Draft(string BodyName, string SuffixName, int Parent, Vector3 World, BipedBone? Bone);
@@ -120,7 +120,7 @@ public sealed record NeutralSkeleton(Skeleton Skeleton, IReadOnlyDictionary<Bipe
         string word = side.ToString();
         string suffix = side == Side.Left ? ".L" : ".R";
 
-        // the thumb leaves the heel of the palm forward and out; its three joints are metacarpal, proximal and distal
+        // the thumb leaves the heel of the palm forward and out, through metacarpal, proximal and distal
         Vector3 thumbDirection = Vector3.Normalize(along * 0.6f + forward * 0.8f);
         int parent = hand;
         Vector3 position = wrist + along * 0.025f + forward * 0.025f;
@@ -152,7 +152,7 @@ public sealed record NeutralSkeleton(Skeleton Skeleton, IReadOnlyDictionary<Bipe
 
     private static NeutralSkeleton Finish(string name, List<Draft> drafts, NeutralSkeletonOptions options)
     {
-        // the stored order is shuffled so that neither a node's index nor its place among its siblings says what it is
+        // the stored order is shuffled so neither a node's index nor its sibling place says what it is
         var random = new Random(options.Seed);
         List<int> order = Enumerable.Range(1, drafts.Count - 1).OrderBy(_ => random.Next()).Prepend(0).ToList();
         var placed = new List<int>();

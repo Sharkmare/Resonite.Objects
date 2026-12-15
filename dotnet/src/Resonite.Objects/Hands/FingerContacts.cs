@@ -1,6 +1,6 @@
 namespace Resonite.Objects.Hands;
 
-/// <summary>One finger in one pose: its tip triangles crossing the palm, and its deepest vertex inside the hand and arm skin (winding number at least one half), with the finger owning the nearest skin or null for the palm.</summary>
+/// <summary>A finger's palm crossings and deepest vertex inside the skin, in one pose (docs/hands.md).</summary>
 public sealed record FingerContact(Finger Finger, int TipTriangles, int PalmCrossings, double Depth, Finger? DepthInto, int InsideVertices);
 
 public static class FingerContacts

@@ -7,7 +7,7 @@ namespace Resonite.Objects.Hands;
 
 public readonly record struct BoneInfluence(int Bone, float Weight);
 
-/// <summary>A triangle mesh deformed by linear blend skinning of up to four bones per vertex, as the engine's skinned renderer does.</summary>
+/// <summary>A triangle mesh skinned linearly by up to four bones per vertex, as the engine's renderer does.</summary>
 public sealed class SkinnedMesh
 {
     public const int InfluencesPerVertex = 4;
@@ -54,7 +54,7 @@ public sealed class SkinnedMesh
     public int TriangleCount => Triangles.Length / 3;
     public int VertexCount => RestPositions.Length;
 
-    /// <summary>The skeleton bone with each vertex's largest weight (the first of equal ones), or -1 when unweighted.</summary>
+    /// <summary>The bone with each vertex's largest weight (the first of equal ones), or -1 when unweighted.</summary>
     public int[] DominantBone { get; }
 
     public Vec3[] Pose(Mat4[] boneWorld)
@@ -81,11 +81,11 @@ public sealed class SkinnedMesh
     }
 }
 
-/// <summary>An imported avatar; BlendShapeWeights lists every shape applied at a weight other than zero.</summary>
+/// <summary>An imported avatar, BlendShapeWeights listing every shape applied at a nonzero weight.</summary>
 public sealed record SkinnedAvatar(Skeleton Skeleton, SkinnedMesh Mesh, string MeshName, IReadOnlyList<string> Warnings,
     IReadOnlyDictionary<string, double> BlendShapeWeights);
 
-/// <summary>A glTF file as the engine imports it: every node a bone, mirrored into engine space (position X, rotation Y and Z negated).</summary>
+/// <summary>As the engine imports glTF: every node a bone, position X and rotation Y and Z negated.</summary>
 public static class GltfSkinnedAvatar
 {
     public static SkinnedAvatar Load(string path, int? meshIndex = null, IReadOnlyDictionary<string, double>? blendShapeWeights = null)
@@ -94,7 +94,7 @@ public static class GltfSkinnedAvatar
         return Load(file, meshIndex, blendShapeWeights);
     }
 
-    /// <summary>Blend shapes apply before skinning at the file's default weights, then blendShapeWeights by name; the engine's import starts them at 0, so pass the in-world weights.</summary>
+    /// <summary>The engine's import starts blend shapes at 0, so pass the in-world weights by name.</summary>
     public static SkinnedAvatar Load(GltfFile file, int? meshIndex = null, IReadOnlyDictionary<string, double>? blendShapeWeights = null)
     {
         Skeleton skeleton = ReadSkeleton(file);
@@ -104,7 +104,7 @@ public static class GltfSkinnedAvatar
             throw new InvalidDataException($"No node draws mesh {mesh} with a skin.");
         int[] joints = [.. file.Item("skins", file.Item("nodes", node).GetProperty("skin").GetInt32()).GetProperty("joints").EnumerateArray().Select(j => j.GetInt32())];
 
-        // Trimming to four influences is what the engine's import does too, so the pose measured here is the engine's.
+        // The engine's import also trims to four influences, so the pose measured here is the engine's.
         GltfMeshConversion conversion = GltfToMesh.Convert(file, new GltfMeshOptions { MeshIndex = mesh, AllowedLosses = GltfToMesh.LossNames });
         Mesh converted = conversion.Mesh;
         if (converted.BoneBindings is null || converted.Bones.Count != joints.Length)
@@ -134,7 +134,7 @@ public static class GltfSkinnedAvatar
     private static double[] BlendShapeWeights(GltfFile file, int node, int mesh, Mesh converted, IReadOnlyDictionary<string, double>? overrides)
     {
         var weights = new double[converted.BlendShapes.Count];
-        // GltfToMesh adds one shape per morph target, in target order, so a default weight's index names its shape.
+        // GltfToMesh adds one shape per morph target in order, so a default weight's index names its shape.
         if (file.Item("nodes", node).TryGetProperty("weights", out JsonElement defaults) || file.Item("meshes", mesh).TryGetProperty("weights", out defaults))
         {
             int index = 0;
@@ -159,7 +159,7 @@ public static class GltfSkinnedAvatar
             if (weights[shape] == 0)
                 continue;
             BlendShape blendShape = converted.BlendShapes[shape];
-            // A glTF morph target converts to one frame at weight 1; a delta then scales with the weight.
+            // A glTF morph target converts to one frame at weight 1, so a delta scales with the weight.
             if (blendShape.Frames.Count != 1)
                 throw new InvalidDataException($"Blend shape '{blendShape.Name}' has {blendShape.Frames.Count} frames; only single-frame shapes are applied.");
             BlendShapeFrame frame = blendShape.Frames[0];
@@ -209,7 +209,7 @@ public static class GltfSkinnedAvatar
         return (position, rotation, scale);
     }
 
-    // A column-major TRS matrix back into its parts. A matrix with shear or a reflection has no such parts: refused.
+    // A column-major TRS matrix back into its parts, refusing shear or a reflection that has none.
     private static (Vec3, Quat, Vec3) Decompose(double[] columnMajor)
     {
         Vec3 Column(int column) => new(columnMajor[column * 4], columnMajor[column * 4 + 1], columnMajor[column * 4 + 2]);

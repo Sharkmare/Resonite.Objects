@@ -1,7 +1,6 @@
 namespace Resonite.Objects.Import.Gltf;
 
-/// <summary>The Resonite.Assets import findings a package written from a glTF file avoids.</summary>
-/// <see cref="GltfPackageOptions.LeaveAtEngineDefault"/> writes that part as if the file said nothing about it.</remarks>
+/// <summary>The Resonite.Assets import findings a glTF package avoids, each one a <see cref="GltfPackageOptions.LeaveAtEngineDefault"/> id.</summary>
 public static class GltfFindings
 {
     public const string MorphTargetWeights = "morph-target-weights-ignored";

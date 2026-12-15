@@ -6,15 +6,7 @@ using Clip = Resonite.Assets.Animations.Animation;
 
 namespace Resonite.Objects.AnimationLayers;
 
-/// <summary>
-/// Writes a layer stack as Resonite Code, with components only (no ProtoFlux), every blend computed by drives on every
-/// client from synced inputs:
-/// - An Animator per clip writes its tracks into fields by index (Animator.Fields; a null entry is a track left out).
-/// - Override, per channel: LinearRotationMapper or LinearMapper3D, TargetMin = the value below, TargetMax = the layer's
-///   pose, Source = the layer weight, Target = the next stage. The mapper computes Slerp or Lerp(TargetMin, TargetMax,
-///   Clamp01(InverseLerp(SourceMin, SourceMax, weight))), so SourceMax = 1 / mask weight scales the weight by the mask.
-/// Each mapper's AllowReverseMapping is written false: on, a write to the driven field would write the weight back.
-/// </summary>
+/// <summary>Writes a layer stack as drives every client computes, with no ProtoFlux (docs/animation-layers.md).</summary>
 public static class LayerStackText
 {
     public const string SkeletonSlot = "Skeleton";
@@ -58,8 +50,7 @@ public static class LayerStackText
             return text.ToString();
         }
 
-        // Walks a channel's stages from the last to the first: each override's input is the output of the stage before
-        // it, and the last stage writes the bone.
+        // Walked last to first, since each stage writes into the TargetMin of the stage after it.
         private void WriteChannel(Channel channel, List<Stage> stages)
         {
             string sink = $"@{BoneId(channel.Bone)}.{channel.Member}";

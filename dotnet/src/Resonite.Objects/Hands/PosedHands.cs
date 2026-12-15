@@ -2,8 +2,7 @@ using System.Text.Json;
 
 namespace Resonite.Objects.Hands;
 
-/// <summary>Posed hands as an .npz archive, so the same posed vertices can be measured here and in Blender.</summary>
-/// <remarks>Arrays: steps, positions, triangles, region (into the JSON regions), moving, measured, arm (into the JSON hand_sides), hand_frames.</remarks>
+/// <summary>Posed hands as an .npz archive, so Blender measures the same posed vertices (docs/hands.md).</summary>
 public sealed record PosedHands(
     double[] Steps,
     Vec3[][] Positions,

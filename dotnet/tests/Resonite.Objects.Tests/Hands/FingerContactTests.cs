@@ -6,7 +6,7 @@ public sealed class FingerContactTests
 {
     private const double Tolerance = 1e-9;
 
-    // Middle finger folded flat under the palm: its top at y = -7 mm, the palm's underside at -12.5 mm, nearer than any other face.
+    // Middle finger folded flat under the palm: top at y = -7 mm, palm underside at -12.5 mm, nearest.
     private static readonly NeutralHandOptions UnderPalm = new() { ProximalLength = 0.015, FingerHalfWidth = 0.008 };
     private const double UnderPalmDepth = NeutralHand.PalmHalfThickness - (0.015 - 0.008);
 
@@ -22,7 +22,7 @@ public sealed class FingerContactTests
 
         FingerContact middle = contacts[Finger.Middle];
         Assert.Equal(UnderPalmDepth, middle.Depth, 9);
-        // The distal box's two end caps and two side faces pass through the palm's underside; its top and bottom do not.
+        // The distal box's end caps and side faces pass through the palm's underside, its top and bottom not.
         Assert.Equal(12, middle.TipTriangles);
         Assert.Equal(8, middle.PalmCrossings);
         // Its top face: four intermediate and four distal vertices.

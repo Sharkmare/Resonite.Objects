@@ -1,6 +1,6 @@
 namespace Resonite.Objects.Avatars.BoneMapping;
 
-/// <summary>A mapping from names alone, the fallback when structure finds no body and the measure of what names contribute.</summary>
+/// <summary>A mapping from names alone, the fallback when structure finds no body.</summary>
 internal static class NameMapper
 {
     public static BipedMapping Map(Skeleton skeleton, BoneName[] names)

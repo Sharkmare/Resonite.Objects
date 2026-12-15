@@ -6,14 +6,13 @@ namespace Resonite.Objects.AnimationLayers;
 /// <summary>One bone member some stage writes.</summary>
 internal readonly record struct Channel(int Bone, ChannelMember Member);
 
-/// <summary>What one clip contributes to one channel: the base clip (Layer -1) or a layer, through track Track of its clip.</summary>
+/// <summary>What one clip gives one channel: the base clip (Layer -1) or a layer, through one track.</summary>
 internal readonly record struct Stage(int Layer, int Track, float MaskWeight, LayerBlend Blend)
 {
     public bool IsBase => Layer < 0;
 }
 
-/// <summary>A checked layer stack: every problem found at once, then each channel with the stages that write it,
-/// in the order they compose (the base clip first, then the layers in their order).</summary>
+/// <summary>A checked layer stack: each channel with its stages, the base clip first, then the layers.</summary>
 internal sealed class LayerPlan
 {
     public const int BaseLayer = -1;
@@ -82,8 +81,7 @@ internal sealed class LayerPlan
         return new LayerPlan(stack, boneIndex, ordered);
     }
 
-    /// <summary>"Space/&lt;Layer&gt;Weight": the layer name in PascalCase, every character that is not a letter or digit
-    /// taken as a word break.</summary>
+    /// <summary>The weight variable in PascalCase, any non-alphanumeric a word break: "left arm" is "LeftArmWeight".</summary>
     public static string WeightVariable(AnimationLayer layer)
     {
         var words = new List<string>();
@@ -166,8 +164,7 @@ internal sealed class LayerPlan
         return channels;
     }
 
-    // A mask key is a bone name, or a bone name and member joined by '.'; the more specific key wins. A bone name
-    // containing '.' is matched as a bone first.
+    // A bone name containing '.' is matched as a bone before the key is split into bone and member.
     private static Func<Channel, float> MaskWeights(string label, AnimationLayer layer, List<Channel> clipChannels, IReadOnlyList<RigBone> bones,
         Dictionary<string, int> boneIndex, List<string> problems)
     {
@@ -204,8 +201,7 @@ internal sealed class LayerPlan
         new[] { bone.Position.X, bone.Position.Y, bone.Position.Z, bone.Rotation.X, bone.Rotation.Y, bone.Rotation.Z, bone.Rotation.W, bone.Scale.X, bone.Scale.Y, bone.Scale.Z }.All(float.IsFinite);
 }
 
-/// <summary>A name DynamicVariableHelper.IsValidName accepts, held to the narrower set this writer uses: letters,
-/// digits, spaces, '-', '.' and '_' (the engine refuses symbols, punctuation and other white space).</summary>
+/// <summary>A subset of what DynamicVariableHelper.IsValidName accepts, so every name written here loads.</summary>
 internal static class DynamicVariableNames
 {
     public static bool IsValidName(string name) =>

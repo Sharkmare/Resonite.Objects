@@ -14,10 +14,7 @@ using NumericQuaternion = System.Numerics.Quaternion;
 
 namespace Resonite.Objects.EngineTests;
 
-// Lag and error of one rotation channel blended by an override mapper, held to bounds: a change of clip time and weight
-// reaches the bone within one update, and the bone stays within float noise of the blend computed from the clips, both
-// when the inputs are set and while the clips play. The error bound is three orders of magnitude above what the engine
-// shows (about 0.00001 degrees) and far below a visible error, so a lagging or misblending writer fails it.
+// Lag and error of one override-blended rotation channel, held to bounds (docs/animation-layers.md).
 [Collection(OfflineEngineCollection.Name)]
 public class LayerMeasurementEngineTests(OfflineEngineFixture fixture, ITestOutputHelper log)
 {
@@ -102,10 +99,7 @@ public class LayerMeasurementEngineTests(OfflineEngineFixture fixture, ITestOutp
         }
     }
 
-    // While a clip plays: every update, the bone is held to the blend computed for that update's own clip time, and for
-    // the times of the updates before it, to find how many updates the bone trails the animation. The layer's rotation
-    // sweeps from 0 to 180 degrees about a slanted axis (keys every 15 degrees, then 179, 179.9 and 180), the value below
-    // turns about another axis, and the inputs are sampled from the engine's own loaded clips.
+    // Each update is held to the blend for its own clip time and earlier ones, to count updates of lag.
     [Theory]
     [InlineData(0f)]
     [InlineData(0.25f)]
@@ -199,8 +193,7 @@ public class LayerMeasurementEngineTests(OfflineEngineFixture fixture, ITestOutp
         return clip;
     }
 
-    // The angle of the rotation between the two, in double: 2 atan2(|vector part|, |w|) of conj(expected) * actual,
-    // which resolves differences far below what acos of a float dot product can.
+    // 2 atan2(|v|, |w|) of conj(expected) * actual, which resolves far below acos of a float dot.
     private static float Degrees(floatQ actual, NumericQuaternion expected)
     {
         double ax = actual.x, ay = actual.y, az = actual.z, aw = actual.w, ex = -expected.X, ey = -expected.Y, ez = -expected.Z, ew = expected.W;

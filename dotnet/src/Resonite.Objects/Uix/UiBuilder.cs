@@ -196,7 +196,7 @@ internal sealed class UiBuilder
         return image.Set("Sprite", AttachSprite(Current!, url).Reference);
     }
 
-    // SlotAssets.AttachSprite(url): a clamped StaticTexture2D (AttachTexture, then WrapMode = Clamp) and its sprite.
+    // SlotAssets.AttachSprite(url): a StaticTexture2D with WrapMode Clamp, and its sprite.
     private static UiComponent AttachSprite(UiSlot slot, string url)
     {
         var texture = slot.Attach("StaticTexture2D").Set("URL", Objects.Text.RcodeText.String(url))

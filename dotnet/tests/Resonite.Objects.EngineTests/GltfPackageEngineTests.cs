@@ -173,8 +173,7 @@ internal static class GltfEngineReads
         return new colorX(factor[0] * strength, factor[1] * strength, factor[2] * strength, 1, ColorProfile.Linear);
     }
 
-    // glTF 2.0 sampler wrap codes
-    // Every mesh and texture names an asset the package holds, under the packdb scheme the package importer rewrites.
+    // The package importer rewrites packdb URLs, so every mesh and texture must name a packaged asset.
     internal static void AssertAssetsInPackage(Slot root, string package)
     {
         using var opened = Resonite.Assets.Packages.ResonitePackage.Open(package);

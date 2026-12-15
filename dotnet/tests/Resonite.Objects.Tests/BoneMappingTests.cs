@@ -3,7 +3,7 @@ using Resonite.Objects.Cli;
 
 namespace Resonite.Objects.Tests;
 
-/// <summary>The mapper on generated humanoids whose answer is known; the evidence tests require the score to fall when one kind is taken away.</summary>
+/// <summary>The mapper on generated humanoids, the evidence tests requiring the score to fall without a kind.</summary>
 public class BoneMappingTests
 {
     public static TheoryData<string> Variants()

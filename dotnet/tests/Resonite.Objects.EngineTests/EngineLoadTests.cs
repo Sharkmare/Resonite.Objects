@@ -25,7 +25,7 @@ public sealed class OfflineEngineCollection : ICollectionFixture<OfflineEngineFi
 [Collection(OfflineEngineCollection.Name)]
 public class EngineLoadTests(OfflineEngineFixture fixture)
 {
-    // a ValueCopy copies when its source changes and a procedural mesh builds on a worker: a few frames settle both
+    // a ValueCopy copies on a source change and a procedural mesh builds on a worker, so let both settle
     private const int SettleFrames = 10;
     private readonly OfflineEngine _engine = fixture.Engine;
 

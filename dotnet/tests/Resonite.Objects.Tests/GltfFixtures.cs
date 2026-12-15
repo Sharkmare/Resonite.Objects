@@ -7,7 +7,7 @@ using Resonite.Objects.Saving;
 
 namespace Resonite.Objects.Tests;
 
-// The glTF fixtures Resonite.Assets made for its import findings, from the submodule, and packages written from them.
+// The glTF fixtures Resonite.Assets made for its import findings, and packages written from them.
 internal static class GltfFixtures
 {
     private const uint GlbMagic = 0x46546C67, JsonChunk = 0x4E4F534A;

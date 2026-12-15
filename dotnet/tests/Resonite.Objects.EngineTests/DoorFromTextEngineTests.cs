@@ -18,7 +18,7 @@ using IDrive = FrooxEngine.ProtoFlux.CoreNodes.IDrive;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>The sliding door saved from its text holds the graph the engine builds, and the graph runs once loaded.</summary>
+/// <summary>The sliding door saved from text holds the graph the engine builds and runs it once loaded.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class DoorFromTextEngineTests(OfflineEngineFixture fixture)
 {
@@ -44,7 +44,7 @@ public class DoorFromTextEngineTests(OfflineEngineFixture fixture)
         Assert.NotEmpty(RecordEquality.Differences(engineBuilt, written));
     }
 
-    // Closed, the drive pulls the panel up to its closed place; a press flips IsOpen and the panel slides to its open place.
+    // A press flips IsOpen, so the panel must slide from its closed place to its open place.
     [Fact]
     public void The_door_saved_from_text_opens_when_its_button_is_pressed()
     {
@@ -109,12 +109,12 @@ public class DoorFromTextEngineTests(OfflineEngineFixture fixture)
     }
 }
 
-// Engine types kept out of the test class, which xUnit reflects over before the engine's resolvers run.
+// Engine types stay out of the test class, which xUnit reflects over before the resolvers run.
 internal static class DoorGraph
 {
     private const string VariablePath = "Door/IsOpen";
 
-    // The node set GraphLowering gives the door, in its order; Build refuses a layout that has moved on from it.
+    // The node set GraphLowering gives the door, so Build refuses a layout that has moved on from it.
     private static readonly string[] Types =
     [
         "ButtonEvents", "WriteDynamicValueVariable<bool>", "ValueObjectInput<string>", "NOT_Bool", "DynamicVariableValueInput<bool>",
@@ -187,7 +187,7 @@ internal static class DoorGraph
             throw new InvalidOperationException($"{node.GetType().Name}.{input.Name} did not connect");
     }
 
-    // TouchButton.RunPress is what a touch runs once it is accepted; OnTouch would need a safe touch source held by a user.
+    // TouchButton.RunPress is what an accepted touch runs, as OnTouch needs a user's touch source.
     public static void Press(object root)
     {
         var button = ((Slot)root).FindChild("Toggle Button").GetComponent<TouchButton>();

@@ -10,7 +10,7 @@ public sealed class GltfPackageOptions
     /// <summary>Which mesh to write and which mesh losses to accept, passed to Resonite.Assets' conversion.</summary>
     public GltfMeshOptions Mesh { get; init; } = new();
 
-    /// <summary>The object's name; the file name without its extension when left out.</summary>
+    /// <summary>The object's name, the file name without its extension when left out.</summary>
     public string? ObjectName { get; init; }
 
     internal bool Follows(string finding) => !LeaveAtEngineDefault.Contains(finding);
@@ -23,7 +23,7 @@ public sealed class GltfPackageOptions
     }
 }
 
-/// <summary>The file asks for something no component can hold. Every reason names the finding id that accepts its loss.</summary>
+/// <summary>No component can hold what the file asks, each reason naming the finding id that accepts the loss.</summary>
 public sealed class GltfPackageException(IReadOnlyList<string> reasons)
     : Exception("the glTF file cannot be written as a package without losing what its author wrote:\n" + string.Join("\n", reasons))
 {

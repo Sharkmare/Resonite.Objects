@@ -4,7 +4,7 @@ namespace Resonite.Objects.Hands;
 
 public sealed record FingerCurlOptions
 {
-    /// <summary>Lerps toward the flat hand, 0 the full preset; 1 must be among them, as the baseline.</summary>
+    /// <summary>Lerps toward the flat hand from the full preset at 0, with 1 among them as the baseline.</summary>
     public IReadOnlyList<double> Steps { get; init; } = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
     public FingerPresetName Preset { get; init; } = FingerPresetName.Fist;
     /// <summary>How far past its flat-hand depth a finger may sink before it clips, in mesh units.</summary>
@@ -28,19 +28,19 @@ public sealed record FingerFit(
 
 public sealed record FingerCurlFit(
     IReadOnlyList<FingerFit> Fingers,
-    // One lerp per finger serving both hands; the curl kept is 1 - lerp.
+    // One lerp per finger for both hands, the curl kept being `1 - lerp`.
     IReadOnlyDictionary<Finger, double> Limits,
     // The largest single-lerp ClearFrom: the one lerp that would serve every finger.
     double SingleLerp,
     int TuneRounds,
     bool Clean,
-    // Fingers other than the thumb crossing the palm in the flat hand: the regions are not what the measure assumes.
+    // Non-thumb fingers crossing the palm even when flat, where the regions break the measure's premise.
     IReadOnlyList<string> ControlFailures,
     // The local rotation each driven bone takes at the limits, by bone name, in the engine's space.
     IReadOnlyDictionary<string, Quat> LimitPose,
     TimeSpan Elapsed);
 
-/// <summary>Fits each finger's curl to an avatar's skin so the hand closes without clipping into the palm or the other fingers.</summary>
+/// <summary>Fits each finger's curl to an avatar's skin so the hand closes without clipping.</summary>
 public sealed class FingerCurlFitter
 {
     private readonly Skeleton skeleton;
@@ -113,7 +113,7 @@ public sealed class FingerCurlFitter
         }
 
         var limits = clearFrom.GroupBy(entry => entry.Key.Item2).ToDictionary(group => group.Key, group => group.Max(entry => entry.Value));
-        // A pose carries all five fingers; one the rig lacks has no bone to drive, so its lerp is never read.
+        // A finger the rig lacks has no bone to drive, so its lerp is never read.
         double LimitOf(Finger finger) => limits.GetValueOrDefault(finger);
         Dictionary<HandSide, Dictionary<Finger, FingerContact>> atLimit = Measure(Posed(options.Preset, (_, finger) => LimitOf(finger)));
         int rounds = 0;

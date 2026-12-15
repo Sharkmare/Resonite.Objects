@@ -42,8 +42,7 @@ public static class ImageDecoder
         return new DecodedImage(image, 8);
     }
 
-    // ImageResult has no 16-bit form, so this calls the stb_image function it would: stbi__load_and_postprocess_16bit,
-    // whose buffer CRuntime.malloc took with Marshal.AllocHGlobal and Marshal.FreeHGlobal returns.
+    // ImageResult has no 16-bit form, so this calls stbi__load_and_postprocess_16bit (docs/images.md).
     private static unsafe DecodedImage DecodeSixteenBit(byte[] bytes)
     {
         using var stream = new MemoryStream(bytes, writable: false);

@@ -5,7 +5,7 @@ using Resonite.Objects.Hands;
 
 namespace Resonite.Objects.Tests.Hands;
 
-/// <summary>The neutral hand as a skinned GLB, mirrored out of engine space so importing it gives the hand again; bones are nodes 0..N-1.</summary>
+/// <summary>The neutral hand as a skinned GLB, mirrored out of engine space so importing gives it back.</summary>
 internal static class NeutralHandGltf
 {
     private const uint GlbMagic = 0x46546C67, JsonChunk = 0x4E4F534A, BinaryChunk = 0x004E4942;

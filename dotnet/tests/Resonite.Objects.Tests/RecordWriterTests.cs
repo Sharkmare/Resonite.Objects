@@ -118,7 +118,7 @@ public sealed class RecordWriterTests
         Assert.Equal("Supply Crate", ((DataTreeValue)FieldData(root, "Name")).Value);
     }
 
-    // Elements.Core DataTreeValue stores a Uri as "@" and its text and doubles the "@" of a string that starts with one.
+    // Elements.Core DataTreeValue saves a Uri as "@text" and the string "@x" as "@@x".
     [Fact]
     public void UrlsAndStringsThatStartWithAnAtAreEncodedApart()
     {

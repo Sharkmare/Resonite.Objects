@@ -18,11 +18,11 @@ internal sealed class UiStructure
     }
 }
 
-/// <summary>A reference the engine fills with a world-shared component, which the writer replaces before rendering.</summary>
+/// <summary>A reference the engine fills with a world-shared component, replaced by the writer.</summary>
 internal sealed record UiWorldShared(string What);
 
 // Members hold Code text, a UiReference, a UiStructure, a list of those, or a UiWorldShared.
-/// <summary>A slot of a UI being written, its members, components and children in the order the engine makes them.</summary>
+/// <summary>A slot of a UI being written, with members, components and children in engine order.</summary>
 internal sealed class UiSlot(string name, UiSlot? parent)
 {
     public string Name { get; set; } = name;
@@ -75,7 +75,7 @@ internal sealed class UiComponent(string type, UiSlot slot)
     public UiReference Field(string member) => new(this, member);
 }
 
-/// <summary>Renders a slot tree as a Resonite Code object; only what a reference names is given an id.</summary>
+/// <summary>Renders a slot tree as a Resonite Code object, giving ids only to what a reference names.</summary>
 internal static class UiTreeText
 {
     public static string Write(UiSlot root)

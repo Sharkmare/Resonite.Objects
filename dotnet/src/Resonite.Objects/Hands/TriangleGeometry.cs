@@ -3,7 +3,7 @@ namespace Resonite.Objects.Hands;
 /// <summary>Exact triangle tests on posed vertex positions.</summary>
 public static class TriangleGeometry
 {
-    /// <summary>Whether two triangles cross (Moller's interval test); coplanar or merely touching pairs do not, as in Blender's isect_tri_tri_v3.</summary>
+    /// <summary>Moller's crossing test, where coplanar or touching pairs miss as in Blender's isect_tri_tri_v3.</summary>
     public static bool Intersect(Vec3 a0, Vec3 a1, Vec3 a2, Vec3 b0, Vec3 b1, Vec3 b2)
     {
         Vec3 normalB = Vec3.Cross(b1 - b0, b2 - b0);
@@ -83,7 +83,7 @@ public static class TriangleGeometry
         return a + ab * (vb * denominator) + ac * (vc * denominator);
     }
 
-    /// <summary>The signed solid angle a triangle subtends at p; summed over a surface and divided by 4 pi it is the generalized winding number (Jacobson et al. 2013).</summary>
+    /// <summary>Signed solid angle at p, summing over a surface to 4 pi times the winding number (Jacobson 2013).</summary>
     public static double SolidAngle(Vec3 p, Vec3 a, Vec3 b, Vec3 c)
     {
         Vec3 ra = a - p, rb = b - p, rc = c - p;

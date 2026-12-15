@@ -50,7 +50,7 @@ internal sealed partial class RecordComparison
                 DeclareMember($"{path}.{name}", member, engine.GetSyncMember(name));
 
         var savedComponents = ((DataTreeList)Field(saved, "Components")).Children.Cast<DataTreeDictionary>().ToList();
-        // RefIDs are allocated in load order, so they give the saved order whatever the component bag enumerates in
+        // RefIDs are allocated in load order, so they give the saved order whatever the bag enumerates in
         var engineComponents = engine.Components.OrderBy(component => (ulong)component.ReferenceID).ToList();
         if (savedComponents.Count != engineComponents.Count)
             _differences.Add($"{path}: {savedComponents.Count} components saved, the engine built {engineComponents.Count}");

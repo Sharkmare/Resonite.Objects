@@ -28,7 +28,7 @@ public class PlaybackRecordWriterTests
         Assert.Equal(5.0, Value(playback, "MaxDeviation"));
     }
 
-    // InternalLoad reads Play, Loop, RawPosition and Speed with no default, so the parts left out are still written.
+    // SyncPlayback.InternalLoad defaults no part, so the parts left out are still written.
     [Fact]
     public void A_part_left_out_is_written_as_a_new_playback_holds_it()
     {

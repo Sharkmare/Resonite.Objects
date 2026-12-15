@@ -39,7 +39,7 @@ public sealed record BoneName(
         return new BoneName(name, tokens, kind, weak, side, number, segment, bipedFinger, helper, isEnd);
     }
 
-    /// <summary>Lower-case words: "mixamorig:LeftUpLeg" reads mixamorig, left, up, leg; "Hand.L" reads hand, l.</summary>
+    /// <summary>Lower-case words: "mixamorig:LeftUpLeg" gives mixamorig, left, up, leg and "Hand.L" gives hand, l.</summary>
     public static List<string> Tokenize(string name)
     {
         var tokens = new List<string>();
@@ -104,7 +104,7 @@ public sealed record BoneName(
             : Has(tokens, "tip") ? FingerSegment.Tip
             : null;
 
-        // 3ds Max Biped: "Bip01 L Finger0" is the thumb, "Finger1" the index; the digits after the first are the segment
+        // 3ds Max Biped: "Bip01 L Finger0" is the thumb, "Finger1" the index, later digits the segment
         int bipedFinger = tokens.IndexOf("finger");
         if (bipedFinger >= 0 && !Has(tokens, "thumb", "index", "middle", "ring", "pinky", "little"))
         {

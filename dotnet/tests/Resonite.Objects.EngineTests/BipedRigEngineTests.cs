@@ -9,11 +9,11 @@ using Resonite.Objects.Tests;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>The engine's BipedRig.ClassifyBiped on a skeleton built as slots, called as ModelImporter.GenerateRigBones calls it on a raw hierarchy (a skeleton file has no skin for the other path).</summary>
+/// <summary>BipedRig.ClassifyBiped on slots via the raw-hierarchy path, as a skeleton file has no skin.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class BipedRigEngineTests(OfflineEngineFixture fixture)
 {
-    /// <summary>A folder of NAME.skeleton.json files. When set, the corpus test writes engine/NAME.engine.json beside them.</summary>
+    /// <summary>A folder of NAME.skeleton.json files, beside which the corpus test writes engine/NAME.engine.json.</summary>
     private const string CorpusVariable = "RESONITE_BONE_CORPUS";
     private const string NoInverseKinematicsMarker = "<NoIK>";
     private readonly OfflineEngine _engine = fixture.Engine;
@@ -43,7 +43,7 @@ public class BipedRigEngineTests(OfflineEngineFixture fixture)
     {
         string? corpus = Environment.GetEnvironmentVariable(CorpusVariable);
         if (string.IsNullOrEmpty(corpus))
-            return;   // the corpus lives outside the repository; score_mapping.py names this variable when no baseline is there
+            return;   // the corpus lives outside the repository, and score_mapping.py names this variable
         string engineDirectory = Path.Combine(corpus, "engine");
         Directory.CreateDirectory(engineDirectory);
         string[] skeletons = Directory.GetFiles(corpus, "*.skeleton.json").Order().ToArray();

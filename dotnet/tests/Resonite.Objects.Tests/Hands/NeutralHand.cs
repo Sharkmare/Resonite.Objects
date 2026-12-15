@@ -2,7 +2,7 @@ using Resonite.Objects.Hands;
 
 namespace Resonite.Objects.Tests.Hands;
 
-/// <summary>A made-up hand of closed boxes, each skinned wholly to one bone, back of the hand +Y and fingers +Z, so contacts have exact answers.</summary>
+/// <summary>A made-up hand of closed boxes, each skinned to one bone, so contacts have exact answers.</summary>
 public sealed record NeutralHandOptions
 {
     public double ProximalLength { get; init; } = 0.04;
@@ -10,7 +10,7 @@ public sealed record NeutralHandOptions
     public double DistalLength { get; init; } = 0.02;
     public double FingerHalfWidth { get; init; } = 0.0075;
     public HandSide[] Sides { get; init; } = [HandSide.Right];
-    /// <summary>Turns every bone's rest frame differently while keeping every joint and the skin where they were, as real rigs do.</summary>
+    /// <summary>Turns every bone's rest frame differently, keeping joints and skin in place as real rigs do.</summary>
     public bool TwistRest { get; init; }
 }
 
@@ -80,7 +80,7 @@ public sealed class NeutralHand
     {
         double mirror = side == HandSide.Right ? 1 : -1;
         string prefix = side + " ";
-        // Each side's arm and hand sit beside the shared upper arm, far enough apart that the hands never meet.
+        // Each side's arm and hand sit beside the shared upper arm, far enough apart that hands never meet.
         int forearm = Bone(prefix + "Forearm", upperArm, new Vec3(mirror * 0.2, 0, UpperArmLength));
         Box(forearm, -ArmHalfWidth, ArmHalfWidth, -PalmHalfThickness, PalmHalfThickness, Gap, ForearmLength - Gap);
         int hand = Bone(prefix + "Hand", forearm, new Vec3(0, 0, ForearmLength));

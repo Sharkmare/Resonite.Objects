@@ -6,8 +6,8 @@ using RcodeText = Resonite.Objects.Text.RcodeText;
 
 namespace Resonite.Objects.Uix;
 
-// The text assets Text.OnAttach shares across the world go in the object's Assets slot: a record without them shows no text.
-/// <summary>Writes a UI spec as Resonite Code, each element made with the UIBuilder calls buildUIX makes it with.</summary>
+// A record without the text assets Text.OnAttach shares shows no text, so they go in the Assets slot.
+/// <summary>Writes a UI spec as Resonite Code, each element made with the UIBuilder calls buildUIX uses.</summary>
 public static class UixWriter
 {
     public const string AssetHolderName = "Assets";
@@ -22,7 +22,7 @@ public static class UixWriter
     public static readonly UiColor DefaultBackstopColor = new(0.09f, 0.10f, 0.12f, 1f);
     public const float BackstopSmoothness = 0.35f;
 
-    // TextRenderHelper.InitializeCoreFont with Poppins Medium, in its order: the main font, then its fallbacks.
+    // TextRenderHelper.InitializeCoreFont with Poppins Medium, in its order: main font, then fallbacks.
     public static readonly string[] DefaultFontUrls =
     [
         "resdb:///fcff04f4bec2b3636f05ed894dc1f9a752c4cb587ee49857ec7a82abaf6ca016.ttf",
@@ -99,7 +99,7 @@ public static class UixWriter
             if (grabbable)
                 _canvas.Attach("Grabbable").Set("Scalable", "true");
             if (spec.Prop("billboard") is { } billboard && Bool(billboard, spec.Context("billboard")))
-                // LookAtUser.OnAttach drives the slot's rotation; canvas content faces -Z, so Invert turns it to the user.
+                // LookAtUser.OnAttach drives the rotation, and Invert turns canvas content facing -Z to the user.
                 _canvas.Attach("LookAtUser").Set("_rotationDrive", _canvas.Field("Rotation")).Set("TargetAtLocalUser", "true").Set("Invert", "true");
             if (spec.Prop("backstop") is { } backstop)
                 Backstop(spec, backstop, size);
@@ -448,7 +448,7 @@ public static class UixWriter
                     var layout = element.Type == "vstack"
                         ? ui.VerticalLayout(spacing, Padding(element), ChildAlignment(element))
                         : ui.HorizontalLayout(spacing, Padding(element), ChildAlignment(element));
-                    // forceExpand* belong to this layout, so they are set on it and never on the style its children inherit.
+                    // forceExpand* belong to this layout, so they never go on the style its children inherit.
                     if (element.Prop("forceExpandWidth") is { } width)
                         layout.Set("ForceExpandWidth", UiBuilder.Bool(Bool(width, element.Context("forceExpandWidth"))));
                     if (element.Prop("forceExpandHeight") is { } height)
@@ -469,7 +469,7 @@ public static class UixWriter
                         throw new UixSpecException([$"{element.Context("fit")}: '{fit}'; valid: {string.Join(", ", FitModes)}"]);
                     var alignment = element.Prop("alignment") is { } alignNode ? Alignment(alignNode, element.Context("alignment")) : (UiAlignment?)null;
                     var scroll = ui.ScrollArea(alignment);
-                    // The content rect is the viewport's size until a fitter grows it, so taller content would never scroll.
+                    // The content rect is the viewport's size until a fitter grows it, so it would never scroll.
                     if (fit != "none")
                         ui.Root.Attach("ContentSizeFitter")
                             .Set("VerticalFit", fit is "vertical" or "both" ? "PreferredSize" : "Disabled")
@@ -884,7 +884,7 @@ public static class UixWriter
 
         private UiSlot Holder() => _holder ??= _canvas.AddSlot(AssetHolderName);
 
-        // A sprite is a URL, or {url, borders, scale, fixedSize, filterMode}; its texture and provider go on the holder slot.
+        // A sprite is a URL or {url, borders, scale, fixedSize, filterMode}, its assets on the holder slot.
         private static UiComponent Sprite(JsonNode sprite, UiSlot holder, UixElement element, string key)
         {
             string context = element.Context(key);
@@ -913,7 +913,7 @@ public static class UixWriter
 
         private static UiComponent AttachTexture(UiSlot slot, string url) => slot.Attach("StaticTexture2D").Set("URL", RcodeText.String(url));
 
-        // A RefID names a component in a live world; a saved object has none to look it up in.
+        // A RefID names a component in a live world, and a saved object has none to look it up in.
         private static string Url(JsonNode node, string context)
         {
             string text = String(node, context);

@@ -50,7 +50,7 @@ public class RecordReaderEngineTests(OfflineEngineFixture fixture)
         AssertSameInEngine(original, GltfCatalog);
     }
 
-    // The control: a package whose read-back text was changed by one value is a different object to the engine.
+    // The control: a read-back text changed by one value must be a different object to the engine.
     [Fact]
     public void A_changed_read_back_is_a_different_object_in_the_engine()
     {

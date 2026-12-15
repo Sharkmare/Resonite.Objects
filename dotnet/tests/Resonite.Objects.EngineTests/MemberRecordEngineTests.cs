@@ -11,7 +11,7 @@ using AssetsTree = Resonite.Assets.DataTrees.DataTreeDictionary;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>The written MemberFixtures object saves, once loaded, as the engine saves the same object built with its own calls.</summary>
+/// <summary>The written MemberFixtures object, once loaded, saves as the same object built by engine calls.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class MemberRecordEngineTests(OfflineEngineFixture fixture)
 {
@@ -27,7 +27,7 @@ public class MemberRecordEngineTests(OfflineEngineFixture fixture)
         Assert.Equal(Array.Empty<string>(), problems);
     }
 
-    // Each control changes one kind's value in the text; the engine must see it as a different object.
+    // Each control changes one kind's value in the text, which the engine must see as a different object.
     [Theory]
     [InlineData("typeof(ValueField<int>)", "typeof(ValueField<float>)")]
     [InlineData("typeof(int), typeof(Slot)", "typeof(Slot), typeof(int)")]
@@ -102,7 +102,7 @@ public class MemberRecordEngineTests(OfflineEngineFixture fixture)
     }
 }
 
-// Engine types kept out of the test class, which xUnit reflects over before the engine's resolvers run.
+// Engine types stay out of the test class, which xUnit reflects over before the resolvers run.
 internal static class MemberProbe
 {
     public static object Build(World world)
@@ -159,7 +159,7 @@ internal static class MemberProbe
         return root;
     }
 
-    // What the loaded object must hold beyond what a save shows: each delegate resolved to the method it names.
+    // A save does not show whether each delegate resolved to the method it names, so this checks it.
     public static IReadOnlyList<string> Problems(object loaded)
     {
         var root = (Slot)loaded;

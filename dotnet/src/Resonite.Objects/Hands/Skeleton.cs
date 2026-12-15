@@ -3,7 +3,7 @@ namespace Resonite.Objects.Hands;
 /// <summary>A bone as a slot holds it: a parent and a local position, rotation and scale.</summary>
 public sealed record SkeletonBone(string Name, int Parent, Vec3 Position, Quat Rotation, Vec3 Scale);
 
-/// <summary>A bone hierarchy at rest; a pose overrides local rotations and world transforms compose parent first, as Slot.LocalToGlobal does.</summary>
+/// <summary>A bone hierarchy at rest, composing world transforms parent first as Slot.LocalToGlobal does.</summary>
 public sealed class Skeleton
 {
     private readonly List<int>[] children;
@@ -83,7 +83,7 @@ public sealed class Skeleton
         }
     }
 
-    /// <summary>The product of local rotations from the root, equal to the engine's decomposed matrix while every scale is positive (HandPoserModel checks).</summary>
+    /// <summary>Local rotations multiplied from the root, the engine's matrix while every scale is positive.</summary>
     public Quat GlobalRotation(int bone, IReadOnlyDictionary<int, Quat>? pose = null)
     {
         Quat rotation = Quat.Identity;

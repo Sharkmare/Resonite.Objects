@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace Resonite.Objects.Avatars.BoneMapping;
 
-/// <summary>Maps a humanoid skeleton onto the BipedRig bones from its structure, with names as one kind of evidence (ARCHITECTURE.md, "Bone mapping").</summary>
+/// <summary>Maps a humanoid skeleton onto BipedRig bones by structure (ARCHITECTURE.md, "Bone mapping").</summary>
 public static class BipedMapper
 {
     /// <summary>Receives a line per frame the structure solver tried and why it was dropped or what it cost.</summary>
@@ -203,7 +203,7 @@ internal sealed class StructureSolver
                 return Drop($"no arm pair among {pairs.Count} mirrored pairs (legs {_skeleton.Nodes[legA.Upper].Name}, {_skeleton.Nodes[legB.Upper].Name})");
             (double armCost, LimbFit armA, LimbFit armB) = arms.Value;
 
-            // A deform skeleton beside a control one carries a second pair of legs: the pair joining the arms deepest is the body's.
+            // With a control skeleton beside the deform one, the leg pair joining the arms deepest is the body's.
             foreach (var candidate in legCandidates.Where(candidate => candidate.Cost <= legCost + 1.0))
             {
                 int joint = _skeleton.LowestCommonAncestor(new[] { candidate.A.Upper, candidate.B.Upper, armA.Upper, armB.Upper });
@@ -232,7 +232,7 @@ internal sealed class StructureSolver
             return this;
         }
 
-        // Resonite and Unity stand on Y; a Z-up skeleton is a raw Blender export. Other frames need more evidence.
+        // Resonite and Unity stand on Y and a raw Blender export on Z, so any other up axis costs most.
         private double UprightPrior() => _up == Vector3.UnitY ? 0 : _up == Vector3.UnitZ ? 1.5 : 3;
 
         private void FindMirrorPairs()
@@ -427,7 +427,7 @@ internal sealed class StructureSolver
                         if (upperArm < Tolerance(0.03) || foreArm < Tolerance(0.03))
                             continue;
                         double length = upperArm + foreArm;
-                        // a clavicle starts about 0.11 of the arm's length out, well inside a shoulder joint: ShoulderOut tells them apart
+                        // a clavicle starts about 0.11 of the arm's length out, well inside a shoulder joint
                         double shoulderOut = Math.Abs(_across[path[upper]] - _centre) / length;
                         double cost = LogCost(upperArm / foreArm, Body.UpperArmToForearm) + LogCost(length / legLength, Body.ArmToLeg)
                             + LinearCost(shoulderOut, Body.ShoulderOut);
@@ -682,14 +682,14 @@ internal sealed class StructureSolver
                 if (offset.Length() > 0)
                     thumbs += Vector3.Dot(Vector3.Normalize(offset), depth);
             }
-            // a knee stands ahead of the line from hip to ankle (a digitigrade one well ahead, a straight one barely)
+            // a knee stands ahead of the hip-to-ankle line, a digitigrade one well ahead, a straight one barely
             double knees = 0;
             foreach (LimbFit leg in new[] { legA, legB })
             {
                 Vector3 line = (_positions[leg.Upper] + _positions[leg.End]) / 2;
                 knees += Vector3.Dot(_positions[leg.Lower] - line, depth) / Math.Max(_legLength, 1e-6);
             }
-            // toes and knees are the surer signs; thumbs decide only when neither points
+            // toes and knees are the surer signs, so thumbs decide only when neither points
             double total = toes + Math.Clamp(4 * knees, -1.5, 1.5);
             if (Math.Abs(total) < 0.3)
                 total += 0.5 * thumbs;
@@ -945,7 +945,7 @@ internal sealed class StructureSolver
             }
         }
 
-        // A jaw hinges on the middle plane at or below the head joint and reaches forward and down; hair goes up or back.
+        // A jaw hinges on the middle plane at or below the head joint and reaches forward and down.
         private bool IsPlainly(int node, BoneKind kind) =>
             _solver._names[node] is { Kind: var read, KindIsWeak: false, IsHelper: false } && read == kind;
 

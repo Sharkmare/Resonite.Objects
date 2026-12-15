@@ -13,13 +13,10 @@ public sealed class RecordReadException(IReadOnlyList<string> reasons)
     public IReadOnlyList<string> Reasons { get; } = reasons;
 }
 
-// A saved object record (Slot.SaveObject's tree, as ObjectRecordWriter writes it or the engine saved it) as Resonite
-// Code: the slot tree, every component with every member the record holds, and references written against the ids
-// the text gives the elements they land on. Everything the text cannot say is collected and refused together,
-// never left out.
+// A Slot.SaveObject record as Resonite Code, refusing all it cannot say rather than leaving it out.
 public sealed partial class RecordReader
 {
-    // The slot fields with the value the writer gives a slot whose text leaves them out; only others are written.
+    // The slot fields a slot line may set, each written only when it differs from SlotFieldDefaults.
     private static readonly Dictionary<string, string> SlotFieldTypes = new(StringComparer.Ordinal)
     {
         ["Tag"] = "string", ["Active"] = "bool", ["Persistent"] = "bool", ["Position"] = "float3",
@@ -88,7 +85,7 @@ public sealed partial class RecordReader
             _typesByEncoding.TryAdd(type.Encoded, type.Name);
     }
 
-    /// <summary>The record's object as Resonite Code. Throws <see cref="RecordReadException"/> with every reason it cannot.</summary>
+    /// <summary>The record's object as Resonite Code, or <see cref="RecordReadException"/> with every reason it cannot be.</summary>
     public static string Read(DataTreeDictionary record, Catalog catalog) => new RecordReader(catalog).ReadRecord(record);
 
     /// <summary>One value as the literal <see cref="Read"/> writes, so a written and a read-back value compare as text.</summary>
@@ -111,7 +108,7 @@ public sealed partial class RecordReader
             throw new RecordReadException(["the record has no Object"]);
 
         var root = IndexSlot(objectSlot, "the object");
-        // Every value is read before any line is written: reading a reference is what gives its target an alias.
+        // Every value is read first, because reading a reference is what gives its target an alias.
         ReadValues(root);
         var text = new StringBuilder();
         WriteSlot(text, root, depth: 0);
@@ -221,8 +218,7 @@ public sealed partial class RecordReader
         return component;
     }
 
-    // TypeManager.EncodeType: "[Assembly]Namespace.Type", then "<argument,argument>" with each argument encoded the
-    // same way (a type of the catalog by its encoded name), a nullable argument ending in "?".
+    // TypeManager.EncodeType gives "[Assembly]Namespace.Type<argument,argument?>", "?" for nullable.
     private (BoundComponent Binding, string Text)? ResolveComponentType(string encoded)
     {
         if (!SplitGeneric(encoded, out string baseName, out var arguments))
@@ -355,9 +351,7 @@ public sealed partial class RecordReader
             : $"{component.TypeText}{AliasText(component)} {{ {string.Join("; ", component.Members.Select(member => $"{member.Key} = {member.Text}"))} }}";
     }
 
-    // The checker turns "space <Name>" into a DynamicVariableSpace holding SpaceName alone, and "var <Path>: <Type>
-    // [= <value>]" into a DynamicValueVariable or DynamicReferenceVariable holding VariableName and then the value; a
-    // component holding exactly that is written in the short form, anything more in the component's own.
+    // Only a component holding just what "space Arm" or "var Arm/Weight: float = 1" sets gets that form.
     private string? DynamicVariableLine(ComponentEntry component)
     {
         if (component.Binding is not { } binding)
@@ -457,8 +451,7 @@ public sealed partial class RecordReader
         return alias;
     }
 
-    // "Supply Crate" to supply_crate, "PBS_Metallic" to pbs_metallic: the letters and digits of a name, lower case,
-    // words joined by "_".
+    // "Supply Crate" to supply_crate, "PBS_Metallic" to pbs_metallic, so an alias echoes its name.
     private static string Words(string name)
     {
         var builder = new StringBuilder();

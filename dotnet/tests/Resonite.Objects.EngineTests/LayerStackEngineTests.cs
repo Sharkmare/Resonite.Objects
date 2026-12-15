@@ -12,10 +12,7 @@ using NumericVector = System.Numerics.Vector3;
 
 namespace Resonite.Objects.EngineTests;
 
-// The layer stack written as a package, imported into the offline engine with its AnimX clips, and posed: every bone's
-// local transform is read after frames run and held to the pose LayerFixtures computes from the clips. What plays the
-// clips and moves the weights is behaviour; here the test does it, as Resonite.Code will, by setting each Animator's
-// position and writing the weight variables.
+// The test sets Animator positions and weight variables, standing in for Resonite.Code behaviour.
 [Collection(OfflineEngineCollection.Name)]
 public class LayerStackEngineTests(OfflineEngineFixture fixture, ITestOutputHelper log)
 {
@@ -94,7 +91,7 @@ public class LayerStackEngineTests(OfflineEngineFixture fixture, ITestOutputHelp
         });
     }
 
-    // Mutations: each writes a stack or text with one known fault and must be caught by the same comparison.
+    // Each mutation writes one known fault, which the same comparison must catch.
 
     [Fact]
     public void Mutation_a_mask_that_leaks_is_caught()
@@ -232,8 +229,7 @@ public class LayerStackEngineTests(OfflineEngineFixture fixture, ITestOutputHelp
         {
             var animators = root.GetComponentsInChildren<Animator>();
             Assert.NotEmpty(animators);
-            // an Animator takes its clip's length on its next update after the asset arrives, and a position set before
-            // that is clamped to 0 (SyncPlayback.Position)
+            // SyncPlayback.Position clamps to 0 until the Animator has taken its loaded clip's length.
             Assert.True(_engine.FramesUntil(() => animators.All(animator => animator.Clip.IsAssetAvailable && animator.ClipLength == LayerFixtures.ClipSeconds), ClipLoadTimeout),
                 "the Animators' clips did not load from the package");
             check(root);

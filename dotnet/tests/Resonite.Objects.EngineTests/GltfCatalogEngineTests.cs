@@ -6,8 +6,7 @@ using Resonite.Objects.Tests;
 
 namespace Resonite.Objects.EngineTests;
 
-// The hand-written glTF package catalog held to the installed engine: every component type, every member's name and
-// kind, every field's value type, every enum's values and every type version, read from the engine's own types.
+// Holds the glTF package catalog to the installed engine's types, member by member (docs/testing.md).
 public class GltfCatalogEngineTests
 {
     private static readonly JsonObject Catalog = JsonNode.Parse(File.ReadAllText(GltfFixtures.Catalog))!.AsObject();
@@ -38,7 +37,7 @@ public class AnimationCatalogEngineTests
     }
 }
 
-// Engine reflection kept out of the test class, which xUnit reflects over before the engine's resolvers run.
+// Engine reflection lives outside the test class, which xUnit reflects over before the resolvers run.
 internal static class CatalogReads
 {
     private static readonly Dictionary<string, string> MemberWrappers = new()
@@ -55,7 +54,7 @@ internal static class CatalogReads
     private static readonly HashSet<string> SingleValueWrappers =
         [.. new[] { "field", "reference", "drive" }.SelectMany(kind => MemberWrappers[kind].Split('|'))];
 
-    // A generic component is checked closed over this argument, which stands for its parameter in member types.
+    // A generic component is checked closed over this, standing for its parameter in member types.
     private static readonly Type GenericArgument = typeof(float);
     private const string GenericArgumentName = "float";
 

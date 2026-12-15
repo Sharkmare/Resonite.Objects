@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Resonite.Objects.Avatars.BoneMapping;
 
-/// <summary>Which evidence the mapper may use; the single kinds exist to measure what each contributes.</summary>
+/// <summary>Which evidence the mapper may use, the single kinds measuring what each contributes.</summary>
 [Flags]
 public enum BoneEvidence
 {
@@ -11,7 +11,7 @@ public enum BoneEvidence
     Both = Names | Structure,
 }
 
-/// <summary>One mapped bone with a confidence for ranking and review (not a calibrated probability) and its evidence in words.</summary>
+/// <summary>A mapped bone with its evidence and a confidence for ranking, not a calibrated probability.</summary>
 public sealed record MappedBone(BipedBone Bone, int Node, string NodeName, double Confidence, IReadOnlyList<string> Evidence);
 
 /// <summary>The body's axes as unit vectors in the skeleton's left-handed frame.</summary>

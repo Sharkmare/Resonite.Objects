@@ -6,7 +6,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
 
-/// <summary>Graphs as Slot.SaveObject saves one built in the world; GraphRecordEngineTests holds the engine to it.</summary>
+/// <summary>Graphs as Slot.SaveObject saves one built in the world, held to it by GraphRecordEngineTests.</summary>
 public sealed partial class ObjectRecordWriter
 {
     private const string WholeOutput = "*";
@@ -25,7 +25,7 @@ public sealed partial class ObjectRecordWriter
 
     private readonly Dictionary<(string Node, string Port), object> _companions = [];
 
-    // The companion of a node's global port, one object per port so its ids are shared by everything that points at it.
+    // One object per global port, so everything pointing at its companion shares the same ids.
     private object CompanionOf(string nodeId, string port)
     {
         if (!_companions.TryGetValue((nodeId, port), out var companion))
@@ -175,7 +175,7 @@ public sealed partial class ObjectRecordWriter
         }
     }
 
-    // A drive's target: a field of the object, or the member another node's companion holds for its global port.
+    // A drive targets a field of the object or the member another node's global port companion holds.
     private DataTreeValue DriveTargetId(GraphDeclaration declaration, Dictionary<string, (FluxNode Node, CatalogNode Definition, object Owner)> nodes, NodeContent content)
     {
         if (content.DriveTarget is { } target)
@@ -187,7 +187,7 @@ public sealed partial class ObjectRecordWriter
         return new DataTreeValue(MemberIdOf(CompanionOf(nodeId, port), global.HoldsValue ? HeldValue : HeldReference));
     }
 
-    // ProtoFluxEngineProxy: Node is the drive node. Path, the node path inside nested groups, is left at its empty default.
+    // ProtoFluxEngineProxy.Path stays at its empty default, since a node here sits in no nested group.
     private DataTreeDictionary DriveProxy(FluxNode node, CatalogNode definition, object owner, DataTreeValue target)
     {
         var type = NodeTypeName(node.Type);

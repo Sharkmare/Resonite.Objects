@@ -36,7 +36,7 @@ def edit(anchor: str, replacement: str) -> tuple[tuple[str, str], ...]:
 MUTANTS = [
     Mutant("crossing never overlaps", "TriangleGeometry.cs", edit(
            "return aLow < bHigh && bLow < aHigh;", "return false;"), "unit"),
-    # Coplanar pairs are refused twice (SameSide and the degenerate line): breaking one alone is an equivalent mutant.
+    # Both coplanar refusals break together, since either one alone still refuses the pair.
     Mutant("coplanar counts as crossing", "TriangleGeometry.cs", (
         (" || (d0 == 0 && d1 == 0 && d2 == 0);", ";"),
         ("if (direction.SqrMagnitude <= 1e-30 * normalA.SqrMagnitude * normalB.SqrMagnitude)\n            return false;",

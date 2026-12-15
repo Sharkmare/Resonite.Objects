@@ -7,8 +7,7 @@ namespace Resonite.Objects.Text;
 // Values and names written as Resonite Code, each parsing back to exactly what it was written from.
 public static class RcodeText
 {
-    // A float is read back as a double and narrowed, so the shortest text is kept only when that narrowing lands on
-    // the same float; otherwise the double the float widens to is written, which narrows back exactly.
+    // A float reads back as a narrowed double, so the shortest text is kept only if it narrows exactly.
     public static string? Float(float value)
     {
         if (!float.IsFinite(value))
@@ -23,7 +22,7 @@ public static class RcodeText
     {
         if (!double.IsFinite(value))
             return null;
-        // An integer literal is read as a decimal, which has no negative zero; "-0.0" is read as a double.
+        // An integer literal reads as a decimal, which has no negative zero, so "-0.0" is written instead.
         return value == 0 && double.IsNegative(value) ? "-0.0" : value.ToString("R", CultureInfo.InvariantCulture);
     }
 

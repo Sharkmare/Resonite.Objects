@@ -7,7 +7,7 @@ using AssetsTree = Resonite.Assets.DataTrees.DataTreeDictionary;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>An Animator saved with its playback loads in that state: playing ones move with world time, stopped ones hold.</summary>
+/// <summary>An Animator saved with its playback loads in that state, moving with world time if playing.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class PlaybackEngineTests(OfflineEngineFixture fixture)
 {
@@ -109,14 +109,14 @@ public class PlaybackEngineTests(OfflineEngineFixture fixture)
     }
 }
 
-// Engine types kept out of the test class, which xUnit reflects over before the engine's resolvers run.
+// Engine types stay out of the test class, which xUnit reflects over before the resolvers run.
 internal static class PlaybackProbe
 {
     private static Animator Animator(object root) => ((Slot)root).GetComponent<Animator>();
 
     public static bool ClipLoaded(object root, float seconds) => Animator(root) is { } animator && animator.Clip.IsAssetAvailable && animator.ClipLength == seconds;
 
-    // StoppedAtTwo through Animator's own properties; the position takes only once the clip's length is known.
+    // The position set through Animator's properties takes only once the clip's length is known.
     public static void SetStoppedAtTwo(object root)
     {
         var animator = Animator(root);

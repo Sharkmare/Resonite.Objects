@@ -2,7 +2,7 @@ using Resonite.Assets.Values;
 
 namespace Resonite.Objects.Hands;
 
-/// <summary>Elements.Core's float3 in double precision; every operation here and in Quat follows the engine's formula.</summary>
+/// <summary>Elements.Core's float3 in double precision, each operation following the engine's formula.</summary>
 public readonly record struct Vec3(double X, double Y, double Z)
 {
     public static readonly Vec3 Zero = new(0, 0, 0);
@@ -27,7 +27,7 @@ public readonly record struct Vec3(double X, double Y, double Z)
     public static Vec3 Max(Vec3 a, Vec3 b) => new(Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), Math.Max(a.Z, b.Z));
     public static Vec3 From(Float3 value) => new(value.X, value.Y, value.Z);
 
-    // The record's generated ToString prints every property, and Normalized is a Vec3: it would recurse forever.
+    // A generated ToString would recurse forever, because Normalized is a Vec3 property.
     public override string ToString() => FormattableString.Invariant($"({X}, {Y}, {Z})");
 }
 

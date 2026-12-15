@@ -12,7 +12,7 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Gltf;
 
-/// <summary>What was written: the object as Resonite Code, the checker's result, and what the mesh conversion reported.</summary>
+/// <summary>What was written: the object as Resonite Code, the check result and the mesh conversion losses.</summary>
 public sealed record GltfPackageResult(string Text, CheckResult Check, IReadOnlyList<ConversionLoss> MeshLosses, IReadOnlyList<string> Warnings);
 
 /// <summary>Writes one glTF mesh as a ResonitePackage whose materials hold what the author wrote.</summary>
@@ -36,8 +36,7 @@ public static class GltfPackageWriter
         string meshUrl = PackageLayout.AssetUrl(package.WriteAsset(MeshXFormat.ToArray(conversion.Mesh)));
         var textures = new TextureTable(file, baseDirectory, package, options);
         var refusals = new List<string>();
-        // Resonite.Assets warns that a lone MeshX drops the materials and textures; this package carries those, so the
-        // warning is replaced by one naming what the package itself leaves out.
+        // The package carries the materials a lone MeshX drops, so that Resonite.Assets warning is replaced.
         var warnings = conversion.Warnings.Where(warning => !warning.Contains(" is converted alone;", StringComparison.Ordinal)).ToList();
 
         JsonElement mesh = file.Item("meshes", meshIndex);
@@ -220,8 +219,7 @@ public static class GltfPackageWriter
                 _ => "Repeat",
             };
 
-        // A filter is the magnification filter and the minification filter's mip mode together; a sampler that sets
-        // neither leaves the choice to the viewer, as glTF does.
+        // A filter pairs magnification with the mip mode, and a sampler with neither leaves it to the viewer.
         private (string Mode, bool MipMaps)? Filter(JsonElement sampler, string id)
         {
             int? magnify = sampler.TryGetProperty("magFilter", out JsonElement mag) ? mag.GetInt32() : null;

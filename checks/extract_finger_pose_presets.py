@@ -24,7 +24,7 @@ def float32(value):
 
 
 def literal(text):
-    """One float argument: a literal like -0.0063486164f, or a product and quotient of literals and MathF.PI."""
+    """Reads a float like -0.0063486164f or `MathF.PI / 2f`, the forms the engine source uses."""
     tokens = re.findall(r"MathF\.PI|-?\d+(?:\.\d+)?(?:[eE]-?\d+)?f?|[*/]", text.replace(" ", ""))
     if "".join(tokens) != text.replace(" ", ""):
         raise ValueError(f"cannot read the float expression {text!r}")

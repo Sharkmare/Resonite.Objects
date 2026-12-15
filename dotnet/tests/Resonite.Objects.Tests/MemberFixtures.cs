@@ -14,7 +14,7 @@ public static class MemberFixtures
     public const string ChildName = "Head";
     public const int CallbackValue = 7;
 
-    // The spawner's SpawnSpace is what RandomObjectSpawner.OnAttach sets, which a loaded component does not run.
+    // RandomObjectSpawner.OnAttach sets SpawnSpace, which a loaded component does not run.
     public const string Text = """
         object Members as members {
           TypeField as valueType { Type = typeof(float3) }

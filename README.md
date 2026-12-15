@@ -184,7 +184,7 @@ The presets are `fire`, `smoke`, `sparks`, `magic`, `dust` and `trails`. Each dr
 | `fixtures/profiles/` | save profiles: engine version and feature flags |
 | `fixtures/images/` | images the decoder tests read, and the script that writes them |
 | `fixtures/catalog/` | the catalogs of the components a glTF package, a layered animation and a particle effect use, held to the engine by the engine tests; the catalogs of the nodes the graph tests use and of the components the member kind and playback tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
-| `docs/` | module documentation: [layered animation](docs/animation-layers.md), [UIX](docs/uix.md) |
+| `docs/` | module documentation: [layered animation](docs/animation-layers.md), [UIX](docs/uix.md), [hands](docs/hands.md), [glTF import](docs/gltf-import.md), [images](docs/images.md), [records](docs/records.md), [testing against the engine](docs/testing.md) |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
 | `fixtures/uix/` | UIX specs the UI tests write |
 | `fixtures/fonts/` | Poppins Medium, the engine's default main font, with its OFL license, for the UIX font test |

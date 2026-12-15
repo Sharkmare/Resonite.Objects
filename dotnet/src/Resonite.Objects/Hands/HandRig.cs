@@ -11,7 +11,7 @@ public enum Finger { Thumb, Index, Middle, Ring, Pinky }
 /// <summary>Renderite.Shared.FingerSegmentType.</summary>
 public enum Segment { Metacarpal, Proximal, Intermediate, Distal, Tip }
 
-/// <summary>The bones a HandPoser drives for one finger by skeleton index, null where the rig has none; a thumb has no intermediate.</summary>
+/// <summary>The bones a HandPoser drives for one finger by skeleton index, null where the rig has none.</summary>
 public sealed record FingerChain(int? Metacarpal, int? Proximal, int? Intermediate, int? Distal)
 {
     public int? this[Segment segment] => segment switch

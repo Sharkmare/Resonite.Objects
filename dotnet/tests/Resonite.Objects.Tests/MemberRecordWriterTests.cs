@@ -32,7 +32,7 @@ public class MemberRecordWriterTests
     {
         var record = Record();
         var types = Types(record);
-        // TypeManager.EncodeType gives a type GlobalTypeRegistry knows its system name, as the catalog's encoded name holds it
+        // TypeManager.EncodeType gives a GlobalTypeRegistry type its system name, such as "float3"
         Assert.Equal("float3", types[Convert.ToInt32(Value(Data(Component(record, 0), "Type")))]);
         Assert.Equal("[FrooxEngine]FrooxEngine.ValueField<int>", types[Convert.ToInt32(Value(Data(Component(record, 1), "Type")))]);
         Assert.Equal(-1, Value(Data(Component(record, 2), "Type")));

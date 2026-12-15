@@ -13,11 +13,7 @@ using Renderite.Shared;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>FrooxEngine's own World, slots and components in the test process, with no Engine.Initialize: no renderer,
-/// cloud session, audio device or network. Engine.Initialize would bring all of those up, so the engine object is made
-/// uninitialized and given, one member at a time, what a World and Slot.LoadObject dereference (the members set in
-/// <see cref="Boot"/>). The data model itself is initialized as Engine.Initialize initializes it. World time advances
-/// at a fixed step, so what reads WorldTime is deterministic.</summary>
+/// <summary>A FrooxEngine World in-process, skipping Engine.Initialize and its devices (docs/testing.md).</summary>
 internal sealed class OfflineEngine
 {
     private const BindingFlags AnyMember = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
@@ -34,11 +30,10 @@ internal sealed class OfflineEngine
     public Engine Engine { get; private set; }
     public World World { get; private set; }
 
-    /// <summary>Every URL the engine tried to fetch. A load that needs nothing outside the package leaves it empty.</summary>
+    /// <summary>Every URL the engine tried to fetch, empty for a load needing nothing outside the package.</summary>
     public ConcurrentQueue<string> RefusedDownloads { get; } = new();
 
-    /// <summary>The engine catches what a component throws in its startup or update, logs it and carries on, so a broken
-    /// object shows up only as log text. These are those reports.</summary>
+    /// <summary>Exceptions the engine logged and carried on from, the only sign of a broken component.</summary>
     public IReadOnlyCollection<string> SwallowedExceptions => _swallowedExceptions;
 
     public static OfflineEngine Start(string workDirectory)
@@ -61,8 +56,7 @@ internal sealed class OfflineEngine
         SetMember(manager, "Engine", Engine);
         SetMember(Engine, "WorldManager", manager);
 
-        // AudioManager's constructor adds a space to the simulator and AudioOutput reads the group volumes: a real
-        // simulator, no device. An uninitialized object skips field initializers, so the tables are set here.
+        // An uninitialized AudioSystem skips field initializers, and AudioManager and AudioOutput read these.
         var audio = Uninitialized<AudioSystem>();
         SetMember(audio, "Simulator", new Awwdio.AudioSimulator(48000));
         Type groupType = typeof(AudioSystem).GetMethod("GetAudioTypeGroupVolume").GetParameters()[0].ParameterType;
@@ -89,9 +83,7 @@ internal sealed class OfflineEngine
         Frame();
     }
 
-    /// <summary>The cloud interface signed in to nothing. Slot.LoadObject rewrites asset URLs through Platform and
-    /// Assets; WorldConfiguration and User read the session and status every update; every HTTP client is answered by
-    /// a handler that records the URL and refuses.</summary>
+    /// <summary>A cloud signed in to nothing, whose HTTP clients record each URL and refuse it (docs/testing.md).</summary>
     private EngineSkyFrostInterface SignedOutCloud()
     {
         var cloud = Uninitialized<EngineSkyFrostInterface>();
@@ -109,8 +101,7 @@ internal sealed class OfflineEngine
         return cloud;
     }
 
-    /// <summary>A LocalDB and AssetManager built by their own constructors and Initialize, as Engine.Initialize builds
-    /// them, in a directory of the test run.</summary>
+    /// <summary>A LocalDB and AssetManager built as Engine.Initialize builds them, in a directory of the test run.</summary>
     private void InitializeLocalStorage(string workDirectory)
     {
         string root = Path.Combine(workDirectory, "LocalDB");
@@ -130,8 +121,7 @@ internal sealed class OfflineEngine
         SetMember(Engine, "AssetManager", assetManager);
     }
 
-    /// <summary>The steps of World.LocalWorld except CreateHostUser and StartRunning, which read the cloud session,
-    /// the machine id and the moderation hooks: a host user with fixed identity values, in a running, focused world.</summary>
+    /// <summary>World.LocalWorld without CreateHostUser and StartRunning, which read the cloud session.</summary>
     private World CreateLocalWorld(WorldManager manager)
     {
         ConstructorInfo constructor = typeof(World).GetConstructors(AnyMember).First(candidate => candidate.GetParameters().Length == 3);
@@ -155,13 +145,12 @@ internal sealed class OfflineEngine
         world.Focus = World.WorldFocus.Focused;
         SetMember(manager, "worlds", new List<World> { world });
         SetMember(manager, "FocusedWorld", world);
-        // TimeController takes each frame's delta from this stopwatch: stopped, a frame advances exactly FrameSpan
+        // TimeController reads its delta from this stopwatch, so stopped, a frame advances exactly FrameSpan
         ((Stopwatch)TimeStopwatchField.GetValue(world.Time)).Stop();
         return world;
     }
 
-    /// <summary>One engine frame: the global coroutine queue, then the world's refresh, in the order of the engine's
-    /// GlobalCoroutinesUpdate and WorldUpdate stages, then the physics refit the next refresh would wait for.</summary>
+    /// <summary>One frame in the engine's GlobalCoroutinesUpdate then WorldUpdate order, plus a physics refit.</summary>
     public void Frame()
     {
         Engine.GlobalCoroutineManager.ExecuteWorldQueue(FrameSpan.TotalSeconds);
@@ -185,8 +174,7 @@ internal sealed class OfflineEngine
         change();
     }
 
-    /// <summary>A saved package loaded as Slot.LoadObject loads one: the package decoded, the main record's data tree
-    /// read, and the object loaded onto a new slot under the world root, which becomes the object's root.</summary>
+    /// <summary>A saved package loaded as Slot.LoadObject loads one, onto a new slot under the world root.</summary>
     public Slot LoadPackage(string path)
     {
         using var package = Elements.Assets.RecordPackage.Decode(path);
@@ -204,9 +192,7 @@ internal sealed class OfflineEngine
         return slot;
     }
 
-    /// <summary>A package imported as PackageImporter.ImportPackage imports one: every packdb asset the record names is
-    /// moved into the local database and its URL rewritten to the local one, so the engine loads the asset the package
-    /// holds, then the object is loaded onto a new slot. LoadPackage leaves the URLs as they are.</summary>
+    /// <summary>A package imported as PackageImporter.ImportPackage does, so its packdb assets load from LocalDB.</summary>
     public Slot ImportPackage(string path)
     {
         using var package = Elements.Assets.RecordPackage.Decode(path);
@@ -241,8 +227,7 @@ internal sealed class OfflineEngine
         return slot;
     }
 
-    /// <summary>Runs frames until the condition holds, sleeping between them so the engine's background asset loads
-    /// can finish; false when it still does not hold after the timeout.</summary>
+    /// <summary>Runs frames until the condition holds, sleeping so background asset loads can finish.</summary>
     public bool FramesUntil(Func<bool> condition, TimeSpan timeout)
     {
         var clock = Stopwatch.StartNew();
@@ -273,8 +258,7 @@ internal sealed class OfflineEngine
         return info.Invoke(target is Type ? null : target, arguments);
     }
 
-    /// <summary>Sets a member through its backing field or a field of that name, then reads a property of that name back
-    /// and throws when the value did not take: a write that silently misses would leave a shim unset.</summary>
+    /// <summary>Sets a member by its field and throws when it did not take, so no shim is left unset.</summary>
     private static void SetMember(object target, string name, object value)
     {
         Type type = target as Type ?? target.GetType();
@@ -300,8 +284,7 @@ internal sealed class OfflineEngine
     }
 }
 
-/// <summary>The engine's assemblies, and the native libraries they load, come from the install's Headless folder at
-/// run time. The resolvers are installed when this test assembly loads, before any engine type is touched.</summary>
+/// <summary>Loads the engine and its native libraries from the install's Headless folder at run time.</summary>
 internal static class EngineAssemblies
 {
     public static string EngineDirectory { get; } = Environment.GetEnvironmentVariable("RESONITE_ENGINE_DIR")

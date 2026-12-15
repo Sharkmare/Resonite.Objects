@@ -5,19 +5,7 @@ using Resonite.Assets.Values;
 
 namespace Resonite.Objects.AnimationLayers;
 
-/// <summary>
-/// Reads a layer stack from JSON. Clip paths are AnimX files relative to the spec file.
-/// <code>
-/// {
-///   "name": "Layered Arm", "space": "Arm",
-///   "bones": [ { "name": "Shoulder", "parent": null, "position": [0, 1, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1] } ],
-///   "base": "clips/base.animx",
-///   "layers": [ { "name": "Reach", "blend": "override", "clip": "clips/reach.animx", "weight": 1, "mask": { "Shoulder": 1, "Elbow.Rotation": 0.5 } } ]
-/// }
-/// </code>
-/// A bone's position, rotation and scale default to zero, identity and one; "base", a layer's "weight" (1) and "mask"
-/// (every channel of the clip) may be left out.
-/// </summary>
+/// <summary>Reads a layer stack from JSON, clip paths relative to the spec (docs/animation-layers.md).</summary>
 public static class LayerStackSpec
 {
     public static LayerStack Read(string path)

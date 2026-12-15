@@ -62,7 +62,7 @@ public sealed class FingerCurlFitterTests
         foreach (Finger finger in new[] { Finger.Index, Finger.Middle, Finger.Ring, Finger.Pinky })
         {
             int distal = rig.Fingers[finger].Distal!.Value;
-            // The flat hand leaves each fingertip in front of the palm; the fist brings it below and back toward the wrist.
+            // The flat hand leaves each fingertip in front of the palm, the fist brings it below toward the wrist.
             Assert.True(flat[distal].Translation.Z > NeutralHand.PalmLength, $"{finger} flat at {flat[distal].Translation}");
             Assert.True(fist[distal].Translation.Y < -NeutralHand.PalmHalfThickness, $"{finger} fist at {fist[distal].Translation}");
             Assert.True(fist[distal].Translation.Z < flat[distal].Translation.Z, $"{finger} fist at {fist[distal].Translation}");
@@ -140,7 +140,7 @@ public sealed class FingerCurlFitterTests
     [Fact]
     public void A_hand_without_a_pinky_is_fitted_on_the_fingers_it_has()
     {
-        // Game rigs often have three fingers and a thumb: the pinky's bones and skin stay, as part of the hand.
+        // Game rigs often have three fingers and a thumb, the pinky's bones and skin staying with the hand.
         var hand = new NeutralHand(new NeutralHandOptions { ProximalLength = 0.015, FingerHalfWidth = 0.008 });
         HandRig full = hand.Rig(HandSide.Right);
         var rig = full with { Fingers = full.Fingers.Where(entry => entry.Key != Finger.Pinky).ToDictionary() };
@@ -230,7 +230,7 @@ public sealed class FingerCurlFitterTests
         }
     }
 
-    // Rebinds a rigid skin to a skeleton whose bones moved, so each vertex keeps its place relative to its own bone.
+    // Rebinds a rigid skin to moved bones, each vertex keeping its place relative to its own bone.
     private static SkinnedMesh MoveSkin(SkinnedMesh mesh, Skeleton from, Skeleton to)
     {
         Mat4[] before = from.WorldMatrices(), after = to.WorldMatrices();
