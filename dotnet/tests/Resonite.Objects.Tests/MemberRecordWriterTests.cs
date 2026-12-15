@@ -73,6 +73,21 @@ public class MemberRecordWriterTests
     }
 
     [Fact]
+    public void Stripe_and_tube_points_are_saved_by_their_parts()
+    {
+        var components = Components(Record());
+        var stripe = Data(components[^2], "Points").List().Children.Select(point => point.Dict()).ToList();
+        Assert.Equal(["Position", "Rotation", "Width"], stripe[1].Children.Keys);
+        Assert.Equal([0.0, 0.5, 0.0, 0.75], SaveTestSupport.Numbers(stripe[1]["Rotation"]));
+        Assert.Equal(0.05f, Convert.ToSingle(Value(stripe[1]["Width"])));
+
+        var tube = Data(components[^1], "Points").List().Children.Select(point => point.Dict()).ToList();
+        Assert.Equal(["Position", "Radius"], tube[1].Children.Keys);
+        Assert.Equal([0.0, 1.0, 0.0], SaveTestSupport.Numbers(tube[1]["Position"]));
+        Assert.Equal(0.02f, Convert.ToSingle(Value(tube[1]["Radius"])));
+    }
+
+    [Fact]
     public void A_dictionary_keys_each_entry_by_its_text_and_saves_the_value_as_a_member()
     {
         var record = Record();

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Resonite.Assets.DataTrees;
 using Resonite.Code.Catalogs;
+using Resonite.Code.Checking;
 using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
@@ -15,10 +16,13 @@ public sealed partial class ObjectRecordWriter
     private const double PlaybackSpeed = 1;
     private const double PlaybackMaxError = 5;
 
-    private DataTreeNode SaveMember(CatalogMember member, Expression value, string id) =>
-        member.Kind == MemberKind.Struct ? SaveStructure(member, value, id) : Field(id, EncodeMember(member, value));
+    // A member keeps its path under the component so a reference finds its id, a dictionary's has none.
+    private DataTreeNode SaveMember(CatalogMember member, Expression value, string id, object? owner = null, string? path = null) =>
+        member.Kind == MemberKind.Struct ? SaveStructure(member, value, id, owner, path) : Field(id, EncodeMember(member, value, owner, path));
 
-    private DataTreeNode EncodeMember(CatalogMember member, Expression value) => member.Kind switch
+    private string IdAt(object? owner, string? path) => owner is null || path is null ? NewId() : MemberIdOf(owner, path);
+
+    private DataTreeNode EncodeMember(CatalogMember member, Expression value, object? owner, string? path) => member.Kind switch
     {
         MemberKind.Field => ValueEncoder.Encode(value, member.Type!, _catalog),
         MemberKind.Reference or MemberKind.Drive => ReferenceValue(value),
@@ -29,7 +33,7 @@ public sealed partial class ObjectRecordWriter
         MemberKind.Delegate => DelegateValue(value),
         MemberKind.DelegateList => ElementsOf(value, item => Field(NewId(), DelegateValue(item))),
         MemberKind.Array => ArrayValue(member, value),
-        MemberKind.StructList => ElementsOf(value, item => SaveMember(member.Value!, item, NewId())),
+        MemberKind.StructList => StructElements(member, value, owner, path),
         MemberKind.Dictionary => DictionaryValue(member, value),
         MemberKind.Playback => PlaybackValue(value),
         _ => throw new ObjectSaveException($"version 1 cannot save the {member.Kind} member {member.Name}"),
@@ -44,8 +48,21 @@ public sealed partial class ObjectRecordWriter
         return list;
     }
 
+    private DataTreeList StructElements(CatalogMember member, Expression value, object? owner, string? path)
+    {
+        var list = new DataTreeList();
+        var items = ((ListExpression)value).Items;
+        for (var index = 0; index < items.Count; index++)
+        {
+            string? elementPath = path is null ? null : $"{path}[{index}]";
+            list.Add(SaveMember(member.Value!, items[index], IdAt(owner, elementPath), owner, elementPath));
+        }
+
+        return list;
+    }
+
     // Only the members the text sets, because Worker.Load leaves an absent member at its default.
-    private DataTreeDictionary SaveStructure(CatalogMember member, Expression value, string id)
+    private DataTreeDictionary SaveStructure(CatalogMember member, Expression value, string id, object? owner, string? path)
     {
         var members = _catalog.SyncObjectMembers(member.Type!)
             ?? throw new ObjectSaveException($"the catalog does not describe the structure {member.Type}");
@@ -54,9 +71,14 @@ public sealed partial class ObjectRecordWriter
         foreach (var entry in ((BlockExpression)value).Entries)
         {
             var name = ((NameExpression)entry.Key).Name;
-            structure.Add(name, SaveMember(members[name], entry.Value, NewId()));
+            string? memberPath = path is null ? null : $"{path}.{name}";
+            structure.Add(name, SaveMember(members[name], entry.Value, IdAt(owner, memberPath), owner, memberPath));
+            if (owner is not null && memberPath is not null)
+                _writtenMembers.Add((owner, memberPath));
         }
 
+        if (owner is not null && path is not null)
+            _structures[(owner, path)] = structure;
         return structure;
     }
 
@@ -144,8 +166,15 @@ public sealed partial class ObjectRecordWriter
             _ => 0,
         };
         var list = new DataTreeList();
+        ValueShapes.EncodableElements.TryGetValue(member.Type!, out var encodableParts);
         foreach (var item in ((ListExpression)value).Items)
         {
+            if (encodableParts is not null)
+            {
+                list.Add(EncodableElement(encodableParts, ((CallExpression)item).Arguments));
+                continue;
+            }
+
             if (parts == 0)
             {
                 list.Add(ValueEncoder.Encode(item, member.Type!, _catalog));
@@ -161,5 +190,14 @@ public sealed partial class ObjectRecordWriter
         }
 
         return list;
+    }
+
+    // StripePoint and TubePoint save through IEncodable.Save as a dictionary of their parts.
+    private DataTreeDictionary EncodableElement(IReadOnlyList<(string Name, string Type)> parts, IReadOnlyList<Argument> values)
+    {
+        var element = new DataTreeDictionary();
+        for (var index = 0; index < parts.Count; index++)
+            element.Add(parts[index].Name, ValueEncoder.Encode(values[index].Value, parts[index].Type, _catalog));
+        return element;
     }
 }

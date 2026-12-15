@@ -13,8 +13,6 @@ public class UixWriterTests
     [InlineData("""{ "type": "text", "props": { "contents": "x" } }""", "unknown prop 'contents' for 'text'")]
     [InlineData("""{ "type": "text", "colour": "red" }""", "unknown element key 'colour'")]
     [InlineData("""{ "type": "text", "style": { "fontColour": "red" } }""", "unknown style key 'fontColour'")]
-    [InlineData("""{ "type": "tabs" }""", "type 'tabs' drives a member inside its buttons' ColorDrivers list")]
-    [InlineData("""{ "type": "dropdown" }""", "type 'dropdown' drives a member inside its options' ColorDrivers list")]
     [InlineData("""{ "type": "tabs" }""", "tabs needs props.labels, the tab titles")]
     [InlineData("""{ "type": "tabs", "props": { "labels": ["a", "b"] }, "children": [{ "type": "text" }] }""", "tabs has 2 labels and 1 children")]
     [InlineData("""{ "type": "tabs", "props": { "labels": ["a"], "selected": 1 }, "children": [{ "type": "text" }] }""", "props.selected 1 is outside 0..0")]
@@ -92,8 +90,7 @@ public class UixWriterTests
         Assert.Contains(expected, refused.Problems.Single());
     }
 
-    // A dropdown is written only with no style preset until the catalog gap closes.
-    [Theory(Skip = "tabs and dropdown wait on a Resonite.Code pin that references a member of a list element (@id.List[N].Member)")]
+    [Theory]
     [InlineData("""{ "type": "slider", "id": "level" }, { "type": "dropdown", "props": { "valueType": "float", "options": [1] }, "bind": { "targetId": "#level", "member": "Value" } }""", "a dropdown bound to another element needs props.value")]
     [InlineData("""{ "type": "dropdown", "props": { "valueType": "int", "options": [1.5] } }""", "options[0] is not an int")]
     public void A_dropdown_value_the_writer_cannot_read_is_refused_by_name(string children, string expected)
@@ -105,15 +102,17 @@ public class UixWriterTests
     [Theory]
     [InlineData("button", "")]
     [InlineData("textField", "")]
-    public void A_radiant_button_or_text_field_is_refused_naming_the_catalog_gap(string type, string rest)
+    [InlineData("dropdown", """, "props": { "options": ["a"] }""")]
+    [InlineData("tabs", """, "props": { "labels": ["a"] }, "children": [{ "type": "text" }]""")]
+    public void A_radiant_control_fades_its_labels_through_a_direct_colour_driver(string type, string rest)
     {
-        var refused = Refused(Spec($$"""{ "type": "{{type}}"{{rest}} }"""));
-        Assert.Contains("resonite-code-catalog-keys-enum-types-by-bare-na", refused.Problems.Single());
-        UixWriter.Write(UixSpec.Parse(Spec($$"""{ "type": "{{type}}"{{rest}} }""", top: "\"stylePreset\": \"none\",")));
+        string text = UixWriter.Write(UixSpec.Parse(Spec($$"""{ "type": "{{type}}"{{rest}} }""")));
+        Assert.Contains("TintColorMode = Direct", text);
+        Assert.DoesNotContain("TintColorMode", UixWriter.Write(UixSpec.Parse(Spec($$"""{ "type": "{{type}}"{{rest}} }""", top: "\"stylePreset\": \"none\","))));
     }
 
-    // Resonite.Code writes the press that chooses a tab or option, so no ButtonValueSet or ButtonToggle.
-    [Fact(Skip = "tabs and dropdown wait on a Resonite.Code pin that references a member of a list element (@id.List[N].Member)")]
+    // Choosing a tab or option is Resonite.Code's press, so no ButtonValueSet or ButtonToggle is here.
+    [Fact]
     public void Tabs_drive_each_button_colour_and_each_page_from_the_selected_index()
     {
         string text = UixWriter.Write(UixSpec.Parse(Spec("""
@@ -127,7 +126,7 @@ public class UixWriterTests
         Assert.DoesNotContain("ButtonValueSet", text);
     }
 
-    [Fact(Skip = "tabs and dropdown wait on a Resonite.Code pin that references a member of a list element (@id.List[N].Member)")]
+    [Fact]
     public void A_dropdown_shows_the_bound_value_and_colours_the_option_equal_to_it()
     {
         string text = UixWriter.Write(UixSpec.Parse(Spec("""
@@ -140,7 +139,7 @@ public class UixWriterTests
         Assert.DoesNotContain("ButtonValueSet", text);
     }
 
-    [Fact(Skip = "tabs and dropdown wait on a Resonite.Code pin that references a member of a list element (@id.List[N].Member)")]
+    [Fact]
     public void A_closed_dropdown_writes_its_option_list_inactive()
     {
         string text = UixWriter.Write(UixSpec.Parse(Spec("""{ "type": "dropdown", "props": { "options": ["a", "b"] } }""", top: "\"stylePreset\": \"none\",")));
@@ -148,7 +147,7 @@ public class UixWriterTests
         Assert.Matches(@"ValueField<string> as ui_\d+ \{ \}|ValueField<string> as ui_\d+\s", text);
     }
 
-    // A repeat owns no slot: its template is stamped count times with {i}, {i1} and {n} replaced.
+    // A repeat owns no slot, its template is stamped count times with {i}, {i1} and {n} replaced.
     [Fact]
     public void A_repeat_stamps_its_template_with_the_index_the_ordinal_and_the_count()
     {
@@ -165,7 +164,7 @@ public class UixWriterTests
         Assert.Equal(["0/2 {i}", "1/2 {i}"], document.Root.Children.Select(row => row.Prop("content")!.GetValue<string>()));
     }
 
-    // Button.OnAttach drives the tint and derives the shades: ColorDriver.SetColors over ColorHSV.
+    // Button.OnAttach drives the image tint, its shades from ColorDriver.SetColors over ColorHSV.
     [Fact]
     public void A_button_drives_its_tint_with_the_shades_the_engine_derives()
     {
@@ -193,7 +192,7 @@ public class UixWriterTests
         Assert.Equal(color.B, back.B, 5);
     }
 
-    // RadiantUI's sprites are world-shared in the engine, so the object makes its own, once each.
+    // The engine shares RadiantUI's sprites across the world, so the object makes its own, once each.
     [Fact]
     public void The_radiant_sprites_are_made_once_in_the_holder()
     {
@@ -213,7 +212,7 @@ public class UixWriterTests
         Assert.Equal(1, Count(text, UixWriter.CheckSpriteUrl));
     }
 
-    // A bind is a ValueCopy from control to field, reversed for a progress bar, or the control's target.
+    // A bind copies control to field, field to a progress bar, or sets the control's own target.
     [Fact]
     public void Each_control_binds_the_way_buildUIX_binds_it()
     {
@@ -287,7 +286,7 @@ public class UixWriterTests
     [Fact]
     public void The_control_specs_save_through_the_checker()
     {
-        foreach (var document in new[] { UixFixtures.Controls(), UixFixtures.ControlsPlain() })
+        foreach (var document in new[] { UixFixtures.Controls(), UixFixtures.ControlsPlain(), UixFixtures.Tabs() })
         {
             var result = UixFixtures.Save(document);
             Assert.False(result.Check.HasErrors, string.Join("\n", result.Check.Findings));

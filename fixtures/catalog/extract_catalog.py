@@ -7,7 +7,8 @@ import json
 import re
 from pathlib import Path
 
-TYPE_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# A nested type is keyed through its declaring type, as `RootSpace.DefaultSpace`.
+TYPE_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
 
 
 def type_words(text: str) -> set[str]:
@@ -66,7 +67,9 @@ def extract(full: dict, selection: dict) -> dict:
     for entry in entries + list(structures.values()):
         wanted |= referenced_types(entry)
     wanted |= referenced_types({"members": (full.get("componentBase") or {}).get("members", {})})
-    out["types"] = {name: full["types"][name] for name in sorted(wanted) if name in full["types"]}
+    # A type nested in a generic is keyed with its parameters, as `Slider.Direction<T>`.
+    nested = {name for name in full["types"] if "." in name.split("<")[0] and name.split("<")[0] in wanted}
+    out["types"] = {name: full["types"][name] for name in sorted(wanted | nested) if name in full["types"]}
     return out
 
 

@@ -50,7 +50,7 @@ internal sealed class UiStyle
 
     public UiStyle Clone() => (UiStyle)MemberwiseClone();
 
-    // RadiantUI_Constants.SetupDefaultStyle, whose world-shared sprites the writer resolves.
+    // Ports RadiantUI_Constants.SetupDefaultStyle, whose world-shared sprites the writer resolves.
     public void SetupRadiantStyle()
     {
         TextColor = UixValues.Named("text");

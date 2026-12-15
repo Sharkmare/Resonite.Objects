@@ -5,25 +5,13 @@
  "note": "A subset of the catalog Resonite.Code's catalog generator writes from the installed build: every PhotonDust component except the legacy converters that upgrade old worlds, plus UnlitMaterial and StaticTexture2D, and the types their members use. ParticleEngineTests holds every entry to the installed engine.",
  "source": {
   "generator": "Resonite.Code catalog generator",
-  "generatorCommit": "b36214f",
+  "generatorCommit": "dd463cd",
   "engineVersion": "2026.12.15.39",
-  "components": "every component whose encoded name contains [PhotonDust], less names matching ^Legacy, Adapter$ or Converter$, plus UnlitMaterial and StaticTexture2D",
-  "types": "every type named in those components' member types and target types, and in componentBase",
-  "copiedAsIs": "componentBase and each chosen component and type entry are the generator's output unchanged; nodes is empty"
+  "components": "every component in the FrooxEngine.PhotonDust namespace, less names matching ^Legacy, Adapter$ or Converter$, plus UnlitMaterial and StaticTexture2D",
+  "types": "every type named in those components' member types and target types, in the structures they hold, and in componentBase",
+  "copiedAsIs": "componentBase and each chosen component, structure and type entry are the generator's output unchanged; nodes is empty"
  },
  "types": {
-  "AngleMultiplier": {
-   "kind": "enum",
-   "encoded": "[PhotonDust]PhotonDust.ParticleLightsModule+AngleMultiplier",
-   "values": [
-    "None",
-    "SizeX",
-    "SizeY",
-    "SizeZ",
-    "SizeAverage",
-    "SizeXY_Average"
-   ]
-  },
   "BillboardAlignment": {
    "kind": "enum",
    "encoded": "[Renderite.Shared]Renderite.Shared.BillboardAlignment",
@@ -224,6 +212,18 @@
     "Random"
    ]
   },
+  "ParticleLightsModule.AngleMultiplier": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.ParticleLightsModule+AngleMultiplier",
+   "values": [
+    "None",
+    "SizeX",
+    "SizeY",
+    "SizeZ",
+    "SizeAverage",
+    "SizeXY_Average"
+   ]
+  },
   "ParticleStyle": {
    "kind": "reference",
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleStyle"
@@ -231,6 +231,16 @@
   "ParticleSystem": {
    "kind": "reference",
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleSystem"
+  },
+  "PositionSimulatorSubEmissionParameters.VelocityInheritanceMode": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.PositionSimulatorSubEmissionParameters+VelocityInheritanceMode",
+   "values": [
+    "None",
+    "BeforeCollision",
+    "AfterCollision",
+    "CollisionNormal"
+   ]
   },
   "RadialForceMode": {
    "kind": "enum",
@@ -246,6 +256,20 @@
   "Rect": {
    "kind": "value",
    "encoded": "Rect"
+  },
+  "RootSpace": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.RootSpace"
+  },
+  "RootSpace.DefaultSpace": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.RootSpace+DefaultSpace",
+   "values": [
+    "WorldRoot",
+    "LocalUserSpace",
+    "LocalUserRoot",
+    "Null"
+   ]
   },
   "ScaleMultiplierMode": {
    "kind": "enum",
@@ -273,6 +297,10 @@
    "kind": "reference",
    "encoded": "[FrooxEngine]FrooxEngine.SkinnedMeshRenderer"
   },
+  "Slot": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Slot"
+  },
   "SphereEmitterDirection": {
    "kind": "enum",
    "encoded": "[PhotonDust]PhotonDust.SphereEmitterDirection",
@@ -280,6 +308,21 @@
     "RadialUniform",
     "RadialProportional",
     "Forced"
+   ]
+  },
+  "SubEmissionParametersWithDirection": {
+   "kind": "reference",
+   "encoded": "[PhotonDust]PhotonDust.SubEmissionParametersWithDirection"
+  },
+  "SubEmissionParametersWithDirection.DirectionInheritanceMode": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.SubEmissionParametersWithDirection+DirectionInheritanceMode",
+   "values": [
+    "Forced",
+    "InitialDirection",
+    "Orientation",
+    "PositionSimulatorDirection",
+    "PositionSimulatorVelocity"
    ]
   },
   "Texture2D": {
@@ -495,7 +538,21 @@
      "type": "LinearKey<float>"
     }
    },
-   "complete": true
+   "complete": true,
+   "methods": {
+    "ClearFadeEffects": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupAlphaFadeIn": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupAlphaFadeInFadeOut": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupAlphaFadeOut": [
+     "(IButton,ButtonEventData)"
+    ]
+   }
   },
   "AngularVelocity3DConstantInitializer": {
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AngularVelocity3DConstantInitializer",
@@ -588,7 +645,7 @@
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.BillboardParticleRenderer",
    "implements": [
     "IParticleRenderer",
-    "ParticleRenderer<BillboardRenderData>"
+    "ParticleRenderer<BillboardParticleRenderer.BillboardRenderData>"
    ],
    "members": {
     "Material": {
@@ -1177,7 +1234,11 @@
    ],
    "members": {
     "Colors": {
-     "kind": "struct"
+     "kind": "structList",
+     "value": {
+      "kind": "struct",
+      "type": "ColorListInitializer.ColorEntry"
+     }
     }
    },
    "complete": true
@@ -1196,7 +1257,21 @@
      "type": "LinearKey<colorX>"
     }
    },
-   "complete": true
+   "complete": true,
+   "methods": {
+    "ClearFadeEffects": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupIntensityFadeIn": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupIntensityFadeInFadeOut": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupIntensityFadeOut": [
+     "(IButton,ButtonEventData)"
+    ]
+   }
   },
   "ColorOverLifetimeStartEnd": {
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorOverLifetimeStartEnd",
@@ -1415,7 +1490,7 @@
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.DebugQuadMeshRenderer",
    "implements": [
     "IParticleRenderer",
-    "ParticleRenderer<QuadMeshRenderData>"
+    "ParticleRenderer<DebugQuadMeshRenderer.QuadMeshRenderData>"
    ],
    "members": {
     "Material": {
@@ -1438,7 +1513,8 @@
      "type": "float"
     },
     "OverrideForceSpace": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "RootSpace"
     }
    },
    "complete": true
@@ -1565,7 +1641,8 @@
      "type": "float3"
     },
     "OverrideForceSpace": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "RootSpace"
     }
    },
    "complete": true
@@ -1657,7 +1734,7 @@
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.MeshParticleRenderer",
    "implements": [
     "IParticleRenderer",
-    "ParticleRenderer<MeshRenderData>"
+    "ParticleRenderer<MeshParticleRenderer.MeshRenderData>"
    ],
    "members": {
     "Material": {
@@ -1679,7 +1756,7 @@
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.NullParticleRenderer",
    "implements": [
     "IParticleRenderer",
-    "ParticleRenderer<NullRenderData>"
+    "ParticleRenderer<NullParticleRenderer.NullRenderData>"
    ],
    "members": {},
    "complete": true
@@ -1693,7 +1770,8 @@
    ],
    "members": {
     "PointSpace": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "RootSpace"
     },
     "TargetPoint": {
      "kind": "field",
@@ -1763,7 +1841,8 @@
      "type": "float"
     },
     "OverrideForceSpace": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "RootSpace"
     }
    },
    "complete": true
@@ -1785,7 +1864,8 @@
      "type": "int"
     },
     "Parameters": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "SubEmissionParametersWithDirection<SubEmissionParametersWithDirection>"
     }
    },
    "complete": true
@@ -1807,7 +1887,8 @@
      "type": "int"
     },
     "Parameters": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "SubEmissionParametersWithDirection<SubEmissionParametersWithDirection>"
     }
    },
    "complete": true
@@ -1825,7 +1906,8 @@
      "type": "float"
     },
     "Parameters": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "SubEmissionParametersWithDirection<SubEmissionParametersWithDirection>"
     }
    },
    "complete": true
@@ -1836,8 +1918,8 @@
     "IParticleRenderer",
     "IParticleSystemModule<ParticleLightsModule>",
     "IParticleSystemSubsystem",
-    "ParticleRenderer<LightsRenderData>",
-    "ParticleSystemRendererModule<ParticleLightsModule,LightsRenderData>"
+    "ParticleRenderer<ParticleLightsModule.LightsRenderData>",
+    "ParticleSystemRendererModule<ParticleLightsModule,ParticleLightsModule.LightsRenderData>"
    ],
    "members": {
     "TemplateLight": {
@@ -1870,7 +1952,7 @@
     },
     "AngleMultiplier": {
      "kind": "field",
-     "type": "AngleMultiplier"
+     "type": "ParticleLightsModule.AngleMultiplier"
     },
     "RangeMultiplier": {
      "kind": "field",
@@ -1889,8 +1971,8 @@
     "IParticleRenderer",
     "IParticleSystemModule<ParticleRibbonsModule>",
     "IParticleSystemSubsystem",
-    "ParticleRenderer<TrailsRenderData>",
-    "ParticleSystemRendererModule<ParticleRibbonsModule,TrailsRenderData>",
+    "ParticleRenderer<TrailRendererModule.TrailsRenderData<ParticleRibbonsModule>>",
+    "ParticleSystemRendererModule<ParticleRibbonsModule,TrailRendererModule.TrailsRenderData<ParticleRibbonsModule>>",
     "TrailRendererModule<ParticleRibbonsModule>"
    ],
    "members": {
@@ -1988,7 +2070,8 @@
      "target": "ParticleStyle"
     },
     "SimulationSpace": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "RootSpace"
     }
    },
    "complete": true
@@ -2036,8 +2119,8 @@
     "IParticleRenderer",
     "IParticleSystemModule<ParticleTrailsModule>",
     "IParticleSystemSubsystem",
-    "ParticleRenderer<TrailsRenderData>",
-    "ParticleSystemRendererModule<ParticleTrailsModule,TrailsRenderData>",
+    "ParticleRenderer<TrailRendererModule.TrailsRenderData<ParticleTrailsModule>>",
+    "ParticleSystemRendererModule<ParticleTrailsModule,TrailRendererModule.TrailsRenderData<ParticleTrailsModule>>",
     "TrailRendererModule<ParticleTrailsModule>"
    ],
    "members": {
@@ -2070,7 +2153,8 @@
      "type": "int"
     },
     "SimulationSpace": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "RootSpace"
     },
     "MinVertexDistance": {
      "kind": "field",
@@ -2132,7 +2216,7 @@
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.PointCloudParticleRenderer",
    "implements": [
     "IParticleRenderer",
-    "ParticleRenderer<PointCloudRenderData>"
+    "ParticleRenderer<PointCloudParticleRenderer.PointCloudRenderData>"
    ],
    "members": {
     "Material": {
@@ -2208,7 +2292,8 @@
      "type": "float"
     },
     "CollisionSubEmission": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "PositionSimulatorSubEmissionParameters"
     }
    },
    "complete": true
@@ -2248,7 +2333,8 @@
      "type": "float"
     },
     "OverrideForceSpace": {
-     "kind": "struct"
+     "kind": "struct",
+     "type": "RootSpace"
     },
     "Center": {
      "kind": "field",
@@ -3018,7 +3104,248 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "methods": {
+    "AddAlpha": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)"
+    ],
+    "AddBackground": [
+     "(colorX)->Task<bool>"
+    ],
+    "AddBlackBackground": [
+     "(IButton,ButtonEventData)"
+    ],
+    "AddWhiteBackground": [
+     "(IButton,ButtonEventData)"
+    ],
+    "AdjustAlphaGamma": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float)->Task<bool>"
+    ],
+    "AdjustGamma": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float)->Task<bool>"
+    ],
+    "AdjustSaturation": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)"
+    ],
+    "AdjustValue": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)"
+    ],
+    "AlphaFromIntensity": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "AlphaToMask": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "BleedColorToAlpha": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "ColorToAlpha": [
+     "(colorX)->Task<bool>"
+    ],
+    "ColorToAlphaBlack": [
+     "(IButton,ButtonEventData)"
+    ],
+    "ColorToAlphaWhite": [
+     "(IButton,ButtonEventData)"
+    ],
+    "Crop": [
+     "(int2,int2)->Task<bool>"
+    ],
+    "FlipHorizontal": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "FlipVertical": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "GenerateBitmapMetadata": [
+     "(IButton,ButtonEventData)"
+    ],
+    "GrayscaleAverage": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "GrayscaleLuminance": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvalidFloats": [
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertG": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertR": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertRGB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "IsolateA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "IsolateB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "IsolateG": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "IsolateR": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "KMeansCluster": [
+     "(int,float,int,float)->Task<bool>"
+    ],
+    "LocalizedLuminanceThreshold": [
+     "(float,int)->Task<bool>",
+     "(float,int,color,color)->Task<bool>"
+    ],
+    "LuminanceThreshold": [
+     "(float)->Task<bool>",
+     "(float,color,color)->Task<bool>"
+    ],
+    "MakeSquare": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "MulSaturation": [
+     "(float)->Task<bool>"
+    ],
+    "MulValue": [
+     "(float)->Task<bool>"
+    ],
+    "Multiply": [
+     "(colorX)->Task<bool>"
+    ],
+    "Normalize": [
+     "(bool,bool,bool)->Task<bool>"
+    ],
+    "NormalizeIndependent": [
+     "(IButton,ButtonEventData)"
+    ],
+    "NormalizeMaxOnly": [
+     "(IButton,ButtonEventData)"
+    ],
+    "NormalizeMinMax": [
+     "(IButton,ButtonEventData)"
+    ],
+    "OffsetAlpha": [
+     "(float)->Task<bool>"
+    ],
+    "OffsetSaturation": [
+     "(float)->Task<bool>"
+    ],
+    "OffsetValue": [
+     "(float)->Task<bool>"
+    ],
+    "RemoveAlpha": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "ReplaceFromClipboard": [
+     "(IButton,ButtonEventData)"
+    ],
+    "Rescale": [
+     "(int,Filtering)->Task<bool>",
+     "(int2,Filtering)->Task<bool>"
+    ],
+    "Resize": [
+     "(IButton,ButtonEventData,IntTextEditorParser)"
+    ],
+    "Rotate180": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "Rotate90CCW": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "Rotate90CW": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SetHue": [
+     "(float)->Task<bool>"
+    ],
+    "SetSaturation": [
+     "(float)->Task<bool>"
+    ],
+    "SetValue": [
+     "(float)->Task<bool>"
+    ],
+    "ShiftHue": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float)->Task<bool>"
+    ],
+    "SwapBA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapGA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapGB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapRA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapRB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapRG": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "TileLoop": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float2)->Task<bool>"
+    ],
+    "TileMirror": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float2)->Task<bool>"
+    ],
+    "ToNearestPOT": [
+     "(IButton,ButtonEventData)"
+    ],
+    "Trim": [
+     "(color)->Task<bool>",
+     "(color32)->Task<bool>"
+    ],
+    "TrimByCornerColor": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "TrimTransparent": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ]
+   }
   },
   "Texture3D_Force": {
    "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.Texture3D_Force",
@@ -3497,5 +3824,114 @@
    "complete": true
   }
  },
- "nodes": {}
+ "nodes": {},
+ "syncObjects": {
+  "ColorListInitializer.ColorEntry": {
+   "members": {
+    "Color": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Weight": {
+     "kind": "field",
+     "type": "float"
+    }
+   }
+  },
+  "PositionSimulatorSubEmissionParameters": {
+   "members": {
+    "TargetSystem": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "InheritOrientation": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "InheritScale": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "InheritColor": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "InheritLifetime": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "VelocityInheritanceMode": {
+     "kind": "field",
+     "type": "PositionSimulatorSubEmissionParameters.VelocityInheritanceMode"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "CollisionEmissionMin": {
+     "kind": "field",
+     "type": "int"
+    },
+    "CollisionEmissionMax": {
+     "kind": "field",
+     "type": "int"
+    }
+   }
+  },
+  "RootSpace": {
+   "members": {
+    "LocalSpace": {
+     "kind": "reference",
+     "target": "Slot"
+    },
+    "UseParentSpace": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Default": {
+     "kind": "field",
+     "type": "RootSpace.DefaultSpace"
+    },
+    "OverrideRootSpace": {
+     "kind": "reference",
+     "target": "RootSpace"
+    }
+   }
+  },
+  "SubEmissionParametersWithDirection<P>": {
+   "typeParameters": [
+    "P"
+   ],
+   "members": {
+    "TargetSystem": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "InheritOrientation": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "InheritScale": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "InheritColor": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectionInheritance": {
+     "kind": "field",
+     "type": "SubEmissionParametersWithDirection.DirectionInheritanceMode"
+    },
+    "Direction": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    }
+   }
+  }
+ }
 }

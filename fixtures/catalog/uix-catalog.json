@@ -109,7 +109,17 @@
      "type": "int"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    },
+    {
+     "component": "BoxCollider",
+     "when": "always"
+    }
+   ]
   },
   "RectTransform": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
@@ -317,7 +327,7 @@
     },
     "PositionSource": {
      "kind": "field",
-     "type": "UserNode"
+     "type": "LookAtUser.UserNode"
     },
     "AroundAxis": {
      "kind": "field",
@@ -617,7 +627,13 @@
      "type": "colorX"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "Text": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.Text",
@@ -726,7 +742,13 @@
      "nonPersistent": true
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "RawImage": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.RawImage",
@@ -766,7 +788,13 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "Mask": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.Mask",
@@ -781,7 +809,17 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    },
+    {
+     "component": "Image",
+     "when": "conditional"
+    }
+   ]
   },
   "ScrollRect": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.ScrollRect",
@@ -831,7 +869,13 @@
     "MoveToTop": [
      "()"
     ]
-   }
+   },
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "LayoutElement": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
@@ -879,7 +923,13 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "HorizontalLayout": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
@@ -929,7 +979,13 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "VerticalLayout": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
@@ -979,7 +1035,13 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "GridLayout": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.GridLayout",
@@ -1036,7 +1098,13 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "OverlappingLayout": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.OverlappingLayout",
@@ -1081,7 +1149,13 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "ContentSizeFitter": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.ContentSizeFitter",
@@ -1101,7 +1175,13 @@
      "type": "SizeFit"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "IgnoreLayout": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout",
@@ -1111,7 +1191,13 @@
     "UIComputeComponent"
    ],
    "members": {},
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "SpriteProvider": {
    "encoded": "[FrooxEngine]FrooxEngine.SpriteProvider",
@@ -1742,7 +1828,7 @@
     },
     "__legacy_TintColorMode": {
      "kind": "field",
-     "type": "ColorMode",
+     "type": "InteractionElement.ColorMode",
      "nonPersistent": true
     },
     "__legacy_ColorDrive": {
@@ -1825,13 +1911,20 @@
      "signature": "(IButton,ButtonEventData)"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "Slider<T>": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.Slider",
    "typeParameters": [
     "T"
    ],
+   "validWhen": "IsEnginePrimitive",
    "version": 1,
    "implements": [
     "IUIComputeComponent",
@@ -1876,7 +1969,7 @@
     },
     "__legacy_TintColorMode": {
      "kind": "field",
-     "type": "ColorMode",
+     "type": "InteractionElement.ColorMode",
      "nonPersistent": true
     },
     "__legacy_ColorDrive": {
@@ -1926,7 +2019,7 @@
     },
     "SlideDirection": {
      "kind": "field",
-     "type": "Direction"
+     "type": "Slider.Direction<T>"
     },
     "AnchorOffset": {
      "kind": "field",
@@ -1953,7 +2046,13 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "Checkbox": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
@@ -1975,7 +2074,13 @@
      "type": "bool"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "TextField": {
    "encoded": "[FrooxEngine]FrooxEngine.UIX.TextField",
@@ -2016,7 +2121,17 @@
      "nonPersistent": true
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "TextEditor",
+     "when": "always"
+    },
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "TextEditor": {
    "encoded": "[FrooxEngine]FrooxEngine.TextEditor",
@@ -2038,7 +2153,7 @@
     },
     "FinishHandling": {
      "kind": "field",
-     "type": "FinishAction"
+     "type": "TextEditor.FinishAction"
     },
     "AutoCaretColorField": {
      "kind": "field",
@@ -2080,6 +2195,7 @@
    "typeParameters": [
     "T"
    ],
+   "validWhen": "IsEnginePrimitive",
    "implements": [
     "IButtonPressReceiver",
     "Radio"
@@ -2144,13 +2260,20 @@
      "type": "float"
     }
    },
-   "complete": true
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
   },
   "ValueCopy<T>": {
    "encoded": "[FrooxEngine]FrooxEngine.ValueCopy",
    "typeParameters": [
     "T"
    ],
+   "validWhen": "IsEnginePrimitive",
    "members": {
     "Source": {
      "kind": "reference",
@@ -2172,6 +2295,7 @@
    "typeParameters": [
     "T"
    ],
+   "validWhen": "IsEnginePrimitive",
    "implements": [
     "DynamicVariableBase<T>",
     "IDynamicVariable",
@@ -2198,6 +2322,7 @@
    "typeParameters": [
     "T"
    ],
+   "validWhen": "IsEnginePrimitive",
    "implements": [
     "IValueSource",
     "IValueSource<T>"
@@ -2215,6 +2340,7 @@
    "typeParameters": [
     "T"
    ],
+   "validWhen": "IsEnginePrimitive",
    "members": {
     "TargetValue": {
      "kind": "reference",
@@ -2244,6 +2370,7 @@
    "typeParameters": [
     "T"
    ],
+   "validWhen": "IsEnginePrimitive",
    "members": {
     "State": {
      "kind": "field",
@@ -2275,7 +2402,7 @@
     },
     "TintColorMode": {
      "kind": "field",
-     "type": "ColorMode"
+     "type": "InteractionElement.ColorMode"
     },
     "NormalColor": {
      "kind": "field",
@@ -2409,15 +2536,6 @@
    ],
    "flags": true
   },
-  "ColorMode": {
-   "kind": "enum",
-   "encoded": "[FrooxEngine]FrooxEngine.PointClusterMesh+ColorMode",
-   "values": [
-    "SolidColor",
-    "PerParticle",
-    "SimplexNoise"
-   ]
-  },
   "ColorProfile": {
    "kind": "enum",
    "encoded": "[Renderite.Shared]Renderite.Shared.ColorProfile",
@@ -2436,14 +2554,6 @@
     "Back"
    ]
   },
-  "Direction": {
-   "kind": "enum",
-   "encoded": "[FrooxEngine]FrooxEngine.ItemShelf+Direction",
-   "values": [
-    "Left",
-    "Right"
-   ]
-  },
   "Filtering": {
    "kind": "enum",
    "encoded": "[Elements.Assets]Elements.Assets.Filtering",
@@ -2451,15 +2561,6 @@
     "Bilinear",
     "Box",
     "Lanczos3"
-   ]
-  },
-  "FinishAction": {
-   "kind": "enum",
-   "encoded": "[FrooxEngine]FrooxEngine.TextEditor+FinishAction",
-   "values": [
-    "LeaveAsIs",
-    "NullOnEmpty",
-    "NullOnWhitespace"
    ]
   },
   "Font": {
@@ -2510,6 +2611,16 @@
    "kind": "reference",
    "encoded": "[FrooxEngine]FrooxEngine.ITexture2D"
   },
+  "InteractionElement.ColorMode": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.InteractionElement+ColorMode",
+   "values": [
+    "Explicit",
+    "Multiply",
+    "Additive",
+    "Direct"
+   ]
+  },
   "LayoutHorizontalAlignment": {
    "kind": "enum",
    "encoded": "[FrooxEngine]FrooxEngine.UIX.LayoutHorizontalAlignment",
@@ -2528,6 +2639,15 @@
     "Middle",
     "Bottom",
     "Justify"
+   ]
+  },
+  "LookAtUser.UserNode": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.LookAtUser+UserNode",
+   "values": [
+    "Root",
+    "Head",
+    "View"
    ]
   },
   "Material": {
@@ -2612,6 +2732,15 @@
     "PreferredSize"
    ]
   },
+  "Slider.Direction<T>": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Slider+Direction",
+   "typeParameters": [],
+   "values": [
+    "Horizontal",
+    "Vertical"
+   ]
+  },
   "Slot": {
    "kind": "reference",
    "encoded": "[FrooxEngine]FrooxEngine.Slot"
@@ -2656,6 +2785,15 @@
   "TextEditor": {
    "kind": "reference",
    "encoded": "[FrooxEngine]FrooxEngine.TextEditor"
+  },
+  "TextEditor.FinishAction": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.TextEditor+FinishAction",
+   "values": [
+    "LeaveAsIs",
+    "NullOnEmpty",
+    "NullOnWhitespace"
+   ]
   },
   "TextHorizontalAlignment": {
    "kind": "enum",
@@ -2732,19 +2870,6 @@
   "User": {
    "kind": "reference",
    "encoded": "[FrooxEngine]FrooxEngine.User"
-  },
-  "UserNode": {
-   "kind": "enum",
-   "encoded": "[FrooxEngine]FrooxEngine.UserRoot+UserNode",
-   "values": [
-    "None",
-    "Root",
-    "GroundProjectedHead",
-    "Head",
-    "Hips",
-    "Feet",
-    "View"
-   ]
   },
   "UserRef": {
    "kind": "reference",

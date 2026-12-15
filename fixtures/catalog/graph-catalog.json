@@ -25,6 +25,7 @@
    "typeParameters": [
     "T"
    ],
+   "validWhen": "IsEnginePrimitive",
    "implements": [
     "IValueSource",
     "IValueSource<T>"

@@ -36,6 +36,7 @@
     <Compile Include="..\Resonite.Objects.Tests\DoorFixtures.cs" Link="DoorFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\PlaybackFixtures.cs" Link="PlaybackFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\UixFixtures.cs" Link="UixFixtures.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\ListMemberFixtures.cs" Link="ListMemberFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\NeutralSkeletons.cs" Link="NeutralSkeletons.cs" />
     <Compile Include="..\Resonite.Objects.Tests\Hands\NeutralHand.cs" Link="Hands\NeutralHand.cs" />
     <Compile Include="..\Resonite.Objects.Tests\ParticleFixtures.cs" Link="ParticleFixtures.cs" />

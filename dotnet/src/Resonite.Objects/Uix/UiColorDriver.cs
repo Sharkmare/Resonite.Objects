@@ -62,7 +62,7 @@ internal sealed class UiColorDriver
 
     public void Set(string member, UiColor color) => Structure.Set(member, color.Text);
 
-    // ColorDriver.SetColors steps press and highlight a quarter and a half toward the middle value.
+    // ColorDriver.SetColors steps press and highlight a quarter and a half of the way to the middle.
     public void SetColors(UiColor color)
     {
         Set("NormalColor", color);

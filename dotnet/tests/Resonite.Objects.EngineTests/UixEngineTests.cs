@@ -69,22 +69,22 @@ public class UixEngineTests(OfflineEngineFixture fixture)
         });
     }
 
-    [Fact(Skip = "Resonite.Code's catalog reads InteractionElement.ColorMode as PointClusterMesh.ColorMode, so the writer refuses these (gap resonite-code-catalog-keys-enum-types-by-bare-na).")]
+    [Fact]
     public void The_radiant_tabs_saved_from_their_spec_save_as_buildUIX_makes_them_without_their_actions()
     {
         var document = UixFixtures.TabsRadiant();
         Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
     }
 
-    [Fact(Skip = "tabs and dropdown wait on a Resonite.Code pin that references a member of a list element (@id.List[N].Member)")]
+    [Fact]
     public void The_tabs_and_dropdowns_saved_from_their_spec_save_as_buildUIX_makes_them_without_their_actions()
     {
         var document = UixFixtures.Tabs();
         Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
     }
 
-    // The tabs open on page 1, and selecting tab 0 shows page 0 alone with tab 0 coloured as selected.
-    [Fact(Skip = "tabs and dropdown wait on a Resonite.Code pin that references a member of a list element (@id.List[N].Member)")]
+    // The tabs open on page 1, and choosing tab 0 shows page 0 alone and colours only tab 0 chosen.
+    [Fact]
     public void Selecting_a_tab_on_the_loaded_object_shows_its_page_and_colours_its_button()
     {
         Loaded(UixFixtures.Save(UixFixtures.Tabs()), LayoutFrames, root =>
@@ -103,7 +103,7 @@ public class UixEngineTests(OfflineEngineFixture fixture)
         });
     }
 
-    [Fact(Skip = "Resonite.Code's catalog reads InteractionElement.ColorMode as PointClusterMesh.ColorMode, so the writer refuses these (gap resonite-code-catalog-keys-enum-types-by-bare-na).")]
+    [Fact]
     public void The_radiant_buttons_saved_from_their_spec_save_as_the_buttons_UIBuilder_makes()
     {
         var document = UixFixtures.Buttons();
@@ -453,7 +453,7 @@ internal static class UixEngineTwin
             _ => throw new InvalidOperationException(type),
         };
 
-        // The writer's own copies of the world-shared sprites, made before the control reads them.
+        // The writer's own copies of the engine's world-shared sprites, made before a control reads them.
         private void LocalizeSprites(UIBuilder ui, string type)
         {
             if (type is "button" or "checkbox" or "slider" && ui.Style.ButtonSprite is Component { } button && !button.Slot.IsChildOf(_canvas))
@@ -483,7 +483,7 @@ internal static class UixEngineTwin
             return _sprites[url] = provider;
         }
 
-        // UIXBuildHandler's button: an icon goes on a slot made first, a tint given with it written after.
+        // As UIXBuildHandler's button, an icon goes on a slot made first and its tint is written after.
         private Slot Button(UIBuilder ui, UixElement element)
         {
             string label = element.Prop("label") is { } labelNode ? UixValues.String(labelNode, "") : "";
@@ -726,7 +726,7 @@ internal static class UixEngineTwin
                 _ => Dropdown<string>(ui, element, node => node.GetValueKind() == System.Text.Json.JsonValueKind.String ? node.GetValue<string>() : node.ToJsonString()),
             };
 
-        // UIXBuildHandler.BuildDropdown, less the header's ButtonToggle and each option's ButtonValueSets.
+        // UIXBuildHandler.BuildDropdown less the header's ButtonToggle and each option's ButtonValueSets.
         private Slot Dropdown<T>(UIBuilder ui, UixElement element, Func<JsonNode, T> convert)
         {
             float height = element.Prop("height") is { } heightNode ? UixValues.Number(heightNode, "") : 26f;

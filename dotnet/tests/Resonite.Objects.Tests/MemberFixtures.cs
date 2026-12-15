@@ -38,6 +38,8 @@ public static class MemberFixtures
           ButtonActionTrigger as trigger { OnPressed = @callback.Call; OnReleased = null }
           RandomObjectSpawner as spawner { SpawnSpace = { LocalSpace = @members; UseParentSpace = true } }
           CharacterEventTrigger as character { TriggerEntered = [@spawner.SpawnAtPoint, @spawner.SpawnAtPoint] }
+          StripeMesh as stripe { Points = [StripePoint(float3(0, 0, 0), floatQ(0, 0, 0, 1), 0.1), StripePoint(float3(0, 1, 0), floatQ(0, 0.5, 0, 0.75), 0.05)] }
+          TubeMesh as tubePoints { Points = [TubePoint(float3(0, 0, 0), 0.1), TubePoint(float3(0, 1, 0), 0.02)] }
           slot Head as head { }
         }
         """;

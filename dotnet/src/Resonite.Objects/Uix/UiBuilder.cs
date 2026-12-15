@@ -38,7 +38,7 @@ internal sealed class UiBuilder
     public UiStyle Style => _styles.Peek();
     public UiSlot? ForceNext { get; set; }
 
-    // UIBuilder.CircleSprite and CheckSprite are world-shared in the engine, so the writer makes its own.
+    // The engine shares CircleSprite and CheckSprite across the world, so the builder gets its own.
     public object? CircleSprite { get; set; } = CircleSpriteShared;
     public object? CheckSprite { get; set; } = CheckSpriteShared;
 
@@ -366,7 +366,7 @@ internal sealed class UiBuilder
         return button;
     }
 
-    // Slider<T>(height, value, min, max, integers, out line, out fillLine, out handle) in UIBuilder.
+    // Ports UIBuilder.Slider<T>, which also hands back its line, fill line and handle images.
     public UiComponent Slider(string valueType, float height, string value, string min, string max, bool integers)
     {
         Next("Slider");
@@ -498,7 +498,7 @@ internal sealed class UiBuilder
     public static UiComponent? FirstText(UiSlot slot) =>
         slot.Get("Text") ?? slot.Children.Select(FirstText).FirstOrDefault(text => text is not null);
 
-    // Button.OnAttach gives a slot with an Image a colour driver on its tint, its colours derived from it.
+    // Ports Button.OnAttach, which drives an Image's tint with shades derived from that tint.
     private UiComponent AttachButton(UiSlot slot)
     {
         var button = AttachUi(slot, "Button");

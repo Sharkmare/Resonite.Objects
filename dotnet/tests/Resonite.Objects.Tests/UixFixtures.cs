@@ -14,10 +14,10 @@ internal static class UixFixtures
     // A vertical stack of three rows of known heights in a canvas of known size, to measure the layout by.
     public static string RowsPath => Path.Combine(Directory, "rows.json");
 
-    // RadiantUI buttons and text fields, unwritable until Resonite.Code's catalog tells ColorModes apart.
+    // Buttons and text fields under RadiantUI's style, whose labels fade through a Direct colour driver.
     public static string ButtonsPath => Path.Combine(Directory, "buttons.json");
 
-    // Other RadiantUI controls, bound to dynvars, earlier elements and a slot's Active, with a repeat.
+    // The other RadiantUI controls and a repeat, bound to dynvars, earlier elements and a slot's Active.
     public static string ControlsPath => Path.Combine(Directory, "controls.json");
 
     // The controls with no style preset: no sprites from the style, and no disabled alpha.
@@ -26,10 +26,9 @@ internal static class UixFixtures
     // The volume slider's value in controls.json, which the progress bar bound to it shows.
     public const float ControlsVolume = 0.25f;
 
-    // Tabs of pages with dropdowns, and dropdowns bound to a dynvar, an earlier slider and Active.
+    // Tabs with dropdown pages, the dropdowns bound to a dynvar, an earlier slider and a page's Active.
     public static string TabsPath => Path.Combine(Directory, "tabs.json");
 
-    // The same tabs under RadiantUI's style, which waits on the catalog gap the radiant buttons wait on.
     public static string TabsRadiantPath => Path.Combine(Directory, "tabs-radiant.json");
 
     public const float RowsCanvasWidth = 400f;

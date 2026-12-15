@@ -45,11 +45,11 @@ internal static class CatalogReads
         ["field"] = "Sync`1", ["reference"] = "AssetRef`1|SyncRef`1|RelayRef`1", ["drive"] = "FieldDrive`1", ["list"] = "SyncFieldList`1",
         // Animator.Fields is a SyncList<DriveRef<IField>>, saved as a list of references like a SyncRefList
         ["referenceList"] = "SyncAssetList`1|SyncRefList`1|SyncList`1",
-        ["array"] = "SyncArray`1|SyncLinear`1", ["computed"] = "RawOutput`1",
+        ["array"] = "SyncArray`1|SyncLinear`1", ["computed"] = "RawOutput`1", ["structList"] = "SyncList`1",
     };
 
     // Member kinds whose value type the catalog leaves unnamed or names in a form only its reader knows.
-    private static readonly HashSet<string> WrapperOnlyKinds = ["struct", "array"];
+    private static readonly HashSet<string> WrapperOnlyKinds = ["struct", "array", "structList"];
 
     private static readonly HashSet<string> SingleValueWrappers =
         [.. new[] { "field", "reference", "drive" }.SelectMany(kind => MemberWrappers[kind].Split('|'))];

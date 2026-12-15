@@ -33,6 +33,8 @@ public class MemberRecordEngineTests(OfflineEngineFixture fixture)
     [InlineData("typeof(int), typeof(Slot)", "typeof(Slot), typeof(int)")]
     [InlineData("key(0.5, 0.25)", "key(0.5, 0.75)")]
     [InlineData("float3(0, 1, 0), float3(0, 0, -1)", "float3(0, 1, 0), float3(0, 0, -2)")]
+    [InlineData("floatQ(0, 0.5, 0, 0.75), 0.05", "floatQ(0, 0.5, 0, 0.75), 0.06")]
+    [InlineData("TubePoint(float3(0, 1, 0), 0.02)", "TubePoint(float3(0, 1, 0), 0.03)")]
     [InlineData("{ Hips: 1.5, Spine: 2 }", "{ Hips: 1.5, Chest: 2 }")]
     [InlineData("{ 3: \"three\", 10: \"ten\" }", "{ 3: \"three\", 11: \"ten\" }")]
     [InlineData("References = { Head: @head, Hips: @members }", "References = { Head: @members, Hips: @head }")]
@@ -153,6 +155,12 @@ internal static class MemberProbe
         var character = root.AttachComponent<CharacterEventTrigger>();
         character.TriggerEntered.Add(spawner.SpawnAtPoint);
         character.TriggerEntered.Add(spawner.SpawnAtPoint);
+        var stripe = root.AttachComponent<StripeMesh>();
+        stripe.Points.Append(new StripePoint(new float3(0, 0, 0), new floatQ(0, 0, 0, 1), 0.1f));
+        stripe.Points.Append(new StripePoint(new float3(0, 1, 0), new floatQ(0, 0.5f, 0, 0.75f), 0.05f));
+        var tubePoints = root.AttachComponent<TubeMesh>();
+        tubePoints.Points.Append(new TubePoint(new float3(0, 0, 0), 0.1f));
+        tubePoints.Points.Append(new TubePoint(new float3(0, 1, 0), 0.02f));
         Slot head = root.AddSlot(MemberFixtures.ChildName);
         bones.References.Add(BodyNode.Head, head);
         bones.References.Add(BodyNode.Hips, root);

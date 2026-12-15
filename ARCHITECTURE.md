@@ -74,7 +74,7 @@ This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecor
 
 **Member kinds** (`ObjectRecordWriter.Members`) are saved as `ISyncMember.Save` saves them. A sync element is `{ ID, Data }` with Data from its `InternalSave`; a structure is a `SyncObject`, saved as a Worker, `{ ID, members }`, with only the members the text sets, as for a component. In Data:
 - a type is its index in the record's type table, or -1 for none (`SyncType`, `SaveControl.SaveType`);
-- an array holds bare values (`SyncArrayBase`); a keyframe array holds `{ Time, Value }` (`SyncLinear`) or `{ Time, Value, LeftTangent, RightTangent }` (`SyncCurve`);
+- an array holds bare values (`SyncArrayBase`); a keyframe array holds `{ Time, Value }` (`SyncLinear`) or `{ Time, Value, LeftTangent, RightTangent }` (`SyncCurve`); an array of `StripePoint` or `TubePoint` holds what each one's `IEncodable.Save` writes, `{ Position, Rotation, Width }` and `{ Position, Radius }`;
 - a dictionary keys each entry by `Coder<K>.EncodeToString` (an enum by its name, a string as it is, a number by its invariant text) and saves each value as a member (`SyncDictionary`);
 - a list of structures holds one structure per element (`SyncList`);
 - a delegate is `{ Target, Method }`, or `{ Target }` empty for none (`SyncDelegate`); a list of delegates or of types holds each as a member of its own;
@@ -116,6 +116,8 @@ The bone mapper is held to generated neutral humanoids (`NeutralSkeletons`): nam
 `GltfPackageEngineTests` has one test per avoided import finding, on the Resonite.Assets fixture made for it. The author's value is read from the glTF in the test, and the engine default from a component the engine makes. The test fails when the engine holds anything else, and when the two expected values are equal, since such a test could not fail. Every load also checks that each mesh and texture URL names an asset the package holds. Rendering is not proven: these tests show what the engine loads, not how a material looks.
 
 `LayerStackEngineTests` imports a layered animation as `PackageImporter` imports a package, with each AnimX moved into the local asset store. It sets the Animators' positions and the layer weights, runs frames, and holds every bone's local transform to the blend `LayerFixtures` computes from the clips with System.Numerics. Four mutation tests (a leaking mask, layers in the wrong order, a mask weight left out, reverse mapping left on) are caught by the same comparison. `LayerMeasurementEngineTests` bounds the lag and error of one override channel, set and while playing.
+
+`ListMemberEngineTests` drives `Button.ColorDrivers[0].NormalColor` and a member of the same element the text leaves unset: the written object saves as the engine's and its drives hold the members once loaded. A structure member's id is keyed by its path under the component (`ColorDrivers[0].NormalColor`), so a reference and the member share it, and a member the text leaves unset is written into its structure as `<Member>-ID`, which `Worker.Load` reads for a structure as for a component.
 
 `UixEngineTests` builds a spec with the engine's own `UIBuilder` and compares its save with the written package's, watches a bound slider carry its value to the controls bound to it, then lays out a stack of rows and holds each computed rect to the spec ([docs/uix.md](docs/uix.md)).
 

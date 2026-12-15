@@ -34,7 +34,7 @@ public static class UixWriter
         "resdb:///9aee503e8c9126e238639973a7eb7830ae02b4aed2a8f453b0f86300c2b5a9af.ttf",
     ];
 
-    // RadiantUI_Constants.GetButtonSprite, GetTextFieldSprite, UIBuilder.GetCircleTexture, CheckSprite.
+    // The URLs the engine's GetButtonSprite, GetTextFieldSprite, GetCircleTexture and CheckSprite load.
     public const string ButtonSpriteUrl = "resdb:///3ee5c0335455c19970d877e2b80f7869539df43fccb8fc64b38e320fc44c154f.png";
     public const string TextFieldSpriteUrl = "resdb:///df37052fb7340a7b48d6908e43c941f44a2abaed9c497efab811e98cda6a1cd7.png";
     public const string CircleSpriteUrl = "resdb:///cb7ba11c8a391d6c8b4b5c5122684888a6a719179996e88c954a49b6b031a845.png";
@@ -176,7 +176,6 @@ public static class UixWriter
 
             if (element.Type == "tabs")
             {
-                RefuseFadedLabels(ui, element);
                 LocalizeSprites(ui, "button");
                 TabsElement(ui, element, sizesBefore);
             }
@@ -193,8 +192,6 @@ public static class UixWriter
             }
             else
             {
-                if (element.Type is "button" or "textField" or "dropdown")
-                    RefuseFadedLabels(ui, element);
                 LocalizeSprites(ui, element.Type == "dropdown" ? "button" : element.Type);
                 int textsBefore = ui.Texts.Count;
                 var (slot, main) = Leaf(ui, element);
@@ -205,13 +202,6 @@ public static class UixWriter
                 Register(element, slot, main);
             }
             ui.PopStyle();
-        }
-
-        // SetupTransparentOnDisabled writes ColorMode.Direct, which the catalog reads as another ColorMode.
-        private static void RefuseFadedLabels(UiBuilder ui, UixElement element)
-        {
-            if (ui.Style.DisabledAlpha is not null)
-                throw new UixSpecException([$"element '{element.Label}': a {element.Type} under a style with a disabled alpha (the radiant preset) fades its labels through a colour driver in Direct mode, which Resonite.Code cannot write yet: its catalog reads InteractionElement.ColorMode as PointClusterMesh.ColorMode (gap resonite-code-catalog-keys-enum-types-by-bare-na); stylePreset \"none\" writes it"]);
         }
 
         // buildUIX's tabs without the ButtonValueSet<int> on each tab, a press action Resonite.Code writes.
@@ -266,7 +256,7 @@ public static class UixWriter
                     .Set("Reference", index.ToString(CultureInfo.InvariantCulture)).Set("Target", host.Slot.Children[index].Field("Active"));
         }
 
-        // The button's NormalColor follows whether its value is the field's, so the chosen one shows.
+        // NormalColor follows whether the button's value is the field's, so the chosen option shows.
         private static void SelectedLook(UiBuilder ui, UiComponent button, string valueType, UiReference field, string value, UiColor selectedColor, UiColor color)
         {
             var equality = button.Slot.Attach($"ValueEqualityDriver<{valueType}>").Set("TargetValue", field).Set("Reference", value);
@@ -278,7 +268,7 @@ public static class UixWriter
             button.Set("BaseColor", UiColor.White.Text);
         }
 
-        // buildUIX's dropdown less ButtonToggle and ButtonValueSets, the presses Resonite.Code writes.
+        // buildUIX's dropdown less its ButtonToggle and ButtonValueSets, the presses Resonite.Code writes.
         private (UiSlot Slot, UiComponent Main) DropdownElement(UiBuilder ui, UixElement element)
         {
             string valueType = element.Prop("valueType") is { } typeNode ? String(typeNode, element.Context("valueType")) : "string";
@@ -392,7 +382,7 @@ public static class UixWriter
                 _built[element.Id] = (slot, main);
         }
 
-        // The engine shares these sprites across the world, so each is made once in the holder, in order.
+        // The engine shares these sprites, so each is made once in the holder, in the engine's order.
         private void LocalizeSprites(UiBuilder ui, string type)
         {
             if (type is "button" or "checkbox" or "slider" && ui.Style.ButtonSprite is UiWorldShared)
@@ -612,7 +602,7 @@ public static class UixWriter
             return image;
         }
 
-        // As buildUIX: an icon's slot is made first for ForceNext, its tint written after through the hook.
+        // As buildUIX, an icon's slot is made first for ForceNext and its tint written after, by the hook.
         private UiComponent ButtonElement(UiBuilder ui, UixElement element)
         {
             string label = element.Prop("label") is { } labelNode ? String(labelNode, element.Context("label")) : "";
@@ -642,7 +632,7 @@ public static class UixWriter
             return button;
         }
 
-        // The rendered tint is BaseColor times the driver's colour, so BaseColor stays white.
+        // The tint renders as BaseColor times the driver's colour, so BaseColor stays white.
         private static void ButtonColors(UiBuilder ui, UiComponent button, JsonNode colors, UixElement element)
         {
             string context = element.Context("colors");
@@ -718,7 +708,7 @@ public static class UixWriter
             return textField;
         }
 
-        // The ProgressBar drives the anchors of the panel's fill image, so a bind drives the bar one way.
+        // The ProgressBar drives its fill image's anchors, and a bind drives the bar one way.
         private (UiSlot Slot, UiComponent Main) ProgressBarElement(UiBuilder ui, UixElement element)
         {
             float height = element.Prop("height") is { } heightNode ? Number(heightNode, element.Context("height")) : DefaultControlHeight;
@@ -780,7 +770,7 @@ public static class UixWriter
             return (slot, radio);
         }
 
-        // ValueCopy<T>: Source drives Target, and WriteBack lets a write to Target flow back to Source.
+        // ValueCopy<T> drives Target from Source, and WriteBack sends a write to Target back to Source.
         private static void ValueCopy(UiSlot slot, string valueType, UiReference source, UiReference target, bool writeBack) =>
             slot.Attach($"ValueCopy<{valueType}>").Set("Source", source).Set("Target", target).Set("WriteBack", UiBuilder.Bool(writeBack));
 

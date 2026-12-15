@@ -22,6 +22,8 @@ public sealed partial class ObjectRecordWriter
     private readonly Dictionary<object, string> _ids = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<(object Owner, string Member), string> _memberIds = [];
     private readonly HashSet<(object Owner, string Member)> _writtenMembers = [];
+    // Structures saved under a component, keyed by their path there, as "ColorDrivers[0]".
+    private readonly Dictionary<(object Owner, string Path), DataTreeDictionary> _structures = [];
     private readonly Dictionary<object, DataTreeDictionary> _componentData = new(ReferenceEqualityComparer.Instance);
     private readonly IReadOnlyDictionary<GraphDeclaration, LayoutResult> _graphs;
     private readonly List<string> _types = [];
@@ -162,7 +164,7 @@ public sealed partial class ObjectRecordWriter
         data.Add("ID", new DataTreeValue(IdOf(component)));
         foreach (var member in component.Members)
         {
-            data.Add(member.Member.Name, SaveMember(member.Member, member.Value, MemberIdOf(component, member.Member.Name)));
+            data.Add(member.Member.Name, SaveMember(member.Member, member.Value, MemberIdOf(component, member.Member.Name), component, member.Member.Name));
             _writtenMembers.Add((component, member.Member.Name));
         }
 
@@ -173,14 +175,18 @@ public sealed partial class ObjectRecordWriter
         return entry;
     }
 
-    // Worker.Load reads "<Member>-ID" as an id with no value, so a reference to an unset member resolves.
+    // Worker.Load reads "<Member>-ID" as an id alone, in a structure too, so a reference to it resolves.
     private void AddIdOnlyMembers()
     {
         foreach (var ((owner, member), id) in _memberIds)
         {
-            if (_writtenMembers.Contains((owner, member)) || !_componentData.TryGetValue(owner, out var data))
+            if (_writtenMembers.Contains((owner, member)))
                 continue;
-            data.Add(member + "-ID", new DataTreeValue(id));
+            int dot = member.LastIndexOf('.');
+            DataTreeDictionary? data = dot < 0
+                ? _componentData.GetValueOrDefault(owner)
+                : _structures.GetValueOrDefault((owner, member[..dot]));
+            data?.Add(member[(dot + 1)..] + "-ID", new DataTreeValue(id));
         }
     }
 
@@ -198,9 +204,10 @@ public sealed partial class ObjectRecordWriter
         };
         if (reference.Members.Count == 0)
             return new DataTreeValue(IdOf(owner));
-        if (reference.Members.Count > 1)
-            throw new ObjectSaveException($"{reference} points inside a structure, which version 1 cannot save");
-        return new DataTreeValue(MemberIdOf(owner, reference.Members[0]));
+        string path = reference.ListIndex is { } index
+            ? $"{reference.Members[0]}[{index}]" + string.Concat(reference.Members.Skip(1).Select(member => "." + member))
+            : string.Join(".", reference.Members);
+        return new DataTreeValue(MemberIdOf(owner, path));
     }
 
     private int TypeIndex(BoundComponent binding) => TypeIndex(EncodeComponentType(binding), binding.Definition.Version);

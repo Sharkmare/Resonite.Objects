@@ -21,12 +21,7 @@ public static class UixSpec
     public static readonly string[] RadioValueTypes = ["bool", "int", "long", "float", "double", "string"];
     public const int MaxRepeatCount = 2000;
 
-    // A tab or dropdown option drives its button's ColorDrivers[0].NormalColor, inside a list element.
-    private static readonly Dictionary<string, string> LaterTypes = new(StringComparer.Ordinal)
-    {
-        ["tabs"] = "drives a member inside its buttons' ColorDrivers list, which Resonite.Code cannot reference yet",
-        ["dropdown"] = "drives a member inside its options' ColorDrivers list, which Resonite.Code cannot reference yet",
-    };
+    private static readonly Dictionary<string, string> LaterTypes = new(StringComparer.Ordinal);
 
     private static readonly string[] TopKeys = ["name", "stylePreset", "styles", "spec"];
     private static readonly string[] LiveOnlyKeys = ["parentId", "atomic", "dryRun", "verify", "verifyStrict", "verifyFrames"];
@@ -290,7 +285,7 @@ public static class UixSpec
             return stamped;
         }
 
-        // bind is {targetId: "#id" | "#id:slot", member?} for a field here, or {dynvar: "Space/Name"}.
+        // A bind is {targetId: "#id" or "#id:slot", member?} for a field here, or {dynvar: "Space/Name"}.
         private JsonObject? Bind(JsonNode bind, string? type, string label)
         {
             if (type is not null && !BindTypes.Contains(type))

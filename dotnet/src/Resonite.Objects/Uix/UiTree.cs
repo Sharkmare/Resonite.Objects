@@ -6,7 +6,7 @@ namespace Resonite.Objects.Uix;
 /// <summary>A reference member's value: a component, a slot, or one member of either.</summary>
 internal sealed record UiReference(object Target, string? Member = null);
 
-/// <summary>A structure held as one element of a list member, its members in the order they are set.</summary>
+/// <summary>One element of a component's list member, with its members in the order set.</summary>
 internal sealed class UiStructure
 {
     public Dictionary<string, object?> Members { get; } = new(StringComparer.Ordinal);
