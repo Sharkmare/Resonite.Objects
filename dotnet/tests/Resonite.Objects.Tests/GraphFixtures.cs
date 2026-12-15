@@ -6,10 +6,7 @@ using Resonite.Objects.Saving;
 
 namespace Resonite.Objects.Tests;
 
-// A graph laid out by Resonite.Code and written by Objects, standing in for the node set Code will lower from a graph
-// block. GraphRecordEngineTests builds the same graph in the engine with the engine's own calls. It holds one wire of each
-// shape: a node read whole, a named output of a node with several, impulses into a node's operation, an unbound
-// runner, a value drive, a global port and a reference drive.
+/// <summary>A graph laid out by Resonite.Code with one wire, port and drive of each shape the writer saves.</summary>
 public static class GraphFixtures
 {
     public static string Catalog => Path.Combine(RepositoryPaths.Root, "fixtures", "catalog", "graph-catalog.json");
@@ -19,6 +16,7 @@ public static class GraphFixtures
     public const string ObjectName = "Probe";
     public const string GraphName = "Graph";
     public const float Number = 2f;
+    public const string ToggleOperation = "Toggle";
 
     public const string Text = """
         object Probe as probe {
@@ -46,6 +44,10 @@ public static class GraphFixtures
         Node("Next", "If", 2, 2);
         Node("Source", "ElementSource<Slot>", 0, 1);
         Node("SlotDrive", "ReferenceDrive<Slot>", 1, 0);
+        Node("Update", "Update", 2, 1);
+        Node("Self", "GetActiveUserSelf", 0, 1);
+        Node("UserDrive", "ReferenceDrive<User>", 1, 0);
+        Node("Toggle", "DataModelBooleanToggle", 3, 4);
         graph.Reads.Add(new DataWire("Colour", null, "Hsv", "C", InputKind.Value, "colorX"));
         graph.Reads.Add(new DataWire("Number", null, "Add", "A", InputKind.Value, "float"));
         graph.Reads.Add(new DataWire("Hsv", "H", "Add", "B", InputKind.Value, "float"));
@@ -53,8 +55,10 @@ public static class GraphFixtures
         graph.Reads.Add(new DataWire("Condition", null, "Fire", "Condition", InputKind.Value, "bool"));
         graph.Reads.Add(new DataWire("Condition", null, "Branch", "Condition", InputKind.Value, "bool"));
         graph.Reads.Add(new DataWire("Source", null, "SlotDrive", "Target", InputKind.Object, "Slot"));
+        graph.Reads.Add(new DataWire("Self", null, "UserDrive", "Target", InputKind.Object, "User"));
         graph.Impulses.Add(new ImpulseWire("Fire", "OnChanged", "Branch", ImpulseKind.Call, TargetIsSynchronous: true));
         graph.Impulses.Add(new ImpulseWire("Branch", "OnTrue", "Next", ImpulseKind.Continuation, TargetIsSynchronous: true));
+        graph.Impulses.Add(new ImpulseWire("Update", "OnUpdate", "Toggle", ImpulseKind.Call, TargetIsSynchronous: true, TargetOperation: ToggleOperation));
         return graph;
     }
 
@@ -68,6 +72,10 @@ public static class GraphFixtures
         "Drive" => NodeContent.Empty with { DriveTarget = Reference("target", "Value") },
         "Source" => Members(("Source", new GlobalNodeValue(Reference("probe"), "Slot"))),
         "SlotDrive" => NodeContent.Empty with { DriveTarget = Reference("slotTarget", "Reference") },
+        // as GraphLowering writes a runner: an empty UpdatingUser companion a drive fills, and SkipIfNull holding true
+        "Update" => Members(("UpdatingUser", new GlobalNodeValue(null, "User")),
+            ("SkipIfNull", new GlobalNodeValue(null, "bool", new LiteralExpression(LiteralKind.Boolean, true, Here)))),
+        "UserDrive" => NodeContent.Empty with { DrivesCompanion = new CompanionTarget("Update", "UpdatingUser") },
         _ => NodeContent.Empty,
     };
 
@@ -86,13 +94,22 @@ public static class GraphFixtures
     private static NodeContent Members(params (string Name, NodeValue Value)[] members) =>
         new(members.ToDictionary(member => member.Name, member => member.Value));
 
-    // The record of the probe object with the graph written from Graph(), or the graph given.
+    // A given layout carries the given graph, so a test can change the graph after laying out the original.
     public static SaveOutcome Save(FluxGraph? graph = null, Func<FluxNode, NodeContent>? content = null, LayoutResult? layout = null)
     {
-        graph ??= Graph();
-        // A given layout carries the given graph, so a test can change the graph after laying out the original.
-        var laidOut = new LaidOutGraph(layout is null ? Layout(graph) : layout with { Graph = graph }, content ?? Content);
+        var withContent = WithContent(graph ?? Graph(), content ?? Content);
+        var laidOut = layout is null ? Layout(withContent) : layout with { Graph = withContent };
         return ObjectSaver.Build(Text, LoadedCatalog, SaveTestSupport.Profile, ObjectName,
-            model => new Dictionary<GraphDeclaration, LaidOutGraph> { [model.Root.Graphs.Single()] = laidOut });
+            model => new Dictionary<GraphDeclaration, LayoutResult> { [model.Root.Graphs.Single()] = laidOut });
+    }
+
+    private static FluxGraph WithContent(FluxGraph graph, Func<FluxNode, NodeContent> content)
+    {
+        var copy = new FluxGraph();
+        copy.Nodes.AddRange(graph.Nodes.Select(node => node with { Content = content(node) }));
+        copy.Reads.AddRange(graph.Reads);
+        copy.Impulses.AddRange(graph.Impulses);
+        copy.Driven.UnionWith(graph.Driven);
+        return copy;
     }
 }

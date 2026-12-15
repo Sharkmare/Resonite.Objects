@@ -6,7 +6,10 @@ using FrooxEngine.ProtoFlux;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Color;
+using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Slots;
+using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables;
 using FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators;
+using Resonite.Code.Layout;
 using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
 using Resonite.Objects.Tests;
@@ -15,11 +18,8 @@ using IDrive = FrooxEngine.ProtoFlux.CoreNodes.IDrive;
 
 namespace Resonite.Objects.EngineTests;
 
-// A graph Objects writes is the graph the engine builds: GraphFixtures' node set is written as a record and loaded,
-// and the same graph is built in the engine with its own node components and the calls the ProtoFlux tool makes
-// (TryConnectInput, TryConnectImpulse, IDrive.TrySetRootTarget, a GlobalReference for a global port). The engine
-// saves both, and the saves must differ in nothing but ids. Set PROTOFLUX_PROBE_OUT to a file to keep the
-// engine-built save as JSON.
+/// <summary>The written GraphFixtures graph saves, once loaded, as the engine saves it built with the ProtoFlux tool's calls.</summary>
+// PROTOFLUX_PROBE_OUT names a file to keep the engine-built save in as JSON.
 [Collection(OfflineEngineCollection.Name)]
 public class GraphRecordEngineTests(OfflineEngineFixture fixture)
 {
@@ -38,8 +38,7 @@ public class GraphRecordEngineTests(OfflineEngineFixture fixture)
         Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(engineBuilt, written));
     }
 
-    // Execution, observed: the drive wrote Number plus the hue of green into the field, and the reference drive put
-    // the object's own slot into the reference field. A graph the engine never ran leaves both at their defaults.
+    // A graph the engine never ran leaves both fields at their defaults.
     [Fact]
     public void A_written_graph_runs()
     {
@@ -143,6 +142,10 @@ internal static class ProbeGraph
         var next = Node<If>("Next");
         var source = Node<ElementSource<Slot>>("Source");
         var slotDrive = Node<ReferenceDrive<Slot>>("SlotDrive");
+        var update = Node<Update>("Update");
+        var self = Node<GetActiveUserSelf>("Self");
+        var userDrive = Node<ReferenceDrive<User>>("UserDrive");
+        var toggle = Node<DataModelBooleanToggle>("Toggle");
 
         Connect(hsv, hsv.C, colour);
         Connect(add, add.A, number);
@@ -158,6 +161,14 @@ internal static class ProbeGraph
         source.Source.Target = global;
         Connect(slotDrive, slotDrive.Target, source);
         ((IDrive)slotDrive).TrySetRootTarget(slotTarget.Reference);
+        var updatingUser = update.Slot.AttachComponent<GlobalReference<User>>();
+        update.UpdatingUser.Target = updatingUser;
+        var skipIfNull = update.Slot.AttachComponent<GlobalValue<bool>>();
+        skipIfNull.Value.Value = true;
+        update.SkipIfNull.Target = skipIfNull;
+        Connect(userDrive, userDrive.Target, self);
+        ((IDrive)userDrive).TrySetRootTarget(updatingUser.Reference);
+        update.TryConnectImpulse(update.OnUpdate, toggle.Toggle, undoable: false);
         return root;
     }
 

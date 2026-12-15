@@ -127,6 +127,10 @@ public class GraphRecordWriterTests
         { "drive without target", "names no field to drive" },
         { "target on a plain node", "drives nothing" },
         { "wire to no node", "which the graph does not hold" },
+        { "unknown operation", "has no operation Missing" },
+        { "operation left unsaid", "does not say which it fires" },
+        { "companion of no global port", "is not a global port with a companion" },
+        { "field and companion", "both a field and a companion" },
     };
 
     [Theory]
@@ -145,6 +149,10 @@ public class GraphRecordWriterTests
             case "drive without target": content = node => node.Id == "Drive" ? NodeContent.Empty : GraphFixtures.Content(node); break;
             case "target on a plain node": content = node => node.Id == "Add" ? NodeContent.Empty with { DriveTarget = GraphFixtures.Reference("target", "Value") } : GraphFixtures.Content(node); break;
             case "wire to no node": graph.Reads[0] = graph.Reads[0] with { Source = "Nowhere" }; break;
+            case "unknown operation": graph.Impulses[2] = graph.Impulses[2] with { TargetOperation = "Missing" }; break;
+            case "operation left unsaid": graph.Impulses[2] = graph.Impulses[2] with { TargetOperation = null }; break;
+            case "companion of no global port": content = node => node.Id == "UserDrive" ? NodeContent.Empty with { DrivesCompanion = new CompanionTarget("Toggle", "UpdatingUser") } : GraphFixtures.Content(node); break;
+            case "field and companion": content = node => node.Id == "UserDrive" ? GraphFixtures.Content(node) with { DriveTarget = GraphFixtures.Reference("slotTarget", "Reference") } : GraphFixtures.Content(node); break;
         }
 
         var refusal = Assert.Throws<ObjectSaveException>(() => GraphFixtures.Save(graph, content, GraphFixtures.Layout(GraphFixtures.Graph())));

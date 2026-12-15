@@ -53,6 +53,44 @@
     }
    },
    "complete": true
+  },
+  "GlobalReference<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalReference",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "IGlobalValue",
+    "IGlobalValue<T>",
+    "IGlobalValueProxy",
+    "IGlobalValueProxy<T>"
+   ],
+   "members": {
+    "Reference": {
+     "kind": "reference",
+     "target": "T"
+    }
+   },
+   "complete": true
+  },
+  "GlobalValue<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalValue",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "IGlobalValue",
+    "IGlobalValue<T>",
+    "IGlobalValueProxy",
+    "IGlobalValueProxy<T>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    }
+   },
+   "complete": true
   }
  },
  "nodes": {
@@ -208,6 +246,43 @@
    "outputs": {
     "*": "T"
    }
+  },
+  "Update": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions.Update",
+   "references": {
+    "UpdatingUser": "User",
+    "SkipIfNull": "bool"
+   },
+   "impulseOutputs": [
+    "OnUpdate"
+   ],
+   "fires": {
+    "by": "update",
+    "runner": "UpdatingUser"
+   }
+  },
+  "GetActiveUserSelf": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Slots.GetActiveUserSelf",
+   "outputs": {
+    "*": "User"
+   }
+  },
+  "DataModelBooleanToggle": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.DataModelBooleanToggle",
+   "overload": "Engine.DataModelBooleanToggle",
+   "outputs": {
+    "*": "bool"
+   },
+   "operations": [
+    "Set",
+    "Reset",
+    "Toggle"
+   ],
+   "impulseOutputs": [
+    "OnSet",
+    "OnReset"
+   ],
+   "variable": true
   }
  },
  "types": {

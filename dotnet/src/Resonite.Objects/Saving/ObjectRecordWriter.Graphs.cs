@@ -6,19 +6,16 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
 
-// A graph is saved the way Slot.SaveObject saves one built in the world (GraphRecordEngineTests holds the engine to it):
-// a slot named for the graph holding one slot per node at its layout position, each node a component of its binding
-// type. A data input is a reference to the node it reads (the node itself when it is read whole, else the output
-// member it names); an impulse output is a reference to the node it fires. A drive's target lives on a proxy
-// component beside the drive node, and a global port on a GlobalReference component beside its node.
+/// <summary>Graphs as Slot.SaveObject saves one built in the world; GraphRecordEngineTests holds the engine to it.</summary>
 public sealed partial class ObjectRecordWriter
 {
     private const string WholeOutput = "*";
-    private const string GlobalReferenceType = "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalReference";
+    private const string GlobalReferenceType = "GlobalReference";
+    private const string GlobalValueType = "GlobalValue";
+    private const string HeldReference = "Reference";
+    private const string HeldValue = "Value";
 
-    // The proxy type each drive family keeps its target on: FieldDriveBase<T>.Proxy, ReferenceDrive<T>.Proxy. Written by
-    // hand because Resonite.Code's catalog generator lists the nested Proxy as a type of its own with no type parameter
-    // (its Drive member is of type T); once the catalog keeps the outer type's parameter, read these from the catalog.
+    // Written by hand: the catalog generator lists the nested Proxy with no type parameter; read it from the catalog once fixed.
     private static readonly IReadOnlyDictionary<string, string> DriveProxies = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["ValueFieldDrive"] = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.FieldDriveBase",
@@ -26,9 +23,19 @@ public sealed partial class ObjectRecordWriter
         ["ReferenceDrive"] = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive",
     };
 
-    private DataTreeDictionary WriteGraph(GraphDeclaration declaration, LaidOutGraph laidOut)
+    private readonly Dictionary<(string Node, string Port), object> _companions = [];
+
+    // The companion of a node's global port, one object per port so its ids are shared by everything that points at it.
+    private object CompanionOf(string nodeId, string port)
     {
-        var graph = laidOut.Layout.Graph;
+        if (!_companions.TryGetValue((nodeId, port), out var companion))
+            _companions[(nodeId, port)] = companion = new object();
+        return companion;
+    }
+
+    private DataTreeDictionary WriteGraph(GraphDeclaration declaration, LayoutResult layout)
+    {
+        var graph = layout.Graph;
         var nodes = new Dictionary<string, (FluxNode Node, CatalogNode Definition, object Owner)>(StringComparer.Ordinal);
         foreach (var node in graph.Nodes)
         {
@@ -72,10 +79,11 @@ public sealed partial class ObjectRecordWriter
                 throw new ObjectSaveException($"graph {declaration.Name}: {wire.Source}.{wire.SourcePort} is a list port, which version 1 does not save");
             if (!sourceDefinition.ImpulseOutputs.Contains(wire.SourcePort))
                 throw new ObjectSaveException($"graph {declaration.Name}: {sourceDefinition.Name} has no impulse output {wire.SourcePort}");
-            // ImpulseWire names no operation, so only the node's own one can be fired; one of several is the member's id.
-            if (!targetDefinition.Operations.SequenceEqual([WholeOutput]))
-                throw new ObjectSaveException($"graph {declaration.Name}: {targetDefinition.Name} has the operations {string.Join(", ", targetDefinition.Operations)}, and the wire from {wire.Source}.{wire.SourcePort} does not say which it fires");
-            Set(wire.Source, wire.SourcePort, new DataTreeValue(IdOf(targetOwner)));
+            if (!targetDefinition.Operations.Contains(wire.TargetOperation ?? WholeOutput))
+                throw new ObjectSaveException(wire.TargetOperation is null
+                    ? $"graph {declaration.Name}: {targetDefinition.Name} has the operations {string.Join(", ", targetDefinition.Operations)}, and the wire from {wire.Source}.{wire.SourcePort} does not say which it fires"
+                    : $"graph {declaration.Name}: {targetDefinition.Name} has no operation {wire.TargetOperation}");
+            Set(wire.Source, wire.SourcePort, new DataTreeValue(wire.TargetOperation is null ? IdOf(targetOwner) : MemberIdOf(targetOwner, wire.TargetOperation)));
         }
 
         var graphSlot = new DataTreeDictionary();
@@ -87,11 +95,13 @@ public sealed partial class ObjectRecordWriter
         foreach (var node in graph.Nodes)
         {
             var (_, definition, owner) = nodes[node.Id];
-            if (!laidOut.Layout.Positions.TryGetValue(node.Id, out var position))
+            if (!layout.Positions.TryGetValue(node.Id, out var position))
                 throw new ObjectSaveException($"graph {declaration.Name}: the layout gives node {node.Id} no position");
-            var content = laidOut.Content(node);
+            var content = node.Content ?? NodeContent.Empty;
             bool drives = DriveProxies.ContainsKey(definition.Name.Split('<')[0]);
-            if (content.DriveTarget is not null != drives)
+            if (content.DriveTarget is not null && content.DrivesCompanion is not null)
+                throw new ObjectSaveException($"graph {declaration.Name}: drive node {node.Id} is given both a field and a companion to drive");
+            if ((content.DriveTarget is not null || content.DrivesCompanion is not null) != drives)
                 throw new ObjectSaveException(drives
                     ? $"graph {declaration.Name}: drive node {node.Id} names no field to drive"
                     : $"graph {declaration.Name}: node {node.Id} is a {definition.Name}, which drives nothing, and is given a field to drive");
@@ -103,11 +113,11 @@ public sealed partial class ObjectRecordWriter
                 AddNodeMember(nodeData, owner, member, value);
             var companions = new List<DataTreeDictionary>();
             foreach (var (member, value) in content.Members)
-                AddNodeMember(nodeData, owner, member, NodeMemberValue(declaration, node, value, companions));
+                AddNodeMember(nodeData, owner, member, NodeMemberValue(declaration, node, member, value, companions));
             _componentData[owner] = nodeData;
             components.Add(ComponentEntry(NodeTypeIndex(node.Type, definition), nodeData));
-            if (content.DriveTarget is { } target)
-                components.Add(DriveProxy(node, definition, owner, target));
+            if (drives)
+                components.Add(DriveProxy(node, definition, owner, DriveTargetId(declaration, nodes, content)));
             foreach (var companion in companions)
                 components.Add(companion);
 
@@ -138,7 +148,7 @@ public sealed partial class ObjectRecordWriter
         _writtenMembers.Add((owner, member));
     }
 
-    private DataTreeNode NodeMemberValue(GraphDeclaration declaration, FluxNode node, NodeValue value, List<DataTreeDictionary> companions)
+    private DataTreeNode NodeMemberValue(GraphDeclaration declaration, FluxNode node, string member, NodeValue value, List<DataTreeDictionary> companions)
     {
         switch (value)
         {
@@ -147,26 +157,43 @@ public sealed partial class ObjectRecordWriter
             case ElementNodeValue element:
                 return ReferenceValue(element.Reference);
             case GlobalNodeValue global:
+                var companion = CompanionOf(node.Id, member);
+                var (family, held) = global.HoldsValue ? (GlobalValueType, HeldValue) : (GlobalReferenceType, HeldReference);
+                var definition = _catalog.FindComponent(family, 1)
+                    ?? throw new ObjectSaveException($"graph {declaration.Name}: the catalog has no component {family}<T> for {node.Id}.{member}");
+                DataTreeNode heldValue = global.HoldsValue ? ValueEncoder.Encode(global.Value!, global.Type, _catalog)
+                    : global.Reference is null ? DataTreeValue.Null : ReferenceValue(global.Reference);
                 var data = new DataTreeDictionary();
-                string id = NewId();
-                data.Add("ID", new DataTreeValue(id));
-                data.Add("Reference", Field(NewId(), ReferenceValue(global.Reference)));
-                companions.Add(ComponentEntry(TypeIndex($"{GlobalReferenceType}<{EncodeTypeArgument(NodeTypeName(global.Type))}>", 0), data));
-                return new DataTreeValue(id);
+                data.Add("ID", new DataTreeValue(IdOf(companion)));
+                data.Add(held, Field(MemberIdOf(companion, held), heldValue));
+                companions.Add(ComponentEntry(TypeIndex(new BoundComponent(definition, [NodeTypeName(global.Type)])), data));
+                return new DataTreeValue(IdOf(companion));
             default:
                 throw new ObjectSaveException($"graph {declaration.Name}: node {node.Id} has a value of a kind version 1 does not save");
         }
     }
 
+    // A drive's target: a field of the object, or the member another node's companion holds for its global port.
+    private DataTreeValue DriveTargetId(GraphDeclaration declaration, Dictionary<string, (FluxNode Node, CatalogNode Definition, object Owner)> nodes, NodeContent content)
+    {
+        if (content.DriveTarget is { } target)
+            return ReferenceValue(target);
+        var (nodeId, port) = content.DrivesCompanion!;
+        var (driven, _, _) = Node(nodes, declaration, nodeId);
+        if (driven.Content?.Members.GetValueOrDefault(port) is not GlobalNodeValue global)
+            throw new ObjectSaveException($"graph {declaration.Name}: a drive names the companion of {nodeId}.{port}, which is not a global port with a companion");
+        return new DataTreeValue(MemberIdOf(CompanionOf(nodeId, port), global.HoldsValue ? HeldValue : HeldReference));
+    }
+
     // ProtoFluxEngineProxy: Node is the drive node. Path, the node path inside nested groups, is left at its empty default.
-    private DataTreeDictionary DriveProxy(FluxNode node, CatalogNode definition, object owner, ReferenceExpression target)
+    private DataTreeDictionary DriveProxy(FluxNode node, CatalogNode definition, object owner, DataTreeValue target)
     {
         var type = NodeTypeName(node.Type);
         string proxy = DriveProxies[definition.Name.Split('<')[0]];
         var data = new DataTreeDictionary();
         data.Add("ID", new DataTreeValue(NewId()));
         data.Add("Node", Field(NewId(), new DataTreeValue(IdOf(owner))));
-        data.Add("Drive", Field(NewId(), ReferenceValue(target)));
+        data.Add("Drive", Field(NewId(), target));
         return ComponentEntry(TypeIndex($"{proxy}<{string.Join(",", type.Arguments.Select(EncodeTypeArgument))}>+Proxy", 0), data);
     }
 

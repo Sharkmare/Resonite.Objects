@@ -1,14 +1,12 @@
 using Resonite.Assets.DataTrees;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
+using Resonite.Code.Layout;
 using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
 
-// Writes a checked object as the data tree Slot.SaveObject produces: the header, the type table, and the slot
-// tree with every slot's fields (Slot.Save) and every component (WorkerSaveLoad.SaveWorker). A component member
-// the text leaves out is not written, so the loaded component keeps the value the engine gives a component it
-// instantiates for loading (WorkerBag.InternalLoad, Worker.Load skips absent members).
+/// <summary>Writes a checked object as the data tree Slot.SaveObject produces, leaving out every member the text does not set.</summary>
 public sealed partial class ObjectRecordWriter
 {
     // The slot fields in the order Slot.Save writes them, with the value of a slot the text says nothing about.
@@ -25,21 +23,21 @@ public sealed partial class ObjectRecordWriter
     private readonly Dictionary<(object Owner, string Member), string> _memberIds = [];
     private readonly HashSet<(object Owner, string Member)> _writtenMembers = [];
     private readonly Dictionary<object, DataTreeDictionary> _componentData = new(ReferenceEqualityComparer.Instance);
-    private readonly IReadOnlyDictionary<GraphDeclaration, LaidOutGraph> _graphs;
+    private readonly IReadOnlyDictionary<GraphDeclaration, LayoutResult> _graphs;
     private readonly List<string> _types = [];
     private readonly Dictionary<string, int> _typeVersions = new(StringComparer.Ordinal);
     private int _nextId;
 
-    private ObjectRecordWriter(ObjectModel model, Catalog catalog, SaveProfile profile, IReadOnlyDictionary<GraphDeclaration, LaidOutGraph>? graphs)
+    private ObjectRecordWriter(ObjectModel model, Catalog catalog, SaveProfile profile, IReadOnlyDictionary<GraphDeclaration, LayoutResult>? graphs)
     {
         _model = model;
-        _graphs = graphs ?? new Dictionary<GraphDeclaration, LaidOutGraph>();
+        _graphs = graphs ?? new Dictionary<GraphDeclaration, LayoutResult>();
         _catalog = catalog;
         _profile = profile;
     }
 
     // Graphs holds each graph of the object as Resonite.Code lowered and laid it out; a graph without one is refused.
-    public static DataTreeDictionary Write(ObjectModel model, Catalog catalog, SaveProfile profile, IReadOnlyDictionary<GraphDeclaration, LaidOutGraph>? graphs = null) =>
+    public static DataTreeDictionary Write(ObjectModel model, Catalog catalog, SaveProfile profile, IReadOnlyDictionary<GraphDeclaration, LayoutResult>? graphs = null) =>
         new ObjectRecordWriter(model, catalog, profile, graphs).Write();
 
     private DataTreeDictionary Write()
@@ -175,8 +173,7 @@ public sealed partial class ObjectRecordWriter
         return entry;
     }
 
-    // A member something points at but the text does not set is written by its id alone (Worker.Load reads
-    // "<Member>-ID" as the member's id without a value), so the reference resolves and the value stays the engine's.
+    // Worker.Load reads "<Member>-ID" as an id with no value, so a reference to an unset member resolves.
     private void AddIdOnlyMembers()
     {
         foreach (var ((owner, member), id) in _memberIds)

@@ -2,6 +2,7 @@ using Resonite.Assets.DataTrees;
 using Resonite.Assets.Packages;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
+using Resonite.Code.Layout;
 using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
@@ -26,10 +27,9 @@ public static class ObjectSaver
         var other => throw new ObjectSaveException($"an object is saved as {PackageExtension} or {BrsonExtension}, not {other}"),
     };
 
-    // Checks the text and, when it has no error, builds the record of the object named (or the only object).
     // LowerGraphs gives each graph of the checked object its node set as Resonite.Code lowered and laid it out.
     public static SaveOutcome Build(string source, Catalog catalog, SaveProfile profile, string? objectName = null,
-        Func<ObjectModel, IReadOnlyDictionary<GraphDeclaration, LaidOutGraph>>? lowerGraphs = null)
+        Func<ObjectModel, IReadOnlyDictionary<GraphDeclaration, LayoutResult>>? lowerGraphs = null)
     {
         var check = Checker.Check(source, catalog);
         if (check.HasErrors)
