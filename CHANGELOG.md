@@ -5,6 +5,12 @@ Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a 
 
 ## Unreleased
 
+- Resonite.Code 4abe67a: drive proxies and global ports from the catalog (750f66b)
+- Bone mapper: humanoid bones from structure, with names as one kind of evidence (a1fbd17)
+- Save SyncPlayback members (4725713)
+- Save graph blocks from text (5456644)
+- Graphs from Resonite.Code's NodeContent, with value companions and named operations (d8ba6bf)
+- Save every member kind the language writes (663400f)
 - Layered animation: override layers with masks and weights (bb3b147)
 - Resonite.Assets to the pushed a82af09 (0f86f76)
 - Write CHANGELOG.md from the commit history, and check it on main (ea8f4c5)
