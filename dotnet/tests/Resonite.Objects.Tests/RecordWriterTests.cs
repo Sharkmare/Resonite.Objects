@@ -228,14 +228,6 @@ public sealed class RecordWriterTests
     }
 
     [Fact]
-    public void AGraphIsRefusedNotDropped()
-    {
-        var source = File.ReadAllText(Path.Combine(RepositoryPaths.Root, "external", "Resonite.Code", "examples", "sliding_door.rcode"));
-        var refusal = Assert.Throws<ObjectSaveException>(() => Save(source));
-        Assert.Contains("Door Logic", refusal.Message);
-    }
-
-    [Fact]
     public void AnExternalIsRefused()
     {
         var source = """

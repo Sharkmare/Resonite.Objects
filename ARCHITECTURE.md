@@ -48,14 +48,14 @@ The decompiled types each rule rests on (`Animator`, `LinearRotationMapper`, `Li
 
 `RecordEquality.ReadAndSaveAgain` saves the text through the checker and writer with the record's own header. It then compares the two trees with each id replaced by its order of first appearance; anything else that differs is a difference.
 
-**Graphs** (`ObjectRecordWriter.Graphs`) are written from a node set Resonite.Code lowered and laid out (a `LayoutResult`, each node carrying its `NodeContent`). The writer never lowers or lays out. A graph block becomes a slot named for it, holding one slot per node at the layout's position. On each node slot:
+**Graphs** (`ObjectRecordWriter.Graphs`) are written from a node set Resonite.Code lowered and laid out (a `LayoutResult`, each node carrying its `NodeContent`). `ObjectSaver.LowerGraphs` hands each graph block to `GraphLowering` and `GraphLayout`; the writer never lowers or lays out, and a graph Resonite.Code cannot lower stops the save with its message. A graph block becomes a slot named for it, holding one slot per node at the layout's position. On each node slot:
 - the node is a component of its binding type;
 - a data input is a reference to the node it reads, or to the output member it names when the node has several;
 - an impulse output is a reference to the node it fires, or to the operation member it names (`ImpulseWire.TargetOperation`);
 - a drive keeps its target on a `FieldDriveBase<T>+Proxy` or `ReferenceDrive<T>+Proxy` component beside the node: a field of the object, or the member another node's companion holds;
 - a global port points at a companion beside the node, `GlobalReference<T>` holding an element (or nothing, for a drive to fill) or `GlobalValue<T>` holding a constant.
 
-This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecordEngineTests` holds the two equal and watches the written graph run. The record's feature flags, copied from the save profile, include `ProtoFlux`, so the engine does not run its legacy converter on it.
+This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecordEngineTests` holds the two equal and watches the written graph run, and `DoorFromTextEngineTests` does the same for Resonite.Code's sliding door saved from its text, pressing its button. The record's feature flags, copied from the save profile, include `ProtoFlux`, so the engine does not run its legacy converter on it.
 
 **Member kinds** (`ObjectRecordWriter.Members`) are saved as `ISyncMember.Save` saves them. A sync element is `{ ID, Data }` with Data from its `InternalSave`; a structure is a `SyncObject`, saved as a Worker, `{ ID, members }`, with only the members the text sets, as for a component. In Data:
 - a type is its index in the record's type table, or -1 for none (`SyncType`, `SaveControl.SaveType`);

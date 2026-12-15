@@ -3,6 +3,7 @@ using Resonite.Assets.Packages;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
 using Resonite.Code.Layout;
+using Resonite.Code.Lowering;
 using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
@@ -27,7 +28,7 @@ public static class ObjectSaver
         var other => throw new ObjectSaveException($"an object is saved as {PackageExtension} or {BrsonExtension}, not {other}"),
     };
 
-    // LowerGraphs gives each graph of the checked object its node set as Resonite.Code lowered and laid it out.
+    // LowerGraphs replaces Resonite.Code's own lowering and layout of the object's graphs, for a test that writes a node set by hand.
     public static SaveOutcome Build(string source, Catalog catalog, SaveProfile profile, string? objectName = null,
         Func<ObjectModel, IReadOnlyDictionary<GraphDeclaration, LayoutResult>>? lowerGraphs = null)
     {
@@ -35,7 +36,33 @@ public static class ObjectSaver
         if (check.HasErrors)
             return new SaveOutcome(check, null);
         var model = PickObject(check, objectName);
-        return new SaveOutcome(check, ObjectRecordWriter.Write(model, catalog, profile, lowerGraphs?.Invoke(model)));
+        var graphs = lowerGraphs is null ? LowerGraphs(model, check, catalog) : lowerGraphs(model);
+        return new SaveOutcome(check, ObjectRecordWriter.Write(model, catalog, profile, graphs));
+    }
+
+    public static IReadOnlyDictionary<GraphDeclaration, LayoutResult> LowerGraphs(ObjectModel model, CheckResult check, Catalog catalog)
+    {
+        var graphs = new Dictionary<GraphDeclaration, LayoutResult>();
+        void Collect(ObjectSlot slot)
+        {
+            foreach (var graph in slot.Graphs)
+            {
+                try
+                {
+                    graphs[graph] = GraphLayout.LayOut(GraphLowering.Lower(graph, check, catalog, model));
+                }
+                catch (LoweringException lowering)
+                {
+                    throw new ObjectSaveException($"graph {graph.Name} does not lower to nodes: {lowering.Message}");
+                }
+            }
+
+            foreach (var child in slot.Children)
+                Collect(child);
+        }
+
+        Collect(model.Root);
+        return graphs;
     }
 
     public static void Write(DataTreeDictionary tree, string objectName, string path)

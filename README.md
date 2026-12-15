@@ -31,7 +31,7 @@ dotnet run --project dotnet/src/Resonite.Objects.Cli -- save examples/crate.rcod
 
 Slots with every slot property, components with the members the text sets, references and drives between them, lists, types, arrays and keyframes, dictionaries, structures and lists of them, delegates, and dynamic variable spaces and variables. A record is written the way the engine's `Slot.Save` writes one: the same keys in the same order, a type table with type versions, and the feature flags of the build it is for.
 
-Version 1 refuses what it cannot save yet instead of leaving it out: an `external`, and a ProtoFlux graph that has not been lowered to nodes, stop the save with a message. A graph given as a laid-out node set from Resonite.Code is written into the record (see ARCHITECTURE.md, "Graphs"); lowering a graph block of the text to that set is Resonite.Code's step and has not landed. A glTF mesh with its materials and textures is written by `import-gltf` (below); the rest of a model (node tree, skins, animations) comes with the import milestone, see [ROADMAP.md](ROADMAP.md).
+Version 1 refuses what it cannot save yet instead of leaving it out: an `external`, and a ProtoFlux graph Resonite.Code does not lower to nodes yet, stop the save with a message. A graph block of the text is lowered and laid out by Resonite.Code and written into the record (see ARCHITECTURE.md, "Graphs"). A glTF mesh with its materials and textures is written by `import-gltf` (below); the rest of a model (node tree, skins, animations) comes with the import milestone, see [ROADMAP.md](ROADMAP.md).
 
 ## The command line
 

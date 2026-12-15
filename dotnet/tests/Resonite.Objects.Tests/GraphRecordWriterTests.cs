@@ -113,7 +113,8 @@ public class GraphRecordWriterTests
     [Fact]
     public void A_graph_with_no_node_set_is_refused()
     {
-        var refusal = Assert.Throws<ObjectSaveException>(() => ObjectSaver.Build(GraphFixtures.Text, GraphFixtures.LoadedCatalog, SaveTestSupport.Profile));
+        var refusal = Assert.Throws<ObjectSaveException>(() => ObjectSaver.Build(GraphFixtures.Text, GraphFixtures.LoadedCatalog, SaveTestSupport.Profile,
+            lowerGraphs: _ => new Dictionary<Code.Syntax.GraphDeclaration, LayoutResult>()));
         Assert.Contains("was not lowered to nodes", refusal.Message, StringComparison.Ordinal);
     }
 
