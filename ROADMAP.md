@@ -12,6 +12,7 @@
 - **ProtoFlux in saved records.** Save the graphs of an object: nodes as components, wires as references, with the feature flags that keep the engine from running its legacy converters on them.
 - **Externals.** Resolve an `external` at install time instead of refusing it.
 - **Import into a package.** Bring the rest of a model into the package: the node tree with its transforms, skins and their bone slots, every mesh and image, animations, and FBX and `.blend`. A metallic-roughness texture needs Resonite.Assets to repack it into Resonite's layout before a material can use it.
+- **Negative scale.** A package keeps a source's negative scale, which the engine's model import drops (Resonite.Assets finding RASSET-30). A toggle chooses between keeping the negative LocalScale on the slot and baking the reflection into the MeshX. Keeping it is the default, following the author, once a live render shows the engine draws it right.
 - **Read back graphs.** Write the ProtoFlux nodes of a record as graphs instead of refusing them. This needs the catalog's node encodings (Resonite.Code's generated catalog), and it reads records the engine saved with that catalog.
 - **UIX.** A declarative UIX model and builder that writes canvases, layouts and controls into records and packages, ported from our internal EX0Link mod.
 - **Animated atlases.** An animated image as an object: AtlasInfo and UVAtlasAnimator timed by an Animator playing an AnimX clip, each frame at its own delay; a world-time driver as an option. A world form on a quad and a UIX form on a RawImage.
