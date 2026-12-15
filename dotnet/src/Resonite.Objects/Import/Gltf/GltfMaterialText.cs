@@ -6,16 +6,12 @@ namespace Resonite.Objects.Import.Gltf;
 /// <summary>A texture a material samples: one StaticTexture2D per glTF texture and use, since a normal map is flagged.</summary>
 internal readonly record struct TextureUse(int Texture, bool NormalMap);
 
-/// <summary>
-/// One glTF material as the Resonite Code of the material component that holds what its author wrote: values from the
-/// glTF 2.0 specification's defaults when the file leaves them out, refusals where no component can hold them.
-/// </summary>
+/// <summary>One glTF material as the Resonite Code of a material component holding what its author wrote.</summary>
 internal sealed class GltfMaterialText
 {
     private const string AlbedoSlot = "Albedo", EmissionSlot = "EmissionMap", NormalSlot = "NormalMap", OcclusionSlot = "OcclusionMap", MetallicSlot = "MetallicMap";
 
-    // glTF texture coordinates have their origin at the top left and Resonite's at the bottom left; Resonite.Assets
-    // writes v as 1 - v, so a transform keeps its scale and moves its v offset to 1 - offset - scale.
+    /// <summary>A UV transform; v runs flipped from glTF's, so its v offset becomes 1 - offset - scale.</summary>
     private readonly record struct MapTransform(float OffsetX, float OffsetY, float ScaleX, float ScaleY)
     {
         public static readonly MapTransform Identity = new(0, 0, 1, 1);

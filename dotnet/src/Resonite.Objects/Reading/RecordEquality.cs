@@ -6,8 +6,7 @@ namespace Resonite.Objects.Reading;
 
 public sealed record ReadBack(string Text, IReadOnlyList<string> Differences);
 
-// Two records are the same object when they differ only in their ids, which ReferenceTranslator assigns again on
-// every save and load. Everything else has to match: keys and their order, the type table, values and their types.
+/// <summary>Two records are the same object when only the ids ReferenceTranslator reassigns differ.</summary>
 public static class RecordEquality
 {
     private const string IdKey = "ID";

@@ -6,13 +6,10 @@ namespace Resonite.Objects.Import.Images;
 
 public sealed class ImageDecodeException(string message) : Exception(message);
 
-/// <summary>An image decoded at the depth it was stored at: <see cref="BitsPerChannel"/> is 8 or 16, and every channel
-/// of <see cref="Image"/> is the stored integer over its maximum, so multiplying back gives the stored value.</summary>
+/// <summary>An image at its stored depth (8 or 16 bits), each channel the stored integer over its maximum.</summary>
 public sealed record DecodedImage(RgbaImage Image, int BitsPerChannel);
 
-// PNG, JPEG and the other formats stb_image reads (StbImageSharp 2.30.16), as RGBA with no colour conversion: the
-// stored values, as a data texture needs them. stb_image applies no gamma on its 8 and 16 bit paths; its float path
-// (stbi_loadf) converts with a 2.2 gamma, so it is never used.
+/// <summary>Decodes stb_image formats to RGBA with the stored values, never through its gamma float path.</summary>
 public static class ImageDecoder
 {
     private const int Rgba = 4;

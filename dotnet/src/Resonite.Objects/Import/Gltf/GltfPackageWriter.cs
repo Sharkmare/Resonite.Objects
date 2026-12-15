@@ -15,11 +15,7 @@ namespace Resonite.Objects.Import.Gltf;
 /// <summary>What was written: the object as Resonite Code, the checker's result, and what the mesh conversion reported.</summary>
 public sealed record GltfPackageResult(string Text, CheckResult Check, IReadOnlyList<ConversionLoss> MeshLosses, IReadOnlyList<string> Warnings);
 
-/// <summary>
-/// Writes one mesh of a glTF file as a ResonitePackage: the mesh and images as package assets, and an object whose
-/// materials, textures and renderer hold what the file's author wrote (GltfMaterialText). The object is written as
-/// Resonite Code and saved through the checker, so the catalog holds every component and member it uses.
-/// </summary>
+/// <summary>Writes one glTF mesh as a ResonitePackage whose materials hold what the author wrote.</summary>
 public static class GltfPackageWriter
 {
     private const int TrianglesMode = 4, TriangleStripMode = 5, TriangleFanMode = 6, PointsMode = 0;

@@ -5,9 +5,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
 
-// A checked literal as the engine saves the value: Elements.Core.LoadSaveHelper for the shapes, Coder<T> and
-// DataTreeConverter.WriteValue for the numbers. Every integer type below long is written as a 32-bit integer
-// (uint by its bits); ulong as a long by its bits; float and double as doubles; an enum as its name.
+/// <summary>Encodes a checked literal as the engine saves it: small integers as 32-bit, enums by name.</summary>
 public static partial class ValueEncoder
 {
     [GeneratedRegex("^(bool|byte|sbyte|short|ushort|int|uint|long|ulong|float|double)([234])$")]
@@ -60,9 +58,8 @@ public static partial class ValueEncoder
         _ => throw new ObjectSaveException($"version 1 cannot save a {type} value"),
     };
 
-    // Elements.Core DataTreeValue: a Uri is stored as "@" and its text (UpdateValue), which is how SavedGraph.URLNodes
-    // and the package importer find the URLs to rewrite; a string of two or more characters that starts with "@" gets a
-    // second "@" (PreprocessString), so it is not read as a URL.
+    // DataTreeValue stores a Uri as "@" and its text, which is how SavedGraph.URLNodes and the package importer find URLs;
+    // a string of two or more characters starting with "@" gets a second "@" (PreprocessString) so it is not read as one.
     private const string UrlPrefix = "@";
 
     public static string EscapeString(string text) => text.Length > 1 && text[0] == '@' ? UrlPrefix + text : text;

@@ -9,11 +9,7 @@ using static Resonite.Objects.Tests.SaveTestSupport;
 
 namespace Resonite.Objects.EngineTests;
 
-// Each import finding a glTF package avoids, proven in the engine: the package is written from the Resonite.Assets fixture
-// made for that finding and loaded offline, and the component the engine built is read. Every test runs twice. Following
-// the file, the engine holds the author's value, read from the glTF here, not typed in again. With the finding left at
-// the engine default, it holds what a new component holds. The two must differ, or the test could not have failed.
-// Offline only: nothing here renders, so how a material looks is not proven.
+/// <summary>Each finding a glTF package avoids, proven by the engine holding the author's value.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class GltfPackageEngineTests(OfflineEngineFixture fixture)
 {
@@ -153,8 +149,7 @@ public class GltfPackageEngineTests(OfflineEngineFixture fixture)
 
     private static string Show<T>(T value) => value is System.Collections.IEnumerable list && value is not string ? $"[{string.Join(", ", list.Cast<object>())}]" : $"{value}";
 }
-// Reads of engine types, kept out of the test class: xUnit reflects over a test class's methods before the engine's
-// assembly resolvers can run, so a method there whose signature names an engine type fails discovery.
+/// <summary>Engine type reads kept out of the test class, which xUnit reflects over before resolvers run.</summary>
 internal static class GltfEngineReads
 {
     // The renderer's materials in submesh order, which is the order of the mesh's primitives.

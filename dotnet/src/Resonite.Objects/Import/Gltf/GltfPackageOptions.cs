@@ -4,12 +4,7 @@ namespace Resonite.Objects.Import.Gltf;
 
 public sealed class GltfPackageOptions
 {
-    /// <summary>
-    /// Finding ids (<see cref="GltfFindings"/>) whose part of the file is written as if the file had said nothing about it,
-    /// so each member involved keeps the value the engine gives a new component. Empty by default: a package follows
-    /// what the file's author wrote wherever a component can hold it. Naming an id is also how a material the writer
-    /// refuses is accepted with that part left out.
-    /// </summary>
+    /// <summary>Finding ids whose members keep the engine's new-component value instead of the file's.</summary>
     public IReadOnlySet<string> LeaveAtEngineDefault { get; init; } = new HashSet<string>();
 
     /// <summary>Which mesh to write and which mesh losses to accept, passed to Resonite.Assets' conversion.</summary>

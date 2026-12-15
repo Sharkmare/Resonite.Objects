@@ -5,9 +5,7 @@ using Resonite.Assets.DataTrees;
 
 namespace Resonite.Objects.EngineTests;
 
-/// <summary>Holds what the engine built from a saved record to the record: the same slot tree with the same names, the
-/// same component types in the saved order, and every reference landing on the slot, component, member or list element
-/// whose id the record names. Each difference is one line of the result.</summary>
+/// <summary>Holds what the engine built from a saved record to the record, one line per difference.</summary>
 internal sealed partial class RecordComparison
 {
     private readonly World _world;

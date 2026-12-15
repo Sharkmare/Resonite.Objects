@@ -8,9 +8,7 @@ using AssetsTree = Resonite.Assets.DataTrees.DataTreeDictionary;
 
 namespace Resonite.Objects.EngineTests;
 
-// A record read as text and saved again is proven the same object by the engine itself: both packages are loaded,
-// the engine saves each loaded object (Slot.SaveObject, every member of every component), and the two saves must
-// differ in nothing but the ids each load assigns again.
+/// <summary>A record read as text and saved again saves the same as the original, ids aside.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class RecordReaderEngineTests(OfflineEngineFixture fixture)
 {

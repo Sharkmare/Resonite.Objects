@@ -8,9 +8,7 @@ using LayerCatalog = Resonite.Code.Catalogs.Catalog;
 
 namespace Resonite.Objects.EngineTests;
 
-// OfflineEngine.ImportPackage, apart from the layer tests that rely on it: every packdb asset the record names is moved
-// into the local database, and the engine loads the asset the package holds. LoadPackage, which leaves the URLs as they
-// are, is the contrast that shows the rewrite is what makes the clips arrive.
+/// <summary>ImportPackage moves the record's packdb assets into the local database, so the engine loads them.</summary>
 [Collection(OfflineEngineCollection.Name)]
 public class OfflineEngineImportTests(OfflineEngineFixture fixture)
 {

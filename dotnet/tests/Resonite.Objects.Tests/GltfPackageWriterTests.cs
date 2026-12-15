@@ -5,8 +5,7 @@ using static Resonite.Objects.Tests.SaveTestSupport;
 
 namespace Resonite.Objects.Tests;
 
-// What the glTF package writer writes and refuses, read from the Resonite Code it writes. The engine tests prove the
-// values the engine builds from it (GltfPackageEngineTests); these cover the choices and refusals around them.
+/// <summary>What the glTF package writer writes and refuses, read from its Resonite Code.</summary>
 public class GltfPackageWriterTests
 {
     private static Catalog GltfCatalog { get; } = Resonite.Code.Catalogs.Catalog.Load(GltfFixtures.Catalog);

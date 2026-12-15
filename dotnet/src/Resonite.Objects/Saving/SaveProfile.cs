@@ -3,9 +3,7 @@ using Resonite.Assets.DataTrees;
 
 namespace Resonite.Objects.Saving;
 
-// The header of a saved record: the engine version and its feature flags. A record without a flag is loaded
-// through the engine's legacy converters (LoadControl.InitializeLoaders), so the flags of the build that will
-// load the record must be written, not left out.
+/// <summary>A saved record's engine version and feature flags; without a flag, legacy converters load it.</summary>
 public sealed record SaveProfile(string VersionNumber, IReadOnlyList<KeyValuePair<string, int>> FeatureFlags)
 {
     public static SaveProfile Load(string path)
