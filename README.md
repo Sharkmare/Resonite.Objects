@@ -91,6 +91,31 @@ A record the engine saved holds every member of every component, so reading one 
 
 Exit codes: 0 read, 1 refused or not saved back the same, 2 misuse.
 
+## Mapping a skeleton to the engine's humanoid bones
+
+`resonite-objects map-bones SKELETON.json [...] [--out FILE | --out-dir DIR] [--evidence both|names|structure] [--trace]`
+
+Reads a skeleton (every node's name, parent and local rest transform; `handedness` right for glTF or Blender data) and writes `NAME.mapping.json`: for each `BodyNode` the engine's `BipedRig` uses, the node, a confidence and the evidence behind it, plus the body frame (up, forward, right) and notes on what was left out. The mapper finds the body from the tree and the rest positions (mirror pairs, limb proportions, where the arms meet, how fingers branch) and uses names as one kind of evidence among several, so a skeleton with numbered or foreign bone names still maps. The same is available as `BipedMapper.Map` in the library. Exit codes: 0 every skeleton is a biped, 1 one is not, 2 misuse.
+
+Measured on a private corpus of 62 distinct avatars (2987 bones with a known answer, the mapping each avatar shipped with), against the engine's own `BipedRig.ClassifyBiped` on the raw hierarchy. Held out means 5 folds split by source (the pack or project an avatar came from, so variants of one rig never straddle a split), each mapped with body proportions fitted on the other four by a fixed rule (median centre, three robust standard deviations of spread):
+
+| Mapper | Bones right | Avatars with all 15 required bones right |
+|---|---|---|
+| names and structure, held out | 95.7% | 55 |
+| structure only, held out | 88.2% | 43 |
+| names and structure, built-in proportions (in sample) | 96.9% | 57 |
+| names only | 78.6% | 42 |
+| the engine | 86.7% | 48 |
+
+The held-out split covers the fitted numbers only: the rules themselves were written while looking at the same corpus. The corpus is not part of this repository.
+
+Limits, from the same corpus:
+
+- the jaw is found on 2 of the 6 avatars whose mapping names one: from a jaw name, or a central head child reaching forward and down;
+- eyes are right on 84% (left) and 90% (right) of the 49 avatars that map them; eyes set too close to read as a mirrored pair are taken by name only;
+- toes are right on 82% of 39; a rig whose toe joint is a container of several toe bones often differs from its author's choice;
+- an asymmetric rig with one mirrored pair, and a digitigrade leg whose ankle sits high, can fail the structure; with names the mapper then falls back to names alone.
+
 ## Layout
 
 | Path | Contents |

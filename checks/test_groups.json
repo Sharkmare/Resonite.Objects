@@ -54,7 +54,8 @@
         "external/Resonite.Assets/fixtures/import_checks/**",
         "dotnet/tests/Resonite.Objects.Tests/MemberFixtures.cs",
         "dotnet/tests/Resonite.Objects.Tests/DoorFixtures.cs",
-        "dotnet/tests/Resonite.Objects.Tests/PlaybackFixtures.cs"
+        "dotnet/tests/Resonite.Objects.Tests/PlaybackFixtures.cs",
+        "dotnet/tests/Resonite.Objects.Tests/NeutralSkeletons.cs"
       ],
       "run": [
         [

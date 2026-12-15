@@ -10,6 +10,7 @@
 | `dotnet/src/Resonite.Objects/Reading` | The reader: a saved record to Resonite Code, and the comparison that holds the text's own save to the record. |
 | `dotnet/src/Resonite.Objects/Text` | Literals and names written as Resonite Code text, each parsing back to what it was written from. |
 | `dotnet/src/Resonite.Objects/Import/Images` | PNG and JPEG decoding through StbImageSharp, at the stored bit depth with no colour conversion. |
+| `dotnet/src/Resonite.Objects/Avatars/BoneMapping` | The bone mapper: a skeleton (names, tree, rest positions) to the engine's humanoid bones, each with a confidence and the evidence for it. |
 | `dotnet/src/Resonite.Objects.Cli` | The `resonite-objects` command line. |
 | `dotnet/tests/Resonite.Objects.Tests` | Record layout, value encoding, refusals, container round trips, command line. |
 | `dotnet/tests/Resonite.Objects.EngineTests` | Saved packages loaded in the installed engine, offline, and held to their records. |
@@ -67,6 +68,15 @@ This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecor
 
 `MemberRecordEngineTests` holds an object with every one of these kinds equal to the object the engine builds with the members' own calls, and checks each delegate resolved to the method it names. `PlaybackEngineTests` holds a stopped Animator's playback equal to the one Animator's own properties set, and watches one saved playing advance its clip with world time.
 
+**Bone mapping** (`BipedMapper`) is separate from saving. A skeleton becomes a map from the engine's `BodyNode` names (the keys of `BipedRig.Bones`) to its nodes. The engine's own detection (`BipedRig.ClassifyBiped`) reads names first and the tree second; the mapper reads the tree and the rest positions first and the names as one more kind of evidence:
+
+- **Frame.** Every up and side axis is tried. On each, nodes are paired by mirror symmetry; the pair whose subtrees reach the floor and fit a thigh, shin and foot (length ratios, ankle height, a turn forward into the toes) are the legs, a higher pair that fits a clavicle, upper arm, forearm and hand (offset from the middle, arm to leg ratio, a hand that branches into fingers) are the arms. The knees and toes give the facing. The axes with the lowest total cost win.
+- **Trunk.** The hips are the lowest common ancestor of the four limbs, the spine is the path from there to where the arms meet, the neck and head are on the central chain above it (where the face pair and most branches leave).
+- **Hands.** Finger chains leave the hand (or a palm bone); the thumb is the chain set apart by its angle, its place ahead and its length, the others are ordered by their distance from it. A metacarpal is a first joint near the wrist.
+- **Names** lower or raise the cost of each choice (`BoneName` reads sides, kinds, segments and helper words in several naming schemes). A structural candidate plainly named for the bone is taken over an unnamed one. `BoneEvidence` turns either kind off, which the proof uses.
+
+The body proportions the costs are built on (`BodyProportions`: limb ratios, ankle height, shoulder offset, head height, eye offset) default to values measured on a corpus of real avatars; `map-bones --proportions` replaces them, which is how the corpus is scored on folds the proportions were not fitted on.
+
 Nothing is left out silently. What version 1 cannot save stops the save with `ObjectSaveException` naming it: a graph Resonite.Code does not lower, an impulse into a node with several operations that names none, a list port, an `external`, a reference into a structure, a dictionary key of several flags, a member kind without a writer.
 
 ## Sources
@@ -78,6 +88,8 @@ The saved format comes from the decompiled engine of the build the profile names
 The unit tests read every saved container back through Resonite.Assets, an independent reader, and compare it with the tree that was written. They check the key order against the engine's layout, that ids are unique and every reference lands on the element the text names, the value encodings, the defaults of unset slot properties and the refusals. Each test was checked to fail when the code it covers is broken.
 
 The engine tests are the proof against the engine itself. `OfflineEngine` stands up FrooxEngine's own `World` in the test process without `Engine.Initialize`: the engine object is made uninitialized and given only what a world and `Slot.LoadObject` dereference (a real audio simulator with no device, a cloud interface signed in to nothing whose HTTP clients refuse and record every URL, a local database and asset manager in the test output), the data model is initialized by `EngineInitializer.InitializeFrooxEngine` as the engine does it, and world time advances at a fixed step. A package is loaded as `Slot.LoadObject` loads one. `RecordComparison` then walks the record and the built slots together. A test fails on any difference, on an exception the engine caught and logged during the frames, and on any download the load attempted. A control test saves a reference the engine cannot hold and checks the comparison reports it.
+
+The bone mapper is held to generated neutral humanoids (`NeutralSkeletons`): named in the engine's words, in a modelling tool's suffix style and not at all, turned, A-posed, Z-up, right handed, with twist, hair, ear, breast and tail chains, stored in shuffled order. Each must map exactly. Taking the structure away must lose the unnamed and part-named ones, and does: forced to names only, 13 of the 19 bone mapping tests fail. A proportion set that expects the shoulder on the middle plane must move the upper arm, so the proportions are proven to reach the costs. `BipedRigEngineTests` runs the engine's `BipedRig.ClassifyBiped` on the same skeletons built as slots, as the importer runs it on a raw slot hierarchy, and writes that baseline for a corpus of real avatars when `RESONITE_BONE_CORPUS` names one.
 
 `GltfPackageEngineTests` has one test per avoided import finding, on the Resonite.Assets fixture made for it. The author's value is read from the glTF in the test, and the engine default from a component the engine makes. The test fails when the engine holds anything else, and when the two expected values are equal, since such a test could not fail. Every load also checks that each mesh and texture URL names an asset the package holds. Rendering is not proven: these tests show what the engine loads, not how a material looks.
 

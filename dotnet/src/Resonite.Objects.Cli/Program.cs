@@ -1,6 +1,7 @@
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
 using Resonite.Objects.AnimationLayers;
+using Resonite.Objects.Avatars.BoneMapping;
 using Resonite.Objects.Import.Gltf;
 using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
@@ -23,6 +24,8 @@ public static class Program
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
+          resonite-objects map-bones SKELETON.json [SKELETON.json ...] [--out FILE | --out-dir DIR]
+                                [--evidence both|names|structure] [--proportions FILE.json] [--trace]
 
         save   checks the file and saves its object (or the one --object names) as a ResonitePackage or a
                BRSON record. PROFILE.json is the engine version and feature flags the record is written for;
@@ -39,6 +42,11 @@ public static class Program
                masks and weights, each clip an AnimX asset of the package. SPEC.json names the bones and the
                clips (paths relative to it). --text writes the object as Resonite Code too. Exit 0: written;
                1: the stack is refused or does not check; 2: misuse.
+        map-bones  maps each skeleton onto the BipedRig bones from its structure and its names, and writes
+               the mapping as JSON with a confidence and the evidence for every bone: to --out (one
+               skeleton), into --out-dir as NAME.mapping.json, or to the output. --evidence limits what is
+               weighed, to measure each kind; --proportions replaces the body proportions the structure
+               costs use (BodyProportions JSON). Exit 0: every skeleton is a biped; 1: one is not; 2: misuse.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -59,6 +67,7 @@ public static class Program
                 "import-gltf" => RunImportGltf(arguments[1..], output),
                 "read" => RunRead(arguments[1..], output),
                 "layers" => RunLayers(arguments[1..], output),
+                "map-bones" => RunMapBones(arguments[1..], output),
                 _ => throw new UsageException($"unknown command {arguments[0]}"),
             };
         }
@@ -73,7 +82,8 @@ public static class Program
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return FoundErrors;
         }
-        catch (Exception exception) when (exception is CatalogException or IOException or UnauthorizedAccessException or System.Text.DecoderFallbackException)
+        catch (Exception exception) when (exception is CatalogException or IOException or UnauthorizedAccessException or System.Text.DecoderFallbackException
+            or FormatException or System.Text.Json.JsonException or ArgumentException or InvalidOperationException)
         {
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return Misuse;
@@ -266,6 +276,63 @@ public static class Program
     {
         using var package = Resonite.Assets.Packages.ResonitePackage.Open(path);
         return package.ReadMainTree();
+    }
+
+    private static int RunMapBones(string[] arguments, TextWriter output)
+    {
+        var sources = new List<string>();
+        string? outPath = null, outDirectory = null;
+        var evidence = BoneEvidence.Both;
+        BodyProportions? proportions = null;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                case "--out-dir": outDirectory = Value(arguments, ref index); break;
+                case "--proportions": proportions = BoneMappingJson.ReadProportions(File.ReadAllText(Value(arguments, ref index))); break;
+                case "--trace": BipedMapper.Trace = line => Console.Error.WriteLine(line); break;
+                case "--evidence":
+                    evidence = Value(arguments, ref index) switch
+                    {
+                        "both" => BoneEvidence.Both,
+                        "names" => BoneEvidence.Names,
+                        "structure" => BoneEvidence.Structure,
+                        var other => throw new UsageException($"--evidence takes both, names or structure, not {other}"),
+                    };
+                    break;
+                case var option when option.StartsWith("--", StringComparison.Ordinal):
+                    throw new UsageException($"unknown option {option}");
+                default:
+                    sources.Add(arguments[index]);
+                    break;
+            }
+        }
+        if (sources.Count == 0)
+            throw new UsageException("map-bones needs a skeleton file");
+        if (outPath is not null && (sources.Count > 1 || outDirectory is not null))
+            throw new UsageException("--out takes one skeleton; use --out-dir for several");
+
+        bool allBiped = true;
+        foreach (string source in sources)
+        {
+            BipedMapping mapping = BipedMapper.Map(BoneMappingJson.ReadSkeleton(File.ReadAllText(source)), evidence, proportions);
+            allBiped &= mapping.IsBiped;
+            string json = BoneMappingJson.WriteMapping(mapping);
+            if (outDirectory is not null)
+            {
+                Directory.CreateDirectory(outDirectory);
+                string stem = Path.GetFileNameWithoutExtension(source);
+                if (stem.EndsWith(".skeleton", StringComparison.OrdinalIgnoreCase))
+                    stem = stem[..^".skeleton".Length];
+                File.WriteAllText(Path.Combine(outDirectory, stem + ".mapping.json"), json);
+            }
+            else if (outPath is not null)
+                File.WriteAllText(outPath, json);
+            else
+                output.WriteLine(json);
+        }
+        return allBiped ? Saved : FoundErrors;
     }
 
     private static string Value(string[] arguments, ref int index)
