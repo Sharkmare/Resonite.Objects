@@ -10,3 +10,4 @@ __pycache__/
 *.py[cod]
 
 checks/.test_state.json
+checks/.mutate_finger_contacts.last.json

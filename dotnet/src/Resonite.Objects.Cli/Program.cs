@@ -15,7 +15,7 @@ public static class Program
     public const int Misuse = 2;
     public const string CatalogVariable = "RESONITE_CODE_CATALOG";
 
-    private const string Usage = """
+    private const string Usage = $"""
         usage:
           resonite-objects save FILE.rcode --out OUT(.resonitepackage|.brson) --profile PROFILE.json
                                 [--catalog CATALOG.json] [--object NAME]
@@ -26,6 +26,7 @@ public static class Program
                                 [--catalog CATALOG.json] [--text OUT.rcode]
           resonite-objects map-bones SKELETON.json [SKELETON.json ...] [--out FILE | --out-dir DIR]
                                 [--evidence both|names|structure] [--proportions FILE.json] [--trace]
+        {FingerCommands.Usage}
 
         save   checks the file and saves its object (or the one --object names) as a ResonitePackage or a
                BRSON record. PROFILE.json is the engine version and feature flags the record is written for;
@@ -47,6 +48,7 @@ public static class Program
                skeleton), into --out-dir as NAME.mapping.json, or to the output. --evidence limits what is
                weighed, to measure each kind; --proportions replaces the body proportions the structure
                costs use (BodyProportions JSON). Exit 0: every skeleton is a biped; 1: one is not; 2: misuse.
+        {FingerCommands.Help}
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -68,6 +70,8 @@ public static class Program
                 "read" => RunRead(arguments[1..], output),
                 "layers" => RunLayers(arguments[1..], output),
                 "map-bones" => RunMapBones(arguments[1..], output),
+                "finger-curls" => FingerCommands.RunFingerCurls(arguments[1..], output),
+                "finger-crossings" => FingerCommands.RunFingerCrossings(arguments[1..], output),
                 _ => throw new UsageException($"unknown command {arguments[0]}"),
             };
         }
@@ -335,12 +339,12 @@ public static class Program
         return allBiped ? Saved : FoundErrors;
     }
 
-    private static string Value(string[] arguments, ref int index)
+    internal static string Value(string[] arguments, ref int index)
     {
         if (index + 1 >= arguments.Length)
             throw new UsageException($"{arguments[index]} takes a value");
         return arguments[++index];
     }
 
-    private sealed class UsageException(string message) : Exception(message);
+    internal sealed class UsageException(string message) : Exception(message);
 }

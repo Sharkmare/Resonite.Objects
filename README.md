@@ -116,6 +116,24 @@ Limits, from the same corpus:
 - toes are right on 82% of 39; a rig whose toe joint is a container of several toe bones often differs from its author's choice;
 - an asymmetric rig with one mirrored pair, and a digitigrade leg whose ankle sits high, can fail the structure; with names the mapper then falls back to names alone.
 
+## Fitting finger curls to an avatar's hands
+
+`resonite-objects finger-curls AVATAR.glb --rig RIG.json [--mesh INDEX] [--blendshape NAME=WEIGHT ...] [--steps T,T,...] [--preset Fist|Point|Idle] [--depth-tolerance M] [--crossing-tolerance F] [--tune-step S] [--out REPORT.json] [--posed OUT.npz]`
+
+A finger curled by the engine's `HandPoser` closes by the same angles on every avatar, so on a hand with short or thick fingers the fist drives fingertips through the palm or into the next finger. `finger-curls` finds, for each finger, how far toward the flat hand its curl must stop so that it closes without passing through anything. It needs no Blender and no running engine:
+
+- the skeleton and the skinned mesh come from the glTF file (the mesh through Resonite.Assets `GltfToMesh`, the largest skinned mesh unless `--mesh` picks one);
+- blend shapes are applied before skinning at the file's default weights, and `--blendshape` sets any by name. The engine's own import starts every weight at 0 (Resonite.Assets finding `morph-target-weights-ignored`), so give the weights the avatar shows in world: an avatar with two hands switched by shapes clips through the hidden one otherwise;
+- each hand is posed as `HandPoser` poses it: the engine's coordinate compensation, the preset from `FingerPosePresets` blended toward the flat hand as `FingerPoseLerp` blends, and every rotation composed in the engine's formulas;
+- the mesh is skinned with its bind poses, and every finger measured: tip triangles crossing the palm, and how deep the finger sinks into the skin of the hand and arm without it (a vertex is inside where the generalized winding number reaches one half; its depth is the distance to that skin);
+- each finger is clear from the lerp where, at that step and every step closer to flat, it crosses no more than in the flat hand and sinks no more than `--depth-tolerance` (default 1 mm) past it. Its limit is the larger of the two sides. With every finger at its limit the hand is measured again and any finger still clipping is opened by `--tune-step` until none does.
+
+`RIG.json` names the bones: `{"hands": [{"side": "Left", "hand": "Hand.L", "fingers": {"Index": {"Proximal": "...", "Intermediate": "...", "Distal": "..."}, "Thumb": {"Metacarpal": "...", "Proximal": "...", "Distal": "..."}}}]}`, the segments `BipedRig` assigns. The report holds each finger's sweep, its flat and limit contacts, the per-finger limits, the bone rotations at those limits by bone name, and the time taken. `--posed` writes the swept poses as `.npz` so the same vertices can be measured elsewhere; `resonite-objects finger-crossings POSED.npz` counts the palm crossings in such a file.
+
+A finger whose tip already crosses the palm in the flat hand is reported as a control failure: the rig or the mesh is wrong, and no limit measured against that hand can be trusted.
+
+Exit codes: 0 every finger clear at its limit, 1 a finger still clips or a control failed, 2 misuse.
+
 ## Layout
 
 | Path | Contents |
@@ -129,7 +147,7 @@ Limits, from the same corpus:
 | `docs/` | module documentation: [layered animation](docs/animation-layers.md) |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
 | `examples/` | objects that must save |
-| `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed; `python checks/changelog.py --write` writes CHANGELOG.md |
+| `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed; `python checks/changelog.py --write` writes CHANGELOG.md; `mutate_finger_contacts.py` proves the hand tests catch a broken contact measure; `extract_finger_pose_presets.py` reads the finger pose presets from the decompile |
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is layered, [CONTRIBUTING.md](CONTRIBUTING.md) for changes and [AI_POLICY.md](AI_POLICY.md) for using AI tools.
 

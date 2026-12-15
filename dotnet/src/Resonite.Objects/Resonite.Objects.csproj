@@ -13,6 +13,9 @@
     <ProjectReference Include="..\..\..\external\Resonite.Code\dotnet\src\Resonite.Code\Resonite.Code.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Hands\finger-pose-presets.json" LogicalName="Resonite.Objects.Hands.finger-pose-presets.json" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Resonite.Objects.Tests" />
   </ItemGroup>
 </Project>
