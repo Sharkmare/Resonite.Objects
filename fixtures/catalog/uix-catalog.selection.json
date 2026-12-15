@@ -1,5 +1,5 @@
 {
- "components": ["Canvas", "RectTransform", "BoxCollider", "Grabbable", "LookAtUser", "BoxMesh", "PBS_Metallic", "MeshRenderer", "Image", "Text", "RawImage", "Mask", "ScrollRect", "LayoutElement", "HorizontalLayout", "VerticalLayout", "GridLayout", "OverlappingLayout", "ContentSizeFitter", "IgnoreLayout", "SpriteProvider", "StaticTexture2D", "StaticFont", "FontChain", "UI_TextUnlitMaterial"],
+ "components": ["Canvas", "RectTransform", "BoxCollider", "Grabbable", "LookAtUser", "BoxMesh", "PBS_Metallic", "MeshRenderer", "Image", "Text", "RawImage", "Mask", "ScrollRect", "LayoutElement", "HorizontalLayout", "VerticalLayout", "GridLayout", "OverlappingLayout", "ContentSizeFitter", "IgnoreLayout", "SpriteProvider", "StaticTexture2D", "StaticFont", "FontChain", "UI_TextUnlitMaterial", "Button", "Slider<T>", "Checkbox", "TextField", "TextEditor", "ValueRadio<T>", "ProgressBar", "AspectRatioFitter", "ValueCopy<T>", "DynamicValueVariable<T>", "ValueField<T>", "ValueEqualityDriver<T>", "BooleanValueDriver<T>"],
  "nodes": [],
- "types": ["float", "bool"]
+ "types": ["bool", "double", "float", "int", "long", "string"]
 }

@@ -17,16 +17,28 @@ A UIX spec is a JSON tree of elements under a canvas. `ui` writes it as Resonite
 }
 ```
 
-[fixtures/uix/panel.json](../fixtures/uix/panel.json) uses every element and option written so far.
+[fixtures/uix/panel.json](../fixtures/uix/panel.json) uses every layout and display element; [controls.json](../fixtures/uix/controls.json), [controls-plain.json](../fixtures/uix/controls-plain.json) and [buttons.json](../fixtures/uix/buttons.json) use the controls and their binds.
 
 - `name` names the object (default `UIX`). `stylePreset` is `radiant` (the default, the engine's `RadiantUI_Constants.SetupDefaultStyle`) or `none`.
 - `styles` holds named style sheets. An element's `style` is a sheet name, or an object of style keys that may name sheets with `$use`.
-- Each element has `type`, and may have `id`, `props`, `style` and `children`. An `id` becomes the slot's id in the text, so other Code can reach it as `@id`.
+- Each element has `type`, and may have `id`, `props`, `style`, `children` and, on a control, `bind`. An `id` becomes the slot's id in the text, so other Code can reach it as `@id`.
 - The root is a canvas, and only the root. Its props: `size`, `scale`, `collider` (default: on when grabbable), `grabbable`, `billboard`, `backstop` (off unless asked: `true`, a colour, or `{color, depth}`), `title`, `titleHeight`, `fallbackFonts` (default true; `false` writes Poppins alone and drops the Noto fallbacks, and every glyph Poppins lacks).
 - Containers: `panel`, `overlay`, `vstack`, `hstack`, `grid`, `scroll`. Leaves: `spacer`, `text`, `image`, `rawImage`.
+- Controls: `button` (`label`, `tint`, `labelColor`, `colors` {normal, highlight, press, disabled}, `icon` a sprite, `iconTint`, `textSplit`), `slider` (`valueType` float, double, int or long, `value`, `min`, `max`, `integers`, `height`), `checkbox` (`label`, `state`, `labelFirst`), `textField` (`text`, `prompt`, `password`, `richText`), `progressBar` (`value`, `color`, `fillColor`, `height`, `power`), `radio` (`valueType` bool, int, long, float, double or string, `value`, `label`; a `bind` is required).
+- `repeat` owns no slot. Its one child is a template stamped `props.count` times (0 to 2000) from `props.start`, with `{i}`, `{i1}` (from one) and `{n}` (the count) replaced; `props.var` names the tokens of a nested repeat (`{row}`, `{row1}`, `{rowN}`). Put ids on the template (`"row{i}"`).
 - Every element takes `name`, `active`, `anchorMin`, `anchorMax`, `offsetMin`, `offsetMax`, `pivot`, `ignoreLayout` and `fitContent`.
 - Colours are `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa` (read as the engine's `color32` reads bytes, in sRGB), an `[r, g, b, a]` array, or a RadiantUI name (`background`, `text`, `button`, `highlight`, `header`, `yellow`, ...).
 - A font, an image and a sprite are given by an absolute URL.
+
+## Binds
+
+A bind links the control's own value to a field, as `buildUIX` links it: a slider and a text field copy their value into the field with a `ValueCopy<T>` that writes back, a progress bar is driven from the field by a `ValueCopy<float>` that does not, a checkbox writes its `TargetState`, a radio its `TargetValue`.
+
+- `{"targetId": "#id", "member": "Value"}` is a member of the main component of an element built earlier in the spec (a slider's `Slider<T>`, a text's `Text`, a panel's `Image`); `"#id:slot"` is its slot, whose `ActiveSelf` is the slot's `Active`. A dotted member reaches into a structure.
+- `{"dynvar": "Space/Name"}` puts a `DynamicValueVariable<T>` on the control's slot, holding the control's value, so whatever declares that variable in a space above reaches it.
+- A RefID names a field of a live world, so a saved object refuses one.
+
+What a press does beyond the control's own value (`action`: toggle a field, set a value, fire a dynamic impulse, cycle, edit a colour) is written by Resonite.Code, at the seam it leaves on the control (RCODE-18). Until then a spec with an `action` is refused, the message naming each action kind, and a control without one is written inert.
 
 ## Refused by name
 
@@ -34,19 +46,27 @@ Everything the writer does not follow is refused, never dropped. All problems of
 
 - An unknown key, prop, style key, type, sheet or colour.
 - A key that belongs to a live build: `parentId`, `atomic`, `dryRun`, `verify`, `verifyStrict`, `verifyFrames`.
-- What later phases write: buttons, fields, sliders and the other controls, `action`, `bind`, `canvas.zwriteBackground`, `rawImage.texture` by RefID, `buttonSprite`, `textFieldSprite`.
+- What later phases write: `canvas.zwriteBackground`, `rawImage.texture` by RefID, `buttonSprite`, `textFieldSprite`.
+- `action`, which Resonite.Code writes (RCODE-18).
+- `tabs` and `dropdown`: each option drives its button's `ColorDrivers[0].NormalColor`, a member inside a list element, which the pinned Resonite.Code cannot reference.
+- A `button` or `textField` under a style with a disabled alpha (the radiant preset): its label and icon fade through a colour driver in `Direct` mode, and Resonite.Code's catalog reads `InteractionElement.ColorMode` as `PointClusterMesh.ColorMode`, which has no `Direct` (gap `resonite-code-catalog-keys-enum-types-by-bare-na`). `stylePreset: "none"` writes them.
+- A bind to an element not built yet, to an element with no member, a radio with no `valueType` (a saved object has no bound field to read it from), and a dynvar path the engine would bind to nothing.
 - A Rect value (`rawImage.uvRect`, `sprite.rect`): Resonite.Code has no Rect literal yet.
 
 ## What is written
 
 `UiBuilder` is a twin of `FrooxEngine.UIX.UIBuilder`, one method per builder call, that adds slots and components to a `UiTree` the way the engine's builder adds them, with the same `UIStyle` state (`UiStyle`). What the engine does in `OnAttach` and a load does not repeat is written out: a canvas's RectTransform and BoxCollider with the drives between them, the RectTransform every UI component ensures, a `LookAtUser`'s rotation drive.
 
+A control's `OnAttach` is written out the same way: `Button` drives its image tint with a colour driver whose highlight, press and disabled shades come from the tint (`ColorDriver.SetColors` over `ColorHSV`, ported float for float), and `TextField` attaches its `TextEditor`. A colour written to a field a colour driver drives goes through the driver's value-set hook, as in the engine: the driver takes the colour and derives its shades again, and the field keeps its value. That is what a button's `tint` with an `icon`, and a `labelColor` under a disabled alpha, become.
+
+The sprites a control reads are world-shared in the engine: RadiantUI's button and text field sprites, and the builder's circle and check. The writer makes each once in the object's `Assets` slot, before the first control that reads it, with the URL, compression, wrap, filter, borders and size the engine gives the shared one.
+
 A text in the engine points at the world's default font and text material, which belong to the world, not the object. The writer puts one `UI_TextUnlitMaterial` and one default font chain (the engine's Poppins with its Noto fallbacks, as `TextRenderHelper` makes it) in the object's own `Assets` slot, under the canvas, and points every text at them, so a load makes no world-level "<Name> - Assets" slot. A spec font is a `StaticFont` in a `FontChain` there too, one per URL.
 
 ## Proof
 
-`UixWriterTests` holds each refusal to its message, the hex reading to the engine's byte widening, the shared default assets, and the panel spec to the checker.
+`UixWriterTests` holds each refusal to its message, the hex reading to the engine's byte widening, the shared default assets and sprites, repeat stamping, the colour driver shades, the shape of each bind, and the panel and control specs to the checker.
 
-`UixEngineTests` builds the same spec with the engine's own `UIBuilder` in the offline engine (`UixEngineTwin`, mirroring `buildUIX` element by element), saves it, and compares it with the written package loaded and saved by the same engine: equal for the panel and for a stack of rows. Both are saved before any update runs, since a driven field holds what its driver last wrote. A control spec with one spacing changed must differ. A layout test runs frames on the loaded rows and holds each row's computed rect to the canvas size, padding, spacing and preferred heights of the spec.
+`UixEngineTests` builds the same spec with the engine's own `UIBuilder` in the offline engine (`UixEngineTwin`, mirroring `buildUIX` element by element), saves it, and compares it with the written package loaded and saved by the same engine: equal for the panel, a stack of rows, the controls under RadiantUI's style and the controls with no preset. The radiant buttons and text fields are held the same way by a test skipped until the catalog gap closes; run against a catalog that names the enum right, they are equal. Both are saved before any update runs, since a driven field holds what its driver last wrote. A control spec with one spacing changed must differ. A bind test writes a value to the loaded volume slider and holds the progress bar bound to it, and the dynvar the slider is bound to, to that value after frames. A layout test runs frames on the loaded rows and holds each row's computed rect to the canvas size, padding, spacing and preferred heights of the spec.
 
 A font test loads the rows, serves the default fonts from local files (they are cloud assets), and holds the loaded text to a text the engine's `UIBuilder` makes with the world's default font: a font that belongs to the object, the same laid-out width for the same string, and no world-level `<Name> - Assets` slot. Poppins Medium, the main font of the chain, is in `fixtures/fonts` with its license; `RESONITE_FONT_DIR`, a folder of font files under any names, overrides that folder at build time. A fallback font with no file stays unloaded, which a Latin sample never reaches.

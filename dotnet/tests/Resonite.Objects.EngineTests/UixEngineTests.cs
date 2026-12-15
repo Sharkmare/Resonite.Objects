@@ -37,6 +37,80 @@ public class UixEngineTests(OfflineEngineFixture fixture)
         Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
     }
 
+    [Fact]
+    public void The_controls_saved_from_their_spec_save_as_the_controls_UIBuilder_makes()
+    {
+        var document = UixFixtures.Controls();
+        Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
+    }
+
+    [Fact]
+    public void The_plain_controls_saved_from_their_spec_save_as_the_controls_UIBuilder_makes()
+    {
+        var document = UixFixtures.ControlsPlain();
+        Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
+    }
+
+    // The bar is bound to the slider and the slider to a dynvar, so a slider write must reach both.
+    [Fact]
+    public void A_value_written_to_the_loaded_slider_reaches_the_controls_bound_to_it()
+    {
+        const float Written = 1.5f;
+        Loaded(UixFixtures.Save(UixFixtures.Controls()), LayoutFrames, root =>
+        {
+            var slider = root.GetComponentsInChildren<Slider<float>>().Single(candidate => candidate.Slot.GetComponent<DynamicValueVariable<float>>() is not null);
+            var variable = slider.Slot.GetComponent<DynamicValueVariable<float>>();
+            var bar = root.GetComponentInChildren<FrooxEngine.UIX.ProgressBar>();
+            Assert.Equal(UixFixtures.ControlsVolume, bar.Progress.Value);
+            _engine.Modify(() => slider.Value.Value = Written);
+            _engine.Frames(LayoutFrames);
+            Assert.Equal(Written, bar.Progress.Value);
+            Assert.Equal(Written, variable.Value.Value);
+            return true;
+        });
+    }
+
+    [Fact(Skip = "Resonite.Code's catalog reads InteractionElement.ColorMode as PointClusterMesh.ColorMode, so the writer refuses these (gap resonite-code-catalog-keys-enum-types-by-bare-na).")]
+    public void The_radiant_tabs_saved_from_their_spec_save_as_buildUIX_makes_them_without_their_actions()
+    {
+        var document = UixFixtures.TabsRadiant();
+        Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
+    }
+
+    [Fact(Skip = "tabs and dropdown wait on a Resonite.Code pin that references a member of a list element (@id.List[N].Member)")]
+    public void The_tabs_and_dropdowns_saved_from_their_spec_save_as_buildUIX_makes_them_without_their_actions()
+    {
+        var document = UixFixtures.Tabs();
+        Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
+    }
+
+    // The tabs open on page 1, and selecting tab 0 shows page 0 alone with tab 0 coloured as selected.
+    [Fact(Skip = "tabs and dropdown wait on a Resonite.Code pin that references a member of a list element (@id.List[N].Member)")]
+    public void Selecting_a_tab_on_the_loaded_object_shows_its_page_and_colours_its_button()
+    {
+        Loaded(UixFixtures.Save(UixFixtures.Tabs()), LayoutFrames, root =>
+        {
+            var host = root.GetComponentsInChildren<OverlappingLayout>().Single(layout => layout.Slot.Parent.GetComponent<ValueField<int>>() is not null).Slot;
+            var tabs = host.Parent.GetComponent<ValueField<int>>();
+            var buttons = tabs.Slot.GetComponentsInChildren<FrooxEngine.UIX.Button>().Where(button => button.Slot.Parent.Parent == tabs.Slot).ToList();
+            Assert.Equal([false, true, false], Enumerable.Range(0, host.ChildrenCount).Select(index => host[index].ActiveSelf));
+            _engine.Modify(() => tabs.Value.Value = 0);
+            _engine.Frames(LayoutFrames);
+            Assert.Equal([true, false, false], Enumerable.Range(0, host.ChildrenCount).Select(index => host[index].ActiveSelf));
+            Assert.Equal(RadiantUI_Constants.HIGHLIGHT_COLOR, buttons[0].ColorDrivers[0].NormalColor.Value);
+            Assert.Equal(RadiantUI_Constants.BUTTON_COLOR, buttons[1].ColorDrivers[0].NormalColor.Value);
+            Assert.True(buttons[0].ColorDrivers[0].NormalColor.IsDriven);
+            return true;
+        });
+    }
+
+    [Fact(Skip = "Resonite.Code's catalog reads InteractionElement.ColorMode as PointClusterMesh.ColorMode, so the writer refuses these (gap resonite-code-catalog-keys-enum-types-by-bare-na).")]
+    public void The_radiant_buttons_saved_from_their_spec_save_as_the_buttons_UIBuilder_makes()
+    {
+        var document = UixFixtures.Buttons();
+        Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
+    }
+
     // The control: a spec that differs in one spacing is a different UI.
     [Fact]
     public void A_panel_with_another_spacing_is_a_different_UI()
@@ -227,6 +301,12 @@ internal static class UixEngineTwin
 {
     private static readonly MethodInfo InitializeDefaultFont = typeof(TextRenderHelper).GetMethod("InitializeDefaultFont", BindingFlags.NonPublic | BindingFlags.Static)
         ?? throw new InvalidOperationException("TextRenderHelper has no InitializeDefaultFont");
+    private static readonly FieldInfo CircleSpriteField = typeof(UIBuilder).GetField("_circleSprite", BindingFlags.NonPublic | BindingFlags.Instance)
+        ?? throw new InvalidOperationException("UIBuilder has no _circleSprite");
+    private static readonly FieldInfo CheckSpriteField = typeof(UIBuilder).GetField("_checkSprite", BindingFlags.NonPublic | BindingFlags.Instance)
+        ?? throw new InvalidOperationException("UIBuilder has no _checkSprite");
+    private static readonly MethodInfo ValueRadioMethod = typeof(UIBuilder).GetMethods(BindingFlags.Public | BindingFlags.Instance)
+        .First(method => method.Name == "ValueRadio" && method.IsGenericMethodDefinition && method.GetParameters().Length == 2);
 
     public static Slot Build(World world, UixDocument document) => new Builder(world, document).Run();
 
@@ -238,6 +318,9 @@ internal static class UixEngineTwin
         private FontChain? _defaultFont;
         private bool _fallbackFonts = true;
         private UI_TextUnlitMaterial? _material;
+        private readonly Dictionary<string, SpriteProvider> _sprites = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, (Slot Slot, Component Main)> _built = new(StringComparer.Ordinal);
+        private Component? _main;
 
         public Slot Run()
         {
@@ -318,10 +401,17 @@ internal static class UixEngineTwin
             var before = new[] { ui.Style.MinWidth, ui.Style.MinHeight, ui.Style.PreferredWidth, ui.Style.PreferredHeight, ui.Style.FlexibleWidth, ui.Style.FlexibleHeight };
             if (element.Style is { } style)
                 Style(ui, style);
-            if (UixSpec.IsContainer(element.Type))
+            if (element.Type == "tabs")
+            {
+                LocalizeSprites(ui, "button");
+                Tabs(ui, element, before);
+            }
+            else if (UixSpec.IsContainer(element.Type))
             {
                 var outerRoot = ui.Root;
-                Finish(element, Container(ui, element));
+                var slot = Container(ui, element);
+                Finish(element, slot);
+                Register(element, slot, MainOf(element.Type, slot));
                 (ui.Style.MinWidth, ui.Style.MinHeight, ui.Style.PreferredWidth, ui.Style.PreferredHeight, ui.Style.FlexibleWidth, ui.Style.FlexibleHeight) =
                     (before[0], before[1], before[2], before[3], before[4], before[5]);
                 foreach (var child in element.Children)
@@ -331,9 +421,424 @@ internal static class UixEngineTwin
             }
             else
             {
-                Finish(element, Leaf(ui, element));
+                LocalizeSprites(ui, element.Type == "dropdown" ? "button" : element.Type);
+                var textsBefore = _canvas.GetComponentsInChildren<FrooxEngine.UIX.Text>().ToHashSet();
+                _main = null;
+                var slot = Leaf(ui, element);
+                if (element.Type is not "text")
+                    foreach (var text in _canvas.GetComponentsInChildren<FrooxEngine.UIX.Text>().Where(text => !textsBefore.Contains(text)))
+                        FinishText(text);
+                Finish(element, slot);
+                Register(element, slot, _main ?? MainOf(element.Type, slot));
             }
             ui.PopStyle();
+        }
+
+        private void Register(UixElement element, Slot slot, Component main)
+        {
+            if (element.Id is not null)
+                _built[element.Id] = (slot, main);
+        }
+
+        private static Component MainOf(string type, Slot slot) => type switch
+        {
+            "panel" or "image" => slot.GetComponent<Image>(),
+            "overlay" => slot.GetComponent<OverlappingLayout>(),
+            "vstack" => slot.GetComponent<VerticalLayout>(),
+            "hstack" => slot.GetComponent<HorizontalLayout>(),
+            "grid" => slot.GetComponent<GridLayout>(),
+            "scroll" => slot.FindChild("Content").GetComponent<ScrollRect>(),
+            "spacer" => slot.GetComponent<RectTransform>(),
+            "text" => slot.GetComponent<FrooxEngine.UIX.Text>(),
+            "rawImage" => slot.GetComponent<RawImage>(),
+            _ => throw new InvalidOperationException(type),
+        };
+
+        // The writer's own copies of the world-shared sprites, made before the control reads them.
+        private void LocalizeSprites(UIBuilder ui, string type)
+        {
+            if (type is "button" or "checkbox" or "slider" && ui.Style.ButtonSprite is Component { } button && !button.Slot.IsChildOf(_canvas))
+                ui.Style.ButtonSprite = LocalSprite(UixWriter.ButtonSpriteUrl, uncompressed: false, filter: null, radiant: true);
+            if (type is "textField" && ui.Style.TextFieldSprite is Component { } field && !field.Slot.IsChildOf(_canvas))
+                ui.Style.TextFieldSprite = LocalSprite(UixWriter.TextFieldSpriteUrl, uncompressed: false, filter: Renderite.Shared.TextureFilterMode.Anisotropic, radiant: true);
+            if (type is "slider" or "radio" && CircleSpriteField.GetValue(ui) is null)
+                CircleSpriteField.SetValue(ui, LocalSprite(UixWriter.CircleSpriteUrl, uncompressed: true, filter: null, radiant: false));
+            if (type is "checkbox" && CheckSpriteField.GetValue(ui) is null)
+                CheckSpriteField.SetValue(ui, LocalSprite(UixWriter.CheckSpriteUrl, uncompressed: true, filter: null, radiant: false));
+        }
+
+        private SpriteProvider LocalSprite(string url, bool uncompressed, Renderite.Shared.TextureFilterMode? filter, bool radiant)
+        {
+            if (_sprites.TryGetValue(url, out var made))
+                return made;
+            var provider = Holder().AttachComponent<SpriteProvider>();
+            var texture = Holder().AttachTexture(new Uri(url), getExisting: true, uncompressed, directLoad: false, evenNull: false, Renderite.Shared.TextureWrapMode.Clamp);
+            if (filter is { } mode)
+                texture.FilterMode.Value = mode;
+            provider.Texture.Target = texture;
+            if (radiant)
+            {
+                provider.Borders.Value = float4.One * UixWriter.RadiantSpriteBorder;
+                provider.FixedSize.Value = UixWriter.RadiantSpriteFixedSize;
+            }
+            return _sprites[url] = provider;
+        }
+
+        // UIXBuildHandler's button: an icon goes on a slot made first, a tint given with it written after.
+        private Slot Button(UIBuilder ui, UixElement element)
+        {
+            string label = element.Prop("label") is { } labelNode ? UixValues.String(labelNode, "") : "";
+            colorX? tint = element.Prop("tint") is { } tintNode ? Color(tintNode) : null;
+            FrooxEngine.UIX.Button button;
+            if (element.Prop("icon") is { } iconNode)
+            {
+                var iconTint = element.Prop("iconTint") is { } iconTintNode ? Color(iconTintNode) : colorX.White;
+                float split = element.Prop("textSplit") is { } splitNode ? UixValues.Number(splitNode, "") : 0.33333f;
+                var slot = ui.Empty("Button");
+                var rect = slot.GetComponentOrAttach<RectTransform>();
+                var sprite = Sprite(iconNode, slot);
+                ui.ForceNext = rect;
+                button = label.Length == 0 ? ui.Button(sprite, tint, iconTint) : ui.Button(sprite, iconTint, (LocaleString)label, split);
+                if (tint.HasValue)
+                    button.Slot.GetComponent<Image>().Tint.Value = tint.Value;
+            }
+            else
+            {
+                button = ui.Button((LocaleString)label, tint);
+            }
+            if (element.Prop("labelColor") is { } labelColor && button.Slot.GetComponentInChildren<FrooxEngine.UIX.Text>() is { } text)
+                text.Color.Value = Color(labelColor);
+            if (element.Prop("colors") is JsonObject colors)
+            {
+                var driver = button.ColorDrivers[0];
+                button.BaseColor.Value = colorX.White;
+                foreach (var (key, value) in colors)
+                {
+                    var color = Color(value!);
+                    switch (key.ToLowerInvariant())
+                    {
+                        case "normal": driver.NormalColor.Value = color; break;
+                        case "highlight": driver.HighlightColor.Value = color; break;
+                        case "press": driver.PressColor.Value = color; break;
+                        case "disabled": driver.DisabledColor.Value = color; break;
+                    }
+                }
+            }
+            _main = button;
+            return button.Slot;
+        }
+
+        private Slot Slider(UIBuilder ui, UixElement element)
+        {
+            string valueType = element.Prop("valueType") is { } typeNode ? UixValues.String(typeNode, "") : "float";
+            float height = element.Prop("height") is { } heightNode ? UixValues.Number(heightNode, "") : UixWriter.DefaultControlHeight;
+            double min = element.Prop("min") is { } minNode ? minNode.GetValue<double>() : 0.0;
+            double max = element.Prop("max") is { } maxNode ? maxNode.GetValue<double>() : 1.0;
+            double value = element.Prop("value") is { } valueNode ? valueNode.GetValue<double>() : min;
+            bool integers = element.Prop("integers") is { } integersNode && UixValues.Bool(integersNode, "");
+            (Component slider, IField valueField) = valueType switch
+            {
+                "float" => ui.Slider<float>(height, (float)value, (float)min, (float)max, integers) is var s ? ((Component)s, (IField)s.Value) : default,
+                "double" => ui.Slider<double>(height, value, min, max, integers) is var s ? (s, s.Value) : default,
+                "int" => ui.Slider<int>(height, (int)value, (int)min, (int)max, integers) is var s ? (s, s.Value) : default,
+                _ => ui.Slider<long>(height, (long)value, (long)min, (long)max, integers) is var s ? (s, s.Value) : default,
+            };
+            if (element.Bind is not null)
+                ValueCopy(slider.Slot, valueField, BindField(element, slider.Slot, valueField.ValueType, valueField.BoxedValue), writeBack: true);
+            _main = slider;
+            return slider.Slot;
+        }
+
+        private Slot Checkbox(UIBuilder ui, UixElement element)
+        {
+            bool state = element.Prop("state") is { } stateNode && UixValues.Bool(stateNode, "");
+            var checkbox = element.Prop("label") is { } labelNode
+                ? ui.Checkbox((LocaleString)UixValues.String(labelNode, ""), state, element.Prop("labelFirst") is not { } first || UixValues.Bool(first, ""))
+                : ui.Checkbox(state);
+            if (element.Bind is not null)
+                checkbox.TargetState.Target = (IField<bool>)BindField(element, checkbox.Slot, typeof(bool), state);
+            _main = checkbox;
+            return checkbox.Slot;
+        }
+
+        private Slot TextField(UIBuilder ui, UixElement element)
+        {
+            string text = element.Prop("text") is { } textNode ? UixValues.String(textNode, "") : "";
+            LocaleString prompt = element.Prop("prompt") is { } promptNode ? (LocaleString)UixValues.String(promptNode, "") : default;
+            bool richText = element.Prop("richText") is { } richNode && UixValues.Bool(richNode, "");
+            var textField = ui.TextField(text, undo: false, null!, richText, prompt);
+            if (element.Prop("password") is { } password && UixValues.Bool(password, ""))
+                textField.Text.MaskPattern.Value = "*";
+            if (element.Bind is not null)
+                ValueCopy(textField.Slot, textField.Text.Content, BindField(element, textField.Slot, typeof(string), text), writeBack: true);
+            _main = textField;
+            return textField.Slot;
+        }
+
+        private Slot ProgressBar(UIBuilder ui, UixElement element)
+        {
+            float height = element.Prop("height") is { } heightNode ? UixValues.Number(heightNode, "") : UixWriter.DefaultControlHeight;
+            float value = element.Prop("value") is { } valueNode ? UixValues.Number(valueNode, "") : 0f;
+            var color = element.Prop("color") is { } colorNode ? Color(colorNode) : RadiantUI_Constants.Neutrals.DARK;
+            var fillColor = element.Prop("fillColor") is { } fillNode ? Color(fillNode) : RadiantUI_Constants.HIGHLIGHT_COLOR;
+            ui.PushStyle();
+            ui.Style.MinHeight = height;
+            ui.Style.PreferredHeight = height;
+            ui.Style.FlexibleHeight = 0f;
+            var background = ui.Panel(color);
+            ui.PopStyle();
+            var fill = ui.Image(fillColor);
+            fill.InteractionTarget.Value = false;
+            fill.RectTransform.AnchorMin.Value = float2.Zero;
+            fill.RectTransform.AnchorMax.Value = new float2(MathX.Clamp01(value), 1f);
+            fill.RectTransform.OffsetMin.Value = float2.Zero;
+            fill.RectTransform.OffsetMax.Value = float2.Zero;
+            var bar = background.Slot.AttachComponent<FrooxEngine.UIX.ProgressBar>();
+            bar.AnchorMin.Target = fill.RectTransform.AnchorMin;
+            bar.AnchorMax.Target = fill.RectTransform.AnchorMax;
+            if (element.Prop("power") is { } power)
+                bar.Power.Value = UixValues.Number(power, "");
+            bar.Progress.Value = value;
+            ui.NestOut();
+            if (element.Bind is not null)
+                ValueCopy(background.Slot, BindField(element, background.Slot, typeof(float), value), bar.Progress, writeBack: false);
+            _main = bar;
+            return background.Slot;
+        }
+
+        private Slot Radio(UIBuilder ui, UixElement element)
+        {
+            var type = ValueType(UixValues.String(element.Prop("valueType"), ""));
+            string? label = element.Prop("label") is { } labelNode ? UixValues.String(labelNode, "") : null;
+            var slot = ui.Empty("Radio");
+            var rect = slot.GetComponentOrAttach<RectTransform>();
+            var field = BindField(element, slot, type, null);
+            var node = element.Prop("value")!;
+            object option = type == typeof(bool) ? node.GetValue<bool>() : type == typeof(string) ? node.GetValue<string>()
+                : type == typeof(int) ? (object)node.GetValue<int>() : type == typeof(long) ? (object)node.GetValue<long>()
+                : type == typeof(float) ? (object)node.GetValue<float>() : node.GetValue<double>();
+            float size = MathX.Max(ui.Style.MinHeight, ui.Style.PreferredHeight);
+            if (size <= 0f)
+                size = UixWriter.DefaultControlHeight;
+            if (label is not null)
+                ui.NestInto(slot);
+            else
+                ui.ForceNext = rect;
+            var radio = (Component)ValueRadioMethod.MakeGenericMethod(type).Invoke(ui, [field, option])!;
+            if (label is not null)
+            {
+                var strip = radio.Slot.Parent == slot ? radio.Slot : radio.Slot.Parent;
+                var stripRect = strip.GetComponentOrAttach<RectTransform>();
+                stripRect.AnchorMin.Value = float2.Zero;
+                stripRect.AnchorMax.Value = new float2(0f, 1f);
+                stripRect.OffsetMin.Value = float2.Zero;
+                stripRect.OffsetMax.Value = new float2(size, 0f);
+                var text = ui.Text((LocaleString)label, bestFit: true, Alignment.MiddleLeft);
+                var textRect = text.Slot.GetComponentOrAttach<RectTransform>();
+                textRect.AnchorMin.Value = float2.Zero;
+                textRect.AnchorMax.Value = float2.One;
+                textRect.OffsetMin.Value = new float2(size + UixWriter.RadioLabelGap, 0f);
+                textRect.OffsetMax.Value = float2.Zero;
+                ui.NestOut();
+            }
+            _main = radio;
+            return slot;
+        }
+
+        // UIXBuildHandler.BuildTabs and FinishTabs, less the ButtonValueSet<int> each tab attaches first.
+        private void Tabs(UIBuilder ui, UixElement element, float[] before)
+        {
+            var labels = ((JsonArray)element.Prop("labels")!).Select(label => label is not null && label.GetValueKind() == System.Text.Json.JsonValueKind.String
+                ? label.GetValue<string>() : label?.ToJsonString() ?? "null").ToList();
+            int selected = element.Prop("selected") is { } selectedNode ? selectedNode.GetValue<int>() : 0;
+            float tabHeight = element.Prop("tabHeight") is { } heightNode ? UixValues.Number(heightNode, "") : 28f;
+            float tabSpacing = element.Prop("tabSpacing") is { } spacingNode ? UixValues.Number(spacingNode, "") : 2f;
+            var tabColor = element.Prop("tabColor") is { } tabColorNode ? Color(tabColorNode) : RadiantUI_Constants.BUTTON_COLOR;
+            var selectedColor = element.Prop("selectedColor") is { } selectedColorNode ? Color(selectedColorNode) : RadiantUI_Constants.HIGHLIGHT_COLOR;
+            colorX? tabTextColor = element.Prop("tabTextColor") is { } textColorNode ? Color(textColorNode) : null;
+
+            var outerRoot = ui.Root;
+            var outer = ui.VerticalLayout(0f, 0f, 0f, 0f, 0f, null);
+            var selectedField = outer.Slot.AttachComponent<ValueField<int>>();
+            selectedField.Value.Value = selected;
+            ui.PushStyle();
+            ui.Style.MinHeight = tabHeight;
+            ui.Style.PreferredHeight = tabHeight;
+            ui.Style.FlexibleHeight = 0f;
+            ui.HorizontalLayout(tabSpacing, 0f, 0f, 0f, 0f, null);
+            for (int index = 0; index < labels.Count; index++)
+            {
+                var textsBefore = _canvas.GetComponentsInChildren<FrooxEngine.UIX.Text>().ToHashSet();
+                var button = ui.Button((LocaleString)labels[index], tabColor);
+                foreach (var text in _canvas.GetComponentsInChildren<FrooxEngine.UIX.Text>().Where(text => !textsBefore.Contains(text)))
+                    FinishText(text);
+                SelectedLook(button, selectedField.Value, index, selectedColor, tabColor);
+                if (tabTextColor.HasValue && button.Slot.GetComponentInChildren<FrooxEngine.UIX.Text>() is { } label)
+                    label.Color.Value = tabTextColor.Value;
+            }
+            ui.NestOut();
+            ui.PopStyle();
+            ui.PushStyle();
+            ui.Style.FlexibleHeight = 1f;
+            ui.Style.MinHeight = 0f;
+            ui.Style.PreferredHeight = -1f;
+            var host = ui.OverlappingLayout(0f, null);
+            ui.PopStyle();
+
+            Finish(element, outer.Slot);
+            Register(element, outer.Slot, outer);
+            (ui.Style.MinWidth, ui.Style.MinHeight, ui.Style.PreferredWidth, ui.Style.PreferredHeight, ui.Style.FlexibleWidth, ui.Style.FlexibleHeight) =
+                (before[0], before[1], before[2], before[3], before[4], before[5]);
+            foreach (var page in element.Children)
+                Element(ui, page);
+            while (!ui.IsAtRoot && ui.Root != outerRoot)
+                ui.NestOut();
+            for (int index = 0; index < host.Slot.ChildrenCount; index++)
+            {
+                var page = host.Slot[index];
+                var equality = page.AttachComponent<ValueEqualityDriver<int>>();
+                equality.TargetValue.Target = selectedField.Value;
+                equality.Reference.Value = index;
+                equality.Target.Target = page.ActiveSelf_Field;
+            }
+        }
+
+        private static void SelectedLook<T>(FrooxEngine.UIX.Button button, IField<T> field, T value, colorX selectedColor, colorX color)
+        {
+            var equality = button.Slot.AttachComponent<ValueEqualityDriver<T>>();
+            equality.TargetValue.Target = field;
+            equality.Reference.Value = value;
+            var look = button.Slot.AttachComponent<BooleanValueDriver<colorX>>();
+            look.TrueValue.Value = selectedColor;
+            look.FalseValue.Value = color;
+            equality.Target.Target = look.State;
+            look.TargetField.Target = button.ColorDrivers[0].NormalColor;
+            button.BaseColor.Value = colorX.White;
+        }
+
+        private Slot Dropdown(UIBuilder ui, UixElement element) =>
+            (element.Prop("valueType") is { } typeNode ? typeNode.GetValue<string>() : "string") switch
+            {
+                "bool" => Dropdown<bool>(ui, element, node => node.GetValue<bool>()),
+                "int" => Dropdown<int>(ui, element, node => node.GetValue<int>()),
+                "long" => Dropdown<long>(ui, element, node => node.GetValue<long>()),
+                "float" => Dropdown<float>(ui, element, node => node.GetValue<float>()),
+                "double" => Dropdown<double>(ui, element, node => node.GetValue<double>()),
+                _ => Dropdown<string>(ui, element, node => node.GetValueKind() == System.Text.Json.JsonValueKind.String ? node.GetValue<string>() : node.ToJsonString()),
+            };
+
+        // UIXBuildHandler.BuildDropdown, less the header's ButtonToggle and each option's ButtonValueSets.
+        private Slot Dropdown<T>(UIBuilder ui, UixElement element, Func<JsonNode, T> convert)
+        {
+            float height = element.Prop("height") is { } heightNode ? UixValues.Number(heightNode, "") : 26f;
+            float optionHeight = element.Prop("optionHeight") is { } optionNode ? UixValues.Number(optionNode, "") : 24f;
+            float optionSpacing = element.Prop("optionSpacing") is { } spacingNode ? UixValues.Number(spacingNode, "") : 4f;
+            float listGap = element.Prop("listGap") is { } gapNode ? UixValues.Number(gapNode, "") : 6f;
+            var headerColor = element.Prop("color") is { } colorNode ? Color(colorNode) : RadiantUI_Constants.BUTTON_COLOR;
+            var optionColor = element.Prop("optionColor") is { } optionColorNode ? Color(optionColorNode) : RadiantUI_Constants.Neutrals.MID;
+            var selectedColor = element.Prop("selectedColor") is { } selectedNode ? Color(selectedNode) : RadiantUI_Constants.HIGHLIGHT_COLOR;
+            bool open = element.Prop("open") is { } openNode && openNode.GetValue<bool>();
+            var labels = new List<string>();
+            var values = new List<T>();
+            foreach (var option in (JsonArray)element.Prop("options")!)
+            {
+                if (option is JsonObject entry)
+                {
+                    labels.Add(entry["label"]!.GetValue<string>());
+                    values.Add(convert(entry["value"] ?? entry["label"]!));
+                }
+                else
+                {
+                    labels.Add(option!.GetValueKind() == System.Text.Json.JsonValueKind.String ? option.GetValue<string>() : option.ToJsonString());
+                    values.Add(convert(option));
+                }
+            }
+
+            var column = ui.VerticalLayout(listGap, 0f, 0f, 0f, 0f, null);
+            IField<T> field;
+            if (element.Bind is not null)
+            {
+                field = (IField<T>)BindField(element, column.Slot, typeof(T), null);
+                _main = column;
+            }
+            else
+            {
+                var valueField = column.Slot.AttachComponent<ValueField<T>>();
+                field = valueField.Value;
+                _main = valueField;
+            }
+            if (element.Prop("value") is { } valueNode)
+                field.Value = convert(valueNode);
+            int current = values.FindIndex(value => Equals(value, field.Value));
+            ui.PushStyle();
+            ui.Style.MinHeight = height;
+            ui.Style.PreferredHeight = height;
+            ui.Style.FlexibleHeight = 0f;
+            ui.Button((LocaleString)labels[current >= 0 ? current : 0], headerColor);
+            ui.PopStyle();
+            ui.PushStyle();
+            float listHeight = optionHeight * labels.Count + optionSpacing * Math.Max(0, labels.Count - 1);
+            ui.Style.MinHeight = listHeight;
+            ui.Style.PreferredHeight = listHeight;
+            ui.Style.FlexibleHeight = 0f;
+            var list = ui.VerticalLayout(optionSpacing, 0f, 0f, 0f, 0f, null);
+            ui.PopStyle();
+            list.Slot.ActiveSelf = open;
+            ui.PushStyle();
+            ui.Style.MinHeight = optionHeight;
+            ui.Style.PreferredHeight = optionHeight;
+            ui.Style.FlexibleHeight = 0f;
+            for (int index = 0; index < labels.Count; index++)
+                SelectedLook(ui.Button((LocaleString)labels[index], optionColor), field, values[index], selectedColor, optionColor);
+            ui.PopStyle();
+            ui.NestOut();
+            return column.Slot;
+        }
+
+        private static Type ValueType(string name) => name switch
+        {
+            "bool" => typeof(bool),
+            "int" => typeof(int),
+            "long" => typeof(long),
+            "float" => typeof(float),
+            "double" => typeof(double),
+            "string" => typeof(string),
+            _ => throw new InvalidOperationException(name),
+        };
+
+        private static void ValueCopy(Slot slot, IField source, IField target, bool writeBack)
+        {
+            var copy = slot.AttachComponent(typeof(ValueCopy<>).MakeGenericType(source.ValueType));
+            ((ISyncRef)copy.GetSyncMember("Source")).Target = source;
+            ((ISyncRef)copy.GetSyncMember("Target")).Target = target;
+            ((IField)copy.GetSyncMember("WriteBack")).BoxedValue = writeBack;
+        }
+
+        // UIXBuildHandler.ResolveBindField over the elements built so far.
+        private IField BindField(UixElement element, Slot slot, Type type, object? initial)
+        {
+            var bind = element.Bind!;
+            if (bind["dynvar"] is { } dynvar)
+            {
+                var variable = slot.AttachComponent(typeof(DynamicValueVariable<>).MakeGenericType(type));
+                ((IField<string>)variable.GetSyncMember("VariableName")).Value = UixValues.String(dynvar, "");
+                var value = (IField)variable.GetSyncMember("Value");
+                if (initial is not null)
+                    value.BoxedValue = initial;
+                return value;
+            }
+            string target = UixValues.String(bind["targetId"], "")[1..];
+            string member = UixValues.String(bind["member"], "");
+            if (target.EndsWith(":slot", StringComparison.Ordinal))
+            {
+                var built = _built[target[..^":slot".Length]];
+                return member is "ActiveSelf" or "ActiveSelf_Field" ? built.Slot.ActiveSelf_Field : (IField)built.Slot.GetSyncMember(member);
+            }
+            Worker worker = _built[target].Main;
+            var parts = member.Split('.');
+            foreach (var part in parts[..^1])
+                worker = (Worker)worker.GetSyncMember(part);
+            return (IField)worker.GetSyncMember(parts[^1]);
         }
 
         private Slot Container(UIBuilder ui, UixElement element)
@@ -467,6 +972,26 @@ internal static class UixEngineTwin
                     if (element.Prop("interactionTarget") is { } target)
                         raw.InteractionTarget.Value = UixValues.Bool(target, "");
                     return raw.Slot;
+                }
+                case "button":
+                    return Button(ui, element);
+                case "slider":
+                    return Slider(ui, element);
+                case "checkbox":
+                    return Checkbox(ui, element);
+                case "textField":
+                    return TextField(ui, element);
+                case "progressBar":
+                    return ProgressBar(ui, element);
+                case "radio":
+                    return Radio(ui, element);
+                case "dropdown":
+                {
+                    var outerRoot = ui.Root;
+                    var slot = Dropdown(ui, element);
+                    while (!ui.IsAtRoot && ui.Root != outerRoot)
+                        ui.NestOut();
+                    return slot;
                 }
                 default:
                     throw new InvalidOperationException(element.Type);

@@ -14,6 +14,24 @@ internal static class UixFixtures
     // A vertical stack of three rows of known heights in a canvas of known size, to measure the layout by.
     public static string RowsPath => Path.Combine(Directory, "rows.json");
 
+    // RadiantUI buttons and text fields, unwritable until Resonite.Code's catalog tells ColorModes apart.
+    public static string ButtonsPath => Path.Combine(Directory, "buttons.json");
+
+    // Other RadiantUI controls, bound to dynvars, earlier elements and a slot's Active, with a repeat.
+    public static string ControlsPath => Path.Combine(Directory, "controls.json");
+
+    // The controls with no style preset: no sprites from the style, and no disabled alpha.
+    public static string ControlsPlainPath => Path.Combine(Directory, "controls-plain.json");
+
+    // The volume slider's value in controls.json, which the progress bar bound to it shows.
+    public const float ControlsVolume = 0.25f;
+
+    // Tabs of pages with dropdowns, and dropdowns bound to a dynvar, an earlier slider and Active.
+    public static string TabsPath => Path.Combine(Directory, "tabs.json");
+
+    // The same tabs under RadiantUI's style, which waits on the catalog gap the radiant buttons wait on.
+    public static string TabsRadiantPath => Path.Combine(Directory, "tabs-radiant.json");
+
     public const float RowsCanvasWidth = 400f;
     public const float RowsCanvasHeight = 300f;
     // Top, right, bottom, left, each different so a side swapped is a side measured wrong.
@@ -28,6 +46,16 @@ internal static class UixFixtures
     public static UixDocument Panel() => UixSpec.Read(PanelPath);
 
     public static UixDocument Rows() => UixSpec.Read(RowsPath);
+
+    public static UixDocument Controls() => UixSpec.Read(ControlsPath);
+
+    public static UixDocument ControlsPlain() => UixSpec.Read(ControlsPlainPath);
+
+    public static UixDocument Buttons() => UixSpec.Read(ButtonsPath);
+
+    public static UixDocument Tabs() => UixSpec.Read(TabsPath);
+
+    public static UixDocument TabsRadiant() => UixSpec.Read(TabsRadiantPath);
 
     public static UixResult Save(UixDocument document) => UixObjectWriter.Build(document, Catalog, SaveTestSupport.Profile);
 

@@ -7,11 +7,18 @@ internal sealed class UiBuilder
 {
     public static readonly UiWorldShared DefaultFont = new("default font (World.GetDefaultFont)");
     public static readonly UiWorldShared DefaultTextMaterial = new("default text material (Text.GetDefaultMaterial)");
+    public static readonly UiWorldShared RadiantButtonSprite = new("RadiantUI button sprite (RadiantUI_Constants.GetButtonSprite)");
+    public static readonly UiWorldShared RadiantTextFieldSprite = new("RadiantUI text field sprite (RadiantUI_Constants.GetTextFieldSprite)");
+    public static readonly UiWorldShared CircleSpriteShared = new("circle sprite (UIBuilder.CircleSprite)");
+    public static readonly UiWorldShared CheckSpriteShared = new("check sprite (UIBuilder.CheckSprite)");
 
     private static readonly string[] LayoutTypes = ["HorizontalLayout", "VerticalLayout", "GridLayout", "OverlappingLayout"];
 
     private readonly Stack<UiSlot> _roots = new();
     private readonly Stack<UiStyle> _styles = new();
+    private readonly Dictionary<UiReference, UiFloat2> _float2s = [];
+    private readonly Dictionary<UiReference, UiColor> _colors = [];
+    private readonly Dictionary<UiReference, UiColorDriver> _colorDrives = [];
     private bool _rootIsLayout;
 
     // UIBuilder(Slot root, float canvasWidth, float canvasHeight, float canvasScale)
@@ -30,6 +37,14 @@ internal sealed class UiBuilder
     public UiSlot? LayoutTarget { get; private set; }
     public bool IsAtRoot => _roots.Count <= 1;
     public UiStyle Style => _styles.Peek();
+    public UiSlot? ForceNext { get; set; }
+
+    // UIBuilder.CircleSprite and CheckSprite are world-shared in the engine, so the writer makes its own.
+    public object? CircleSprite { get; set; } = CircleSpriteShared;
+    public object? CheckSprite { get; set; } = CheckSpriteShared;
+
+    // Every Text made, so the writer can give the ones a control made inside itself their assets.
+    public List<UiComponent> Texts { get; } = [];
 
     // Canvas.OnAttach: the root RectTransform and a BoxCollider the canvas drives to its size.
     private static UiComponent AttachCanvas(UiSlot root)
@@ -85,8 +100,16 @@ internal sealed class UiBuilder
     public UiSlot Next(string name)
     {
         LayoutTarget = null;
-        Current = Root.AddSlot(name);
-        Current.GetOrAttach("RectTransform");
+        if (ForceNext is not null)
+        {
+            Current = ForceNext;
+            ForceNext = null;
+        }
+        else
+        {
+            Current = Root.AddSlot(name);
+            Current.GetOrAttach("RectTransform");
+        }
         if (_rootIsLayout && !Style.SupressLayoutElement)
             SetupCurrentAsLayoutElement();
         return Current;
@@ -117,14 +140,16 @@ internal sealed class UiBuilder
         if (Style.Font is not null)
             text.Set("Font", Style.Font.Reference);
         var align = alignment ?? Style.TextAlignment;
-        return text.Set("Content", Objects.Text.RcodeText.String(content))
+        text.Set("Content", Objects.Text.RcodeText.String(content))
             .Set("NullContent", nullContent is null ? "null" : Objects.Text.RcodeText.String(nullContent))
             .Set("ParseRichText", Bool(parseRichText))
-            .Set("Color", Style.TextColor.Text)
+            .Set("Color", Color(text, "Color", Style.TextColor))
             .Set("HorizontalAutoSize", Bool(bestFit)).Set("VerticalAutoSize", Bool(bestFit))
             .Set("AutoSizeMin", Float(Style.TextAutoSizeMin)).Set("AutoSizeMax", Float(Style.TextAutoSizeMax))
             .Set("LineHeight", Float(Style.TextLineHeight))
             .Set("HorizontalAlign", LayoutHorizontal(align)).Set("VerticalAlign", LayoutVertical(align));
+        Texts.Add(text);
+        return text;
     }
 
     // Text(in LocaleString text, float size, bool bestFit, Alignment? alignment, bool parseRTF)
@@ -135,6 +160,14 @@ internal sealed class UiBuilder
     {
         Next(name);
         return Current!;
+    }
+
+    // An empty slot to nest into.
+    public UiSlot Panel()
+    {
+        var panel = Next("Panel");
+        Nest();
+        return panel;
     }
 
     // Panel(in colorX tint, bool zwrite = false)
@@ -152,7 +185,15 @@ internal sealed class UiBuilder
     public UiComponent Image(UiComponent? sprite, UiColor tint, bool preserveAspect = true)
     {
         Next("Image");
-        return AttachUi(Current!, "Image").Set("Tint", tint.Text).Set("Sprite", sprite?.Reference).Set("PreserveAspect", Bool(preserveAspect));
+        var image = AttachUi(Current!, "Image");
+        return image.Set("Tint", Color(image, "Tint", tint)).Set("Sprite", sprite?.Reference).Set("PreserveAspect", Bool(preserveAspect));
+    }
+
+    // The sprite may be one the writer has not resolved yet.
+    private UiComponent SpriteImage(object? sprite, UiColor tint)
+    {
+        var image = Image((UiComponent?)null, tint);
+        return image.Set("Sprite", SpriteValue(sprite));
     }
 
     // Image(Uri url, colorX tint, int? maxSize = null)
@@ -257,9 +298,321 @@ internal sealed class UiBuilder
     {
         var header = Empty("Header");
         var content = Empty("Content");
-        header.Get("RectTransform")!.Set("OffsetMin", new UiFloat2(0, -size).Text).Set("AnchorMin", new UiFloat2(0, 1).Text).Set("AnchorMax", UiFloat2.One.Text);
-        content.Get("RectTransform")!.Set("OffsetMax", new UiFloat2(0, -size).Text);
+        SetRect(header, "OffsetMin", new UiFloat2(0, -size));
+        SetRect(header, "AnchorMin", new UiFloat2(0, 1));
+        SetRect(header, "AnchorMax", UiFloat2.One);
+        SetRect(content, "OffsetMax", new UiFloat2(0, -size));
         return (header, content);
+    }
+
+    public (UiSlot Header, UiSlot Content) VerticalHeader(float size)
+    {
+        var header = Empty("Header");
+        var content = Empty("Content");
+        SetRect(header, "OffsetMax", new UiFloat2(size, 0));
+        SetRect(header, "AnchorMin", UiFloat2.Zero);
+        SetRect(header, "AnchorMax", new UiFloat2(0, 1));
+        SetRect(content, "OffsetMin", new UiFloat2(size, 0));
+        return (header, content);
+    }
+
+    public (UiSlot Footer, UiSlot Content) VerticalFooter(float size)
+    {
+        var content = Empty("Content");
+        var footer = Empty("Footer");
+        SetRect(footer, "OffsetMin", new UiFloat2(-size, 0));
+        SetRect(footer, "AnchorMin", new UiFloat2(1, 0));
+        SetRect(footer, "AnchorMax", UiFloat2.One);
+        SetRect(content, "OffsetMax", new UiFloat2(-size, 0));
+        return (footer, content);
+    }
+
+    public (UiSlot Left, UiSlot Right) SplitHorizontally(float proportion, float gap)
+    {
+        float halfGap = gap * 0.5f;
+        var left = Empty("Left");
+        var right = Empty("Right");
+        SetRect(left, "AnchorMin", UiFloat2.Zero);
+        SetRect(left, "AnchorMax", new UiFloat2(proportion - halfGap, 1f));
+        SetRect(right, "AnchorMin", new UiFloat2(proportion + halfGap, 0f));
+        SetRect(right, "AnchorMax", UiFloat2.One);
+        return (left, right);
+    }
+
+    // A null text makes no label.
+    public UiComponent Button(string? text, UiComponent? sprite, UiColor? tint, UiColor spriteTint, float split = 0.3333333f, float gap = 0.05f)
+    {
+        Next("Button");
+        var image = AttachUi(Current!, "Image");
+        image.Set("Tint", Color(image, "Tint", tint ?? Style.ButtonColor));
+        if (Style.ButtonSprite is not null)
+            image.Set("Sprite", SpriteValue(Style.ButtonSprite)).Set("NineSliceSizing", Style.NineSliceSizing);
+        var button = AttachButton(Current!);
+        button.Set("PassThroughHorizontalMovement", Bool(Style.PassThroughHorizontalMovement))
+            .Set("PassThroughVerticalMovement", Bool(Style.PassThroughVerticalMovement))
+            .Set("RequireLockInToPress", Bool(Style.RequireLockInToPress));
+        if (Style.DisabledColor is { } disabled)
+            ColorDrivers(button)[0].Set("DisabledColor", disabled);
+        (UiSlot Left, UiSlot Right)? split2 = null;
+        Nest();
+        if (sprite is not null && text is not null)
+            split2 = SplitHorizontally(split, gap);
+        if (sprite is not null)
+        {
+            if (split2 is { } halves)
+                ForceNext = halves.Left;
+            var icon = Image((UiComponent?)null, spriteTint).Set("Sprite", sprite.Reference);
+            AddFixedPadding(icon.Slot, Style.ButtonIconPadding);
+            if (Style.DisabledAlpha is { } alpha)
+                SetupTransparentOnDisabled(button, icon.Field("Tint"), alpha);
+        }
+        if (text is not null)
+        {
+            if (split2 is { } halves)
+                ForceNext = halves.Right;
+            var label = Text(text, bestFit: true, Style.ButtonTextAlignment);
+            AddFixedPadding(label.Slot, Style.ButtonTextPadding);
+            if (Style.DisabledAlpha is { } alpha)
+                SetupTransparentOnDisabled(button, label.Field("Color"), alpha);
+        }
+        NestOut();
+        return button;
+    }
+
+    // Slider<T>(height, value, min, max, integers, out line, out fillLine, out handle) in UIBuilder.
+    public UiComponent Slider(string valueType, float height, string value, string min, string max, bool integers)
+    {
+        Next("Slider");
+        var slider = AttachUi(Current!, $"Slider<{valueType}>").Set("RequireLockInToInteract", "true");
+        Nest();
+        Next("Background");
+        var background = AttachUi(Current!, "Image");
+        background.Set("Tint", Color(background, "Tint", UiColor.Clear));
+        float halfHeight = height * 0.5f;
+        SetRect(Current!, "OffsetMin", new UiFloat2(halfHeight, 0));
+        SetRect(Current!, "OffsetMax", new UiFloat2(-halfHeight, 0));
+        Nest();
+        var line = Image(Style.ButtonColor).Set("Sprite", SpriteValue(Style.ButtonSprite)).Set("NineSliceSizing", Style.NineSliceSizing);
+        SetFixedVertical(line.Slot, -height / 4f, height / 4f, 0.5f);
+        var fill = Image(Style.SliderFillColor).Set("Sprite", SpriteValue(Style.ButtonSprite)).Set("NineSliceSizing", Style.NineSliceSizing);
+        SetFixedVertical(fill.Slot, -height / 4f, height / 4f, 0.5f);
+        NestOut();
+        Next("HandleArea");
+        SetRect(Current!, "OffsetMin", new UiFloat2(halfHeight, 0));
+        SetRect(Current!, "OffsetMax", new UiFloat2(-halfHeight, 0));
+        Nest();
+        var handle = SpriteImage(CircleSprite, Style.TextColor).Set("InteractionTarget", "false");
+        SetRect(handle.Slot, "AnchorMin", UiFloat2.Zero);
+        SetRect(handle.Slot, "AnchorMax", UiFloat2.Zero);
+        SetRect(handle.Slot, "OffsetMin", new UiFloat2(-halfHeight, -halfHeight));
+        SetRect(handle.Slot, "OffsetMax", new UiFloat2(-halfHeight + height, -halfHeight + height));
+        handle.Slot.Name = "Handle";
+        var handleRect = handle.Slot.Get("RectTransform")!;
+        slider.Set("HandleAnchorMinDrive", handleRect.Field("AnchorMin")).Set("HandleAnchorMaxDrive", handleRect.Field("AnchorMax"))
+            .Set("FillLineDrive", fill.Slot.Get("RectTransform")!.Field("AnchorMax"))
+            .Set("Min", min).Set("Max", max).Set("Value", value).Set("Integers", Bool(integers));
+        AddColorDriver(slider, handle.Field("Tint"));
+        NestOut();
+        NestOut();
+        return slider;
+    }
+
+    public UiComponent Checkbox(string label, bool state, bool labelFirst, float padding = 4f)
+    {
+        float size = Math.Max(Style.MinHeight, Style.PreferredHeight);
+        Panel();
+        UiSlot checkboxRoot, labelRoot;
+        if (labelFirst)
+        {
+            (checkboxRoot, labelRoot) = VerticalFooter(size);
+            AddFixedPadding(labelRoot, 0f, padding, 0f, 0f);
+        }
+        else
+        {
+            (checkboxRoot, labelRoot) = VerticalHeader(size);
+            AddFixedPadding(labelRoot, 0f, 0f, 0f, padding);
+        }
+        NestInto(labelRoot);
+        Text(label, bestFit: true, UiAlignment.MiddleLeft);
+        NestOut();
+        NestInto(checkboxRoot);
+        var checkbox = Checkbox(false).Set("State", Bool(state));
+        NestOut();
+        if (!IsAtRoot)
+            NestOut();
+        return checkbox;
+    }
+
+    public UiComponent Checkbox(bool state)
+    {
+        PushStyle();
+        Style.MinWidth = Style.MinHeight;
+        Panel();
+        PopStyle();
+        var image = Image(Style.ButtonColor);
+        SetRect(image.Slot, "Pivot", new UiFloat2(0f, 0.5f));
+        image.Set("Sprite", SpriteValue(Style.ButtonSprite)).Set("NineSliceSizing", Style.NineSliceSizing);
+        AttachUi(Current!, "AspectRatioFitter");
+        var button = AttachButton(Current!);
+        var checkbox = AttachUi(Current!, "Checkbox");
+        button.Set("RequireLockInToPress", Bool(Style.RequireLockInToPress));
+        Nest();
+        var checkImage = SpriteImage(CheckSprite, Style.TextColor);
+        AddFixedPadding(checkImage.Slot, Style.ButtonTextPadding);
+        NestOut();
+        NestOut();
+        return checkbox.Set("CheckVisual", checkImage.Slot.Field("Active")).Set("State", Bool(state));
+    }
+
+    // ValueRadio<T>(IField<T> valueField, T value), through Radio<R>()
+    public UiComponent ValueRadio(string valueType, UiReference field, string value)
+    {
+        PushStyle();
+        Style.MinWidth = Style.MinHeight;
+        Panel();
+        PopStyle();
+        float size = Math.Max(Style.MinHeight, Style.PreferredHeight);
+        var image = SpriteImage(CircleSprite, Style.ButtonColor);
+        SetRect(image.Slot, "Pivot", new UiFloat2(0f, 0.5f));
+        AttachUi(Current!, "AspectRatioFitter");
+        var button = AttachButton(Current!);
+        var radio = AttachUi(Current!, $"ValueRadio<{valueType}>");
+        button.Set("RequireLockInToPress", Bool(Style.RequireLockInToPress));
+        Nest();
+        var selectImage = SpriteImage(CircleSprite, Style.TextColor);
+        float inset = size * 0.1f;
+        SetRect(Current!, "OffsetMin", new UiFloat2(inset, inset));
+        SetRect(Current!, "OffsetMax", new UiFloat2(-inset, -inset));
+        NestOut();
+        NestOut();
+        return radio.Set("CheckVisual", selectImage.Slot.Field("Active")).Set("OptionValue", value).Set("TargetValue", field);
+    }
+
+    public UiComponent TextField(string defaultText, bool parseRichText, string? prompt)
+    {
+        var button = Button("", null, Style.ButtonColor, UiColor.White);
+        if (Style.TextFieldSprite is not null)
+            button.Slot.Get("Image")!.Set("Sprite", SpriteValue(Style.TextFieldSprite));
+        var textField = AttachUi(Current!, "TextField");
+        // TextField.OnAttach
+        var editor = Current!.Attach("TextEditor");
+        textField.Set("Editor", editor.Reference);
+        var text = FirstText(Current!)!;
+        text.Set("ParseRichText", Bool(parseRichText));
+        if (prompt is not null)
+            text.Set("NullContent", Objects.Text.RcodeText.String(prompt));
+        if (Style.Font is not null)
+            text.Set("Font", Style.Font.Reference);
+        editor.Set("Text", text.Reference).Set("Undo", "false").Set("UndoDescription", "null");
+        text.Set("Content", Objects.Text.RcodeText.String(defaultText));
+        return textField;
+    }
+
+    public static UiComponent? FirstText(UiSlot slot) =>
+        slot.Get("Text") ?? slot.Children.Select(FirstText).FirstOrDefault(text => text is not null);
+
+    // Button.OnAttach gives a slot with an Image a colour driver on its tint, its colours derived from it.
+    private UiComponent AttachButton(UiSlot slot)
+    {
+        var button = AttachUi(slot, "Button");
+        if (slot.Get("Image") is { } image)
+            AddColorDriver(button, image.Field("Tint")).SetColors(ColorOf(image.Field("Tint")));
+        return button;
+    }
+
+    // InteractionElement.SetupTransparentOnDisabled
+    private void SetupTransparentOnDisabled(UiComponent element, UiReference field, float alpha)
+    {
+        var value = ColorOf(field);
+        var driver = AddColorDriver(element, field);
+        driver.Structure.Set("TintColorMode", "Direct");
+        driver.Set("NormalColor", value);
+        driver.Set("PressColor", value);
+        driver.Set("HighlightColor", value);
+        driver.Set("DisabledColor", value with { A = alpha });
+    }
+
+    private UiColorDriver AddColorDriver(UiComponent element, UiReference drive)
+    {
+        var driver = new UiColorDriver(drive);
+        if (element.Members.GetValueOrDefault("ColorDrivers") is not List<object?> list)
+            element.Set("ColorDrivers", list = []);
+        list.Add(driver.Structure);
+        _driverOf[driver.Structure] = driver;
+        _colorDrives[drive] = driver;
+        return driver;
+    }
+
+    private readonly Dictionary<UiStructure, UiColorDriver> _driverOf = new(ReferenceEqualityComparer.Instance);
+
+    public List<UiColorDriver> ColorDrivers(UiComponent element) =>
+        element.Members.GetValueOrDefault("ColorDrivers") is List<object?> list ? list.Cast<UiStructure>().Select(structure => _driverOf[structure]).ToList() : [];
+
+    // A driven field takes the write through its colour driver's hook, which reruns SetColors instead.
+    public void WriteColor(UiComponent component, string member, UiColor color)
+    {
+        if (_colorDrives.TryGetValue(component.Field(member), out var driver))
+            driver.SetColors(color);
+        else
+            component.Set(member, Color(component, member, color));
+    }
+
+    private string Color(UiComponent component, string member, UiColor color)
+    {
+        _colors[component.Field(member)] = color;
+        return color.Text;
+    }
+
+    private UiColor ColorOf(UiReference field) =>
+        _colors.TryGetValue(field, out var color) ? color : throw new InvalidOperationException($"no colour recorded for {field.Member}");
+
+    private static object? SpriteValue(object? sprite) => sprite switch
+    {
+        UiComponent component => component.Reference,
+        _ => sprite,
+    };
+
+    // RectTransform members the builder adds to, so each write starts from the value the rect holds.
+    public void SetRect(UiSlot slot, string member, UiFloat2 value)
+    {
+        var rect = slot.Get("RectTransform")!;
+        _float2s[rect.Field(member)] = value;
+        rect.Set(member, value.Text);
+    }
+
+    private UiFloat2 RectValue(UiSlot slot, string member)
+    {
+        var rect = slot.Get("RectTransform")!;
+        if (_float2s.TryGetValue(rect.Field(member), out var value))
+            return value;
+        if (rect.Members.ContainsKey(member))
+            throw new InvalidOperationException($"{member} of {slot.Name} was written without SetRect");
+        return member switch
+        {
+            "AnchorMax" => UiFloat2.One,
+            "Pivot" => new UiFloat2(0.5f, 0.5f),
+            _ => UiFloat2.Zero,
+        };
+    }
+
+    // RectTransform.AddFixedPadding(float top, float right, float bottom, float left)
+    public void AddFixedPadding(UiSlot slot, float top, float right, float bottom, float left)
+    {
+        var min = RectValue(slot, "OffsetMin");
+        var max = RectValue(slot, "OffsetMax");
+        SetRect(slot, "OffsetMin", new UiFloat2(min.X + left, min.Y + bottom));
+        SetRect(slot, "OffsetMax", new UiFloat2(max.X - right, max.Y - top));
+    }
+
+    public void AddFixedPadding(UiSlot slot, float padding) => AddFixedPadding(slot, padding, padding, padding, padding);
+
+    // RectTransform.SetFixedVertical(float minVertical, float maxVertical, float anchor)
+    private void SetFixedVertical(UiSlot slot, float minVertical, float maxVertical, float anchor)
+    {
+        SetRect(slot, "AnchorMin", new UiFloat2(0f, anchor));
+        SetRect(slot, "AnchorMax", new UiFloat2(1f, anchor));
+        SetRect(slot, "OffsetMin", new UiFloat2(0f, -maxVertical));
+        SetRect(slot, "OffsetMax", new UiFloat2(0f, -minVertical));
     }
 
     private static void SetPadding(UiComponent layout, UiPadding padding) => layout

@@ -6,10 +6,22 @@ namespace Resonite.Objects.Uix;
 /// <summary>A reference member's value: a component, a slot, or one member of either.</summary>
 internal sealed record UiReference(object Target, string? Member = null);
 
+/// <summary>A structure held as one element of a list member, its members in the order they are set.</summary>
+internal sealed class UiStructure
+{
+    public Dictionary<string, object?> Members { get; } = new(StringComparer.Ordinal);
+
+    public UiStructure Set(string member, object? value)
+    {
+        Members[member] = value;
+        return this;
+    }
+}
+
 /// <summary>A reference the engine fills with a world-shared component, which the writer replaces before rendering.</summary>
 internal sealed record UiWorldShared(string What);
 
-// Members hold Code text, a UiReference, a list of either, or a UiWorldShared.
+// Members hold Code text, a UiReference, a UiStructure, a list of those, or a UiWorldShared.
 /// <summary>A slot of a UI being written, its members, components and children in the order the engine makes them.</summary>
 internal sealed class UiSlot(string name, UiSlot? parent)
 {
@@ -116,6 +128,7 @@ internal static class UiTreeText
         UiReference { Target: UiComponent component, Member: var member } => $"@{component.Id}{(member is null ? "" : "." + member)}",
         UiReference { Target: UiSlot slot, Member: var member } => $"@{slot.Id}{(member is null ? "" : "." + member)}",
         IEnumerable<object?> list => $"[{string.Join(", ", list.Select(Value))}]",
+        UiStructure structure => $"{{ {string.Join("; ", structure.Members.Select(member => $"{member.Key} = {Value(member.Value)}"))} }}",
         UiWorldShared shared => throw new InvalidOperationException($"the {shared.What} was left unresolved"),
         _ => throw new InvalidOperationException($"a member holds {value.GetType().Name}"),
     };
@@ -132,6 +145,10 @@ internal static class UiTreeText
                 case IEnumerable<object?> list:
                     foreach (var item in list)
                         Add(item);
+                    break;
+                case UiStructure structure:
+                    foreach (var member in structure.Members.Values)
+                        Add(member);
                     break;
             }
         }

@@ -32,6 +32,10 @@ internal sealed class UiStyle
     public UiColor? DisabledColor;
     public float? DisabledAlpha;
     public bool RequireLockInToPress;
+    public bool PassThroughHorizontalMovement = true;
+    public bool PassThroughVerticalMovement = true;
+    public object? ButtonSprite;
+    public object? TextFieldSprite;
     public UiComponent? Font;
 
     public float Width
@@ -46,14 +50,15 @@ internal sealed class UiStyle
 
     public UiStyle Clone() => (UiStyle)MemberwiseClone();
 
-    // RadiantUI_Constants.SetupDefaultStyle. The button and text field sprites it also sets are world-shared and read
-    // only by buttons and text fields, which are not written yet.
+    // RadiantUI_Constants.SetupDefaultStyle, whose world-shared sprites the writer resolves.
     public void SetupRadiantStyle()
     {
         TextColor = UixValues.Named("text");
         HighlightColor = UixValues.Named("label");
         SliderFillColor = UixValues.Named("highlight");
         ButtonColor = UixValues.Named("button");
+        ButtonSprite = UiBuilder.RadiantButtonSprite;
+        TextFieldSprite = UiBuilder.RadiantTextFieldSprite;
         NineSliceSizing = "FixedSize";
         ButtonSpriteColor = UiColor.White;
         DisabledColor = UixValues.Named("dark");
