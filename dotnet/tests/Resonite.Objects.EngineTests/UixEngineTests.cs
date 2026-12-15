@@ -16,8 +16,7 @@ namespace Resonite.Objects.EngineTests;
 [Collection(OfflineEngineCollection.Name)]
 public class UixEngineTests(OfflineEngineFixture fixture)
 {
-    // Saved before any update runs: a driven field (the canvas collider's size, a billboard's rotation) holds what its
-    // driver last wrote, which depends on when a copy was made, not on what was written.
+    // A driven field holds its driver's last write, which depends on timing, so both save unupdated.
     private const int SavedBeforeUpdates = 0;
     private const int LayoutFrames = 5;
     private const float Tolerance = 0.01f;

@@ -6,8 +6,7 @@ using RcodeText = Resonite.Objects.Text.RcodeText;
 
 namespace Resonite.Objects.Uix;
 
-// Its own choices: a backstop only when asked, and the world-shared text assets Text.OnAttach points at made in
-// the object's own Assets slot, since a record that drops them shows no text.
+// The text assets Text.OnAttach shares across the world go in the object's Assets slot: a record without them shows no text.
 /// <summary>Writes a UI spec as Resonite Code, each element made with the UIBuilder calls buildUIX makes it with.</summary>
 public static class UixWriter
 {
@@ -845,8 +844,7 @@ public static class UixWriter
             }
         }
 
-        // The world-shared assets Text.OnAttach left on a text, made once in the holder: the material always, the
-        // default font only when the text kept it.
+        // The world-shared assets Text.OnAttach left: the material always, the font only when kept.
         private void FinishText(UiComponent text)
         {
             _defaultTextMaterial ??= Holder().Attach("UI_TextUnlitMaterial").Set("Sidedness", "Front");
@@ -959,8 +957,7 @@ public static class UixWriter
             }
         }
 
-        // A layout child placed through LayoutTarget pushes no root, so nesting is unwound to the container's parent
-        // rather than counted.
+        // A layout child placed through LayoutTarget pushes no root, so nesting unwinds to a slot.
         private static void UnwindTo(UiBuilder ui, UiSlot outerRoot)
         {
             while (!ui.IsAtRoot && ui.Root != outerRoot)

@@ -21,7 +21,6 @@ internal sealed class UiBuilder
     private readonly Dictionary<UiReference, UiColorDriver> _colorDrives = [];
     private bool _rootIsLayout;
 
-    // UIBuilder(Slot root, float canvasWidth, float canvasHeight, float canvasScale)
     public UiBuilder(UiSlot root, float canvasWidth, float canvasHeight, float canvasScale)
     {
         _styles.Push(new UiStyle());
@@ -131,8 +130,7 @@ internal sealed class UiBuilder
 
     private void Update() => _rootIsLayout = LayoutTypes.Any(type => Root.Get(type) is not null);
 
-    // Text(in LocaleString text, bool bestFit, Alignment? alignment, bool parseRTF, string nullContent). Text.OnAttach
-    // points Font and the first material at world-shared assets, which the writer resolves.
+    // Text.OnAttach points Font and the first material at world-shared assets, which the writer resolves.
     public UiComponent Text(string content, bool bestFit = true, UiAlignment? alignment = null, bool parseRichText = true, string? nullContent = null)
     {
         Next("Text");
@@ -152,7 +150,6 @@ internal sealed class UiBuilder
         return text;
     }
 
-    // Text(in LocaleString text, float size, bool bestFit, Alignment? alignment, bool parseRTF)
     public UiComponent Text(string content, float size, bool bestFit = true, UiAlignment? alignment = null, bool parseRichText = true) =>
         Text(content, bestFit, alignment, parseRichText).Set("Size", Float(size));
 
@@ -170,7 +167,6 @@ internal sealed class UiBuilder
         return panel;
     }
 
-    // Panel(in colorX tint, bool zwrite = false)
     public UiComponent Panel(UiColor tint)
     {
         var image = Image(tint);
@@ -178,10 +174,8 @@ internal sealed class UiBuilder
         return image;
     }
 
-    // Image(in colorX color, bool zwrite = false), which is Image(null, color)
     public UiComponent Image(UiColor tint) => Image((UiComponent?)null, tint);
 
-    // Image(IAssetProvider<Sprite> sprite, in colorX tint, bool preserveAspect = true)
     public UiComponent Image(UiComponent? sprite, UiColor tint, bool preserveAspect = true)
     {
         Next("Image");
@@ -196,7 +190,6 @@ internal sealed class UiBuilder
         return image.Set("Sprite", SpriteValue(sprite));
     }
 
-    // Image(Uri url, colorX tint, int? maxSize = null)
     public UiComponent Image(string url, UiColor tint)
     {
         var image = Image(tint);
@@ -211,14 +204,14 @@ internal sealed class UiBuilder
         return slot.Attach("SpriteProvider").Set("Texture", texture.Reference);
     }
 
-    // RawImage(IAssetProvider<ITexture2D> texture, in colorX tint, bool preserveAspect): the tint is not written.
+    // The engine's RawImage leaves the tint unwritten.
     public UiComponent RawImage(UiComponent? texture, bool preserveAspect)
     {
         Next("RawImage");
         return AttachUi(Current!, "RawImage").Set("Texture", texture?.Reference).Set("PreserveAspect", Bool(preserveAspect));
     }
 
-    // Spacer(float size): Width and Height are the size and Flexible -1 while the slot is made, then restored.
+    // Width and Height are the size and Flexible -1 while the slot is made, then restored.
     public UiSlot Spacer(float size)
     {
         var saved = Style.Sizes;
@@ -231,11 +224,9 @@ internal sealed class UiBuilder
         return spacer;
     }
 
-    // HorizontalLayout(float spacing, float paddingTop, float paddingRight, float paddingBottom, float paddingLeft, Alignment? childAlignment)
     public UiComponent HorizontalLayout(float spacing, UiPadding padding, UiAlignment? childAlignment) =>
         DirectionalLayout("Horizontal Layout", "HorizontalLayout", spacing, padding, childAlignment, null, null);
 
-    // VerticalLayout(float spacing, float paddingTop, ..., Alignment? childAlignment, bool? forceExpandWidth, bool? forceExpandHeight)
     public UiComponent VerticalLayout(float spacing, UiPadding padding, UiAlignment? childAlignment, bool? forceExpandWidth = null, bool? forceExpandHeight = null) =>
         DirectionalLayout("Vertical Layout", "VerticalLayout", spacing, padding, childAlignment, forceExpandWidth, forceExpandHeight);
 
@@ -252,7 +243,6 @@ internal sealed class UiBuilder
         return layout;
     }
 
-    // OverlappingLayout(float paddingTop, float paddingRight, float paddingBottom, float paddingLeft, Alignment? childAlignment)
     public UiComponent OverlappingLayout(UiPadding padding, UiAlignment? childAlignment)
     {
         NextForLayout("Overlapping Layout");
@@ -265,7 +255,6 @@ internal sealed class UiBuilder
         return layout;
     }
 
-    // GridLayout(in float2 cellSize, in float2 spacing, Alignment childAlignment)
     public UiComponent GridLayout(UiFloat2 cellSize, UiFloat2 spacing, UiAlignment childAlignment)
     {
         NextForLayout("Grid Layout");
@@ -275,8 +264,7 @@ internal sealed class UiBuilder
         return grid;
     }
 
-    // ScrollArea(Alignment? alignment): ScrollRect.CreateScrollRect<Image> puts the graphic and mask on the viewport
-    // and the ScrollRect on a "Content" child, where the builder then nests.
+    // CreateScrollRect<Image> masks the viewport and nests the builder on the ScrollRect's "Content" slot.
     public UiComponent ScrollArea(UiAlignment? alignment)
     {
         Next("Scroll Area");
@@ -293,7 +281,6 @@ internal sealed class UiBuilder
         return scroll;
     }
 
-    // HorizontalHeader(float size, out RectTransform header, out RectTransform content)
     public (UiSlot Header, UiSlot Content) HorizontalHeader(float size)
     {
         var header = Empty("Header");
