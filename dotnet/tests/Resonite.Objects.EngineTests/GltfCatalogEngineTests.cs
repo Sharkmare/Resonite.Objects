@@ -46,7 +46,14 @@ internal static class CatalogReads
         ["field"] = "Sync`1", ["reference"] = "AssetRef`1|SyncRef`1|RelayRef`1", ["drive"] = "FieldDrive`1", ["list"] = "SyncFieldList`1",
         // Animator.Fields is a SyncList<DriveRef<IField>>, saved as a list of references like a SyncRefList
         ["referenceList"] = "SyncAssetList`1|SyncRefList`1|SyncList`1",
+        ["array"] = "SyncArray`1|SyncLinear`1", ["computed"] = "RawOutput`1",
     };
+
+    // Member kinds whose value type the catalog leaves unnamed or names in a form only its reader knows.
+    private static readonly HashSet<string> WrapperOnlyKinds = ["struct", "array"];
+
+    private static readonly HashSet<string> SingleValueWrappers =
+        [.. new[] { "field", "reference", "drive" }.SelectMany(kind => MemberWrappers[kind].Split('|'))];
 
     // A generic component is checked closed over this argument, which stands for its parameter in member types.
     private static readonly Type GenericArgument = typeof(float);
@@ -59,6 +66,19 @@ internal static class CatalogReads
         ["floatQ"] = typeof(Elements.Core.floatQ), ["colorX"] = typeof(Elements.Core.colorX),
     };
 
+    // any other value type is the Elements.Core type of that name (SphericalHarmonicsL1<colorX> too)
+    private static Type? Primitive(string name)
+    {
+        if (Primitives.TryGetValue(name, out Type? known))
+            return known;
+        int open = name.IndexOf('<');
+        if (open < 0)
+            return typeof(Elements.Core.float3).Assembly.GetType("Elements.Core." + name);
+        var arguments = name[(open + 1)..^1].Split(',').Select(argument => Primitive(argument.Trim())).ToArray();
+        var definition = typeof(Elements.Core.float3).Assembly.GetType($"Elements.Core.{name[..open]}`{arguments.Length}");
+        return definition is null || arguments.Any(argument => argument is null) ? null : definition.MakeGenericType(arguments!);
+    }
+
     public static IEnumerable<string> Differences(JsonObject catalog)
     {
         var types = catalog["types"]!.AsObject();
@@ -66,7 +86,7 @@ internal static class CatalogReads
         {
             if ((string?)entry!["kind"] == "value")
             {
-                if (!Primitives.ContainsKey(name))
+                if (Primitive(name) is null)
                     yield return $"type {name}: no engine type to hold it to";
                 continue;
             }
@@ -99,9 +119,16 @@ internal static class CatalogReads
                 string kind = (string)member!["kind"]!;
                 if (field is null)
                     yield return $"{name}.{memberName}: no such member";
+                else if (kind == "struct")
+                {
+                    // a structure is its own sync member (RootSpace, SyncList<ColorEntry>), not a value or reference
+                    if (!typeof(FrooxEngine.ISyncMember).IsAssignableFrom(field.FieldType) || SingleValueWrappers.Contains(field.FieldType.IsGenericType ? field.FieldType.GetGenericTypeDefinition().Name : field.FieldType.Name))
+                        yield return $"{name}.{memberName}: the engine's member is a {field.FieldType.Name}, not a structure";
+                }
                 else if (!field.FieldType.IsGenericType || !MemberWrappers[kind].Split('|').Contains(field.FieldType.GetGenericTypeDefinition().Name))
                     yield return $"{name}.{memberName}: the engine's member is a {field.FieldType.Name}, not a {kind}";
-                else if (member["type"] is { } valueType && ValueType(parameters.Contains((string)valueType!) ? GenericArgumentName : (string)valueType!, types) is var expected
+                else if (!WrapperOnlyKinds.Contains(kind) && member["type"] is { } valueType
+                    && ValueType(parameters.Contains((string)valueType!) ? GenericArgumentName : (string)valueType!, types) is var expected
                     && field.FieldType.GetGenericArguments()[0] != expected)
                     yield return $"{name}.{memberName}: the engine's value type is {field.FieldType.GetGenericArguments()[0]}, not {valueType}";
             }
@@ -112,7 +139,7 @@ internal static class CatalogReads
     {
         bool nullable = name.EndsWith('?');
         string bare = name.TrimEnd('?');
-        Type? type = Primitives.TryGetValue(bare, out Type? primitive) ? primitive : Resolve((string)types[bare]!["encoded"]!);
+        Type? type = types[bare] is { } entry && (string?)entry["kind"] != "value" ? Resolve((string)entry["encoded"]!) : Primitive(bare);
         return nullable && type is not null ? typeof(Nullable<>).MakeGenericType(type) : type;
     }
 
