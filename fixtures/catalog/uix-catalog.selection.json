@@ -1,0 +1,5 @@
+{
+ "components": ["Canvas", "RectTransform", "BoxCollider", "Grabbable", "LookAtUser", "BoxMesh", "PBS_Metallic", "MeshRenderer", "Image", "Text", "RawImage", "Mask", "ScrollRect", "LayoutElement", "HorizontalLayout", "VerticalLayout", "GridLayout", "OverlappingLayout", "ContentSizeFitter", "IgnoreLayout", "SpriteProvider", "StaticTexture2D", "StaticFont", "FontChain", "UI_TextUnlitMaterial"],
+ "nodes": [],
+ "types": ["float", "bool"]
+}

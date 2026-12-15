@@ -56,7 +56,8 @@
         "dotnet/tests/Resonite.Objects.Tests/DoorFixtures.cs",
         "dotnet/tests/Resonite.Objects.Tests/PlaybackFixtures.cs",
         "dotnet/tests/Resonite.Objects.Tests/NeutralSkeletons.cs",
-        "dotnet/tests/Resonite.Objects.Tests/Hands/NeutralHand.cs"
+        "dotnet/tests/Resonite.Objects.Tests/Hands/NeutralHand.cs",
+        "dotnet/tests/Resonite.Objects.Tests/UixFixtures.cs"
       ],
       "run": [
         [

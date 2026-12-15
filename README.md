@@ -69,6 +69,12 @@ This version writes one unskinned mesh at the object's root. A skinned mesh is r
 
 The engine's `Animator` plays one clip into a list of fields, with no layers. `layers` writes a rig with a base clip and override layers over it, each with a mask of bones or single bone members at their own weights and a weight variable that behaviour writes by name. It writes them out of ordinary components (Animators and linear mappers), so every blend is a drive and no ProtoFlux is needed. Additive layers are planned. The clips are AnimX files, written into the package as assets. [fixtures/catalog/animation-layers-catalog.json](fixtures/catalog/animation-layers-catalog.json) holds the components it uses. [docs/animation-layers.md](docs/animation-layers.md) describes the spec, what is written, the seam to Resonite.Code and the limits.
 
+## Writing a UI from a spec
+
+`resonite-objects ui SPEC.json --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--text OUT.rcode]`
+
+`ui` writes a UIX canvas from a JSON spec of panels, stacks, grids, scroll areas, spacers, texts and images, ported from our internal EX0Link mod. Each element is made the way the engine's `UIBuilder` makes it, and a key the writer does not follow is refused by name. [fixtures/catalog/uix-catalog.json](fixtures/catalog/uix-catalog.json) holds the components it uses. [docs/uix.md](docs/uix.md) describes the spec, what is written and the proof.
+
 ## Reading a record back as text
 
 `resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]`
@@ -144,8 +150,10 @@ Exit codes: 0 every finger clear at its limit, 1 a finger still clips or a contr
 | `fixtures/profiles/` | save profiles: engine version and feature flags |
 | `fixtures/images/` | images the decoder tests read, and the script that writes them |
 | `fixtures/catalog/` | the catalogs of the components a glTF package and a layered animation use, held to the engine by the engine tests; the catalogs of the nodes the graph tests use and of the components the member kind and playback tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
-| `docs/` | module documentation: [layered animation](docs/animation-layers.md) |
+| `docs/` | module documentation: [layered animation](docs/animation-layers.md), [UIX](docs/uix.md) |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
+| `fixtures/uix/` | UIX specs the UI tests write |
+| `fixtures/fonts/` | Poppins Medium, the engine's default main font, with its OFL license, for the UIX font test |
 | `examples/` | objects that must save |
 | `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed; `python checks/changelog.py --write` writes CHANGELOG.md; `mutate_finger_contacts.py` proves the hand tests catch a broken contact measure; `extract_finger_pose_presets.py` reads the finger pose presets from the decompile |
 
@@ -166,7 +174,7 @@ The unit tests save every example and the test objects, read each container back
 
 The reader is held to the same round trip in the unit tests and in the engine. The engine loads an original package and the package saved from its read-back text, saves each loaded object, and the two saves may differ only in their ids.
 
-The engine tests (`dotnet/tests/Resonite.Objects.EngineTests`) load every example package in the installed engine's own `World`, offline: no renderer, network, cloud session or audio device. After frames run they hold what the engine built to the record (slot tree, component types in order, every reference on the element it names) and read values the running engine holds, such as a `ValueCopy` that has copied. For each import finding a glTF package avoids, they load the package written from that finding's Resonite.Assets fixture and read the component the engine built, once following the file and once with the finding left at the engine default; the two must differ. A layered animation is imported with its clips, posed by clip time and layer weight, and every bone is held to the blend computed from the clips. They prove what the engine loads, not how it renders. They are compiled against and loaded from the install's `Headless` folder (`RESONITE_DIR`, default the Steam install); without one each reports Skipped. Nothing of the engine is copied into this repository or beside the tests.
+The engine tests (`dotnet/tests/Resonite.Objects.EngineTests`) load every example package in the installed engine's own `World`, offline: no renderer, network, cloud session or audio device. After frames run they hold what the engine built to the record (slot tree, component types in order, every reference on the element it names) and read values the running engine holds, such as a `ValueCopy` that has copied. For each import finding a glTF package avoids, they load the package written from that finding's Resonite.Assets fixture and read the component the engine built, once following the file and once with the finding left at the engine default; the two must differ. A layered animation is imported with its clips, posed by clip time and layer weight, and every bone is held to the blend computed from the clips. They prove what the engine loads, not how it renders. They are compiled against and loaded from the install's `Headless` folder (`RESONITE_DIR`, default the Steam install); without one each reports Skipped. The UIX font test loads Poppins from `fixtures/fonts`; `RESONITE_FONT_DIR` overrides that folder. Nothing of the engine is copied into this repository or beside the tests.
 
 ## License
 

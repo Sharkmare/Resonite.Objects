@@ -5,6 +5,7 @@ using Resonite.Objects.Avatars.BoneMapping;
 using Resonite.Objects.Import.Gltf;
 using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
+using Resonite.Objects.Uix;
 
 namespace Resonite.Objects.Cli;
 
@@ -23,6 +24,8 @@ public static class Program
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--mesh INDEX] [--text OUT.rcode]
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
+                                [--catalog CATALOG.json] [--text OUT.rcode]
+          resonite-objects ui SPEC.json --out OUT(.resonitepackage|.brson) --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
           resonite-objects map-bones SKELETON.json [SKELETON.json ...] [--out FILE | --out-dir DIR]
                                 [--evidence both|names|structure] [--proportions FILE.json] [--trace]
@@ -43,6 +46,10 @@ public static class Program
                masks and weights, each clip an AnimX asset of the package. SPEC.json names the bones and the
                clips (paths relative to it). --text writes the object as Resonite Code too. Exit 0: written;
                1: the stack is refused or does not check; 2: misuse.
+        ui     writes a UIX canvas from a spec in the vocabulary of our internal EX0Link mod's buildUIX, each
+               element made as UIBuilder makes it. An unknown key, prop or style key, or one not written yet, is
+               refused by name. --text writes the object as Resonite Code too. Exit 0: written; 1: the spec is
+               refused or does not check; 2: misuse.
         map-bones  maps each skeleton onto the BipedRig bones from its structure and its names, and writes
                the mapping as JSON with a confidence and the evidence for every bone: to --out (one
                skeleton), into --out-dir as NAME.mapping.json, or to the output. --evidence limits what is
@@ -69,6 +76,7 @@ public static class Program
                 "import-gltf" => RunImportGltf(arguments[1..], output),
                 "read" => RunRead(arguments[1..], output),
                 "layers" => RunLayers(arguments[1..], output),
+                "ui" => RunUi(arguments[1..], output),
                 "map-bones" => RunMapBones(arguments[1..], output),
                 "finger-curls" => FingerCommands.RunFingerCurls(arguments[1..], output),
                 "finger-crossings" => FingerCommands.RunFingerCrossings(arguments[1..], output),
@@ -81,7 +89,7 @@ public static class Program
             errors.WriteLine(Usage);
             return Misuse;
         }
-        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or RecordReadException or LayerStackException)
+        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or RecordReadException or LayerStackException or UixSpecException)
         {
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return FoundErrors;
@@ -219,6 +227,41 @@ public static class Program
             throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
 
         var result = LayerStackPackageWriter.Write(LayerStackSpec.Read(source), outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath));
+        if (textPath is not null)
+            File.WriteAllText(textPath, result.Text);
+        output.WriteLine($"wrote {outPath}");
+        return Saved;
+    }
+
+    private static int RunUi(string[] arguments, TextWriter output)
+    {
+        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                case "--profile": profilePath = Value(arguments, ref index); break;
+                case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case "--text": textPath = Value(arguments, ref index); break;
+                case var option when option.StartsWith("--", StringComparison.Ordinal):
+                    throw new UsageException($"unknown option {option}");
+                default:
+                    if (source is not null)
+                        throw new UsageException("ui takes one file");
+                    source = arguments[index];
+                    break;
+            }
+        }
+
+        if (source is null || outPath is null || profilePath is null)
+            throw new UsageException("ui needs a file, --out and --profile");
+        ObjectSaver.FormatFor(outPath);
+        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
+        if (string.IsNullOrEmpty(catalogPath))
+            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+
+        var result = UixObjectWriter.Write(UixSpec.Read(source), outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath));
         if (textPath is not null)
             File.WriteAllText(textPath, result.Text);
         output.WriteLine($"wrote {outPath}");

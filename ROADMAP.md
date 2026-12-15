@@ -11,6 +11,8 @@
 - **glTF materials in a package.** One unskinned glTF mesh written as a package whose materials, textures and renderer follow the file where the engine's import does not (the Resonite.Assets findings with package route `format-can`), each proven in the engine.
 - **Layered animation.** A rig, a base clip, and override layers with masks per bone or member and blend weights, written from components alone with each clip as an AnimX asset, and posed in the engine to the blend computed from the clips. Behaviour drives the weights and playback through Resonite.Code (see docs/animation-layers.md).
 
+- **UIX, layout.** A canvas with panels, stacks, grids, scroll areas, spacers, texts and images written from a JSON spec as the engine's `UIBuilder` makes them, with the default font and text material held in the object (see docs/uix.md).
+
 ## Next
 
 - **ProtoFlux list ports.** Save a node whose input is a list port, which the writer refuses today.
@@ -19,7 +21,8 @@
 - **Import into a package.** Bring the rest of a model into the package: the node tree with its transforms, skins and their bone slots, every mesh and image, animations, and FBX and `.blend`. A metallic-roughness texture needs Resonite.Assets to repack it into Resonite's layout before a material can use it.
 - **Negative scale.** A package keeps a source's negative scale, which the engine's model import drops (Resonite.Assets finding RASSET-30). A toggle chooses between keeping the negative LocalScale on the slot and baking the reflection into the MeshX. Keeping it is the default, following the author, once a live render shows the engine draws it right.
 - **Read back graphs.** Write the ProtoFlux nodes of a record as graphs instead of refusing them. This needs the catalog's node encodings (Resonite.Code's generated catalog), and it reads records the engine saved with that catalog.
-- **UIX.** A declarative UIX model and builder that writes canvases, layouts and controls into records and packages, ported from our internal EX0Link mod.
+- **UIX controls and actions.** Buttons, fields, sliders and the other controls, with their actions written by Resonite.Code, and the spec read from Code's `ui` syntax as well as JSON.
+- **UIX, match the in-game save.** An opt-in mode that puts the default font and text material in the record's top-level Assets, as an in-game save does, once Resonite.Code writes top-level record assets. A text with no font stays a refusal.
 - **Animated atlases.** An animated image as an object: AtlasInfo and UVAtlasAnimator timed by an Animator playing an AnimX clip, each frame at its own delay; a world-time driver as an option. A world form on a quad and a UIX form on a RawImage.
 - **HTML to UIX.** A module users opt into that turns an HTML page into UIX through the builder, with its measured limits and its diff check.
 - **Particle systems.** A model, builder and presets for PhotonDust effects, each preset proven on the offline engine.

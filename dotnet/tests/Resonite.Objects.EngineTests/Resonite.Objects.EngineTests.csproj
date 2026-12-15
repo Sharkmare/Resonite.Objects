@@ -10,7 +10,17 @@
     <EngineDir>$(ResoniteDir)\Headless</EngineDir>
     <HasEngine Condition="Exists('$(EngineDir)\FrooxEngine.dll')">true</HasEngine>
     <DefineConstants Condition="'$(HasEngine)' == 'true'">$(DefineConstants);ENGINE</DefineConstants>
+    <!-- The engine's default fonts are cloud assets: the font test loads them from fixtures/fonts, or from RESONITE_FONT_DIR, a folder of them under any names. -->
+    <FontDir Condition="'$(FontDir)' == '' And '$(RESONITE_FONT_DIR)' != ''">$(RESONITE_FONT_DIR)</FontDir>
+    <FontDir Condition="'$(FontDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\fixtures\fonts</FontDir>
+    <DefineConstants Condition="'$(HasEngine)' == 'true' And '$(FontDir)' != '' And Exists('$(FontDir)')">$(DefineConstants);FONTS</DefineConstants>
   </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>FontDir</_Parameter1>
+      <_Parameter2>$(FontDir)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
@@ -25,6 +35,7 @@
     <Compile Include="..\Resonite.Objects.Tests\LayerFixtures.cs" Link="LayerFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\DoorFixtures.cs" Link="DoorFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\PlaybackFixtures.cs" Link="PlaybackFixtures.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\UixFixtures.cs" Link="UixFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\NeutralSkeletons.cs" Link="NeutralSkeletons.cs" />
     <Compile Include="..\Resonite.Objects.Tests\Hands\NeutralHand.cs" Link="Hands\NeutralHand.cs" />
   </ItemGroup>
