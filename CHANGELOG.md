@@ -5,6 +5,9 @@ Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a 
 
 ## Unreleased
 
+- UIX: write a canvas and its layout from a spec (32cf828)
+- Comments: one-line doc summaries, no wrapped stacks (226e403)
+- Hands: fit finger curls to an avatar's skin offline (01e99c2)
 - Resonite.Code 4abe67a: drive proxies and global ports from the catalog (750f66b)
 - Bone mapper: humanoid bones from structure, with names as one kind of evidence (a1fbd17)
 - Save SyncPlayback members (4725713)
