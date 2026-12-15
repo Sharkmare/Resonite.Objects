@@ -45,7 +45,8 @@ public static partial class ValueEncoder
     public static DataTreeValue EncodeScalar(LiteralExpression literal, string type) => type switch
     {
         "bool" => new DataTreeValue((bool)literal.Value!),
-        "string" or "Uri" => new DataTreeValue((string)literal.Value!),
+        "string" => new DataTreeValue(EscapeString((string)literal.Value!)),
+        "Uri" => new DataTreeValue(UrlPrefix + (string)literal.Value!),
         "byte" => new DataTreeValue((int)checked((byte)Whole(literal))),
         "sbyte" => new DataTreeValue((int)checked((sbyte)Whole(literal))),
         "short" => new DataTreeValue((int)checked((short)Whole(literal))),
@@ -58,6 +59,13 @@ public static partial class ValueEncoder
         "double" => new DataTreeValue(Number(literal)),
         _ => throw new ObjectSaveException($"version 1 cannot save a {type} value"),
     };
+
+    // Elements.Core DataTreeValue: a Uri is stored as "@" and its text (UpdateValue), which is how SavedGraph.URLNodes
+    // and the package importer find the URLs to rewrite; a string of two or more characters that starts with "@" gets a
+    // second "@" (PreprocessString), so it is not read as a URL.
+    private const string UrlPrefix = "@";
+
+    public static string EscapeString(string text) => text.Length > 1 && text[0] == '@' ? UrlPrefix + text : text;
 
     // FrooxEngine floatQ.Euler: degrees to radians, then floatQ.EulerRad, in single precision as the engine computes it.
     public static (float X, float Y, float Z, float W) EulerToQuaternion(float x, float y, float z)

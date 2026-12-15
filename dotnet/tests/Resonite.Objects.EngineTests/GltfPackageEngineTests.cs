@@ -1,0 +1,196 @@
+#if ENGINE
+using Elements.Core;
+using FrooxEngine;
+using Renderite.Shared;
+using Resonite.Code.Catalogs;
+using Resonite.Objects.Import.Gltf;
+using Resonite.Objects.Tests;
+using static Resonite.Objects.Tests.SaveTestSupport;
+
+namespace Resonite.Objects.EngineTests;
+
+// Each import finding a glTF package avoids, proven in the engine: the package is written from the Resonite.Assets fixture
+// made for that finding and loaded offline, and the component the engine built is read. Every test runs twice. Following
+// the file, the engine holds the author's value, read from the glTF here, not typed in again. With the finding left at
+// the engine default, it holds what a new component holds. The two must differ, or the test could not have failed.
+// Offline only: nothing here renders, so how a material looks is not proven.
+[Collection(OfflineEngineCollection.Name)]
+public class GltfPackageEngineTests(OfflineEngineFixture fixture)
+{
+    private const int SettleFrames = 3;
+    private readonly OfflineEngine _engine = fixture.Engine;
+
+    private static Catalog GltfCatalog { get; } = Resonite.Code.Catalogs.Catalog.Load(GltfFixtures.Catalog);
+
+    [Fact]
+    public void Morph_target_weights_reach_the_renderer() => Twice(GltfFindings.MorphTargetWeights, "morph_target_weights",
+        root => root.GetComponentInChildren<SkinnedMeshRenderer>().BlendShapeWeights.Select(weight => weight).ToArray(),
+        file => GltfFixtures.Floats(file["meshes"]![0]!["weights"]!),
+        engineDefault: _ => Array.Empty<float>());
+
+    [Fact]
+    public void Metallic_and_roughness_factors_reach_the_material() => Twice(GltfFindings.MetallicRoughnessFactors, "default_pbr_factors",
+        root => { var material = root.GetComponentInChildren<PBS_Metallic>(); return (material.Metallic.Value, material.Smoothness.Value); },
+        // the fixture leaves both factors out, so glTF's defaults apply: metallic 1, roughness 1
+        file => (1f, 1f - 1f),
+        engineDefault: _ => { var fresh = GltfEngineReads.New<PBS_Metallic>(_engine); return (fresh.Metallic.Value, fresh.Smoothness.Value); });
+
+    [Fact]
+    public void An_occlusion_texture_reaches_the_material() => Twice(GltfFindings.OcclusionTexture, "occlusion_texture",
+        root => root.GetComponentInChildren<PBS_Metallic>().OcclusionMap.Target is StaticTexture2D texture ? texture.URL.Value?.ToString() : null,
+        file => GltfFixtures.ImageUrl("occlusion_texture", (int)file["textures"]![(int)file["materials"]![0]!["occlusionTexture"]!["index"]!]!["source"]!),
+        engineDefault: _ => (string?)null);
+
+    [Fact]
+    public void Alpha_modes_reach_the_materials() => Twice(GltfFindings.AlphaMode, "alpha_modes",
+        root => GltfEngineReads.MaterialsInOrder(root).Cast<PBS_Metallic>().Select(material => (material.BlendMode.Value, material.AlphaCutoff.Value)).ToArray(),
+        file => file["materials"]!.AsArray().Select(material => (
+            (string?)material!["alphaMode"] switch { "BLEND" => BlendMode.Alpha, "MASK" => BlendMode.Cutout, _ => BlendMode.Opaque },
+            (string?)material["alphaMode"] == "MASK" ? (float)material["alphaCutoff"]! : GltfEngineReads.New<PBS_Metallic>(_engine).AlphaCutoff.Value)).ToArray(),
+        engineDefault: file => file["materials"]!.AsArray().Select(_ => (GltfEngineReads.New<PBS_Metallic>(_engine).BlendMode.Value, GltfEngineReads.New<PBS_Metallic>(_engine).AlphaCutoff.Value)).ToArray());
+
+    [Fact]
+    public void A_double_sided_material_is_dual_sided() => Twice(GltfFindings.DoubleSided, "double_sided",
+        root => GltfEngineReads.MaterialsInOrder(root).Single() is PBS_DualSidedMetallic dual ? $"{nameof(PBS_DualSidedMetallic)} {dual.Culling.Value}" : GltfEngineReads.MaterialsInOrder(root).Single().GetType().Name,
+        file => $"{nameof(PBS_DualSidedMetallic)} {Culling.Off}",
+        engineDefault: _ => nameof(PBS_Metallic));
+
+    [Fact]
+    public void An_unlit_material_is_unlit() => Twice(GltfFindings.Unlit, "unlit",
+        root => GltfEngineReads.MaterialsInOrder(root).Single().GetType().Name,
+        file => nameof(UnlitMaterial),
+        engineDefault: _ => nameof(PBS_Metallic));
+
+    [Fact]
+    public void The_normal_scale_reaches_the_material() => Twice(GltfFindings.NormalScale, "normal_scale",
+        root => root.GetComponentInChildren<PBS_Metallic>().NormalScale.Value,
+        file => (float)file["materials"]![0]!["normalTexture"]!["scale"]!,
+        engineDefault: _ => GltfEngineReads.New<PBS_Metallic>(_engine).NormalScale.Value);
+
+    [Fact]
+    public void A_second_uv_set_is_sampled() => Twice(GltfFindings.TextureUvSet, "second_uv_set",
+        root => GltfEngineReads.MaterialsInOrder(root).Single() is PBS_MultiUV_Metallic multi ? multi.AlbedoUV.Value : -1,
+        file => (int)file["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!["texCoord"]!,
+        engineDefault: _ => -1);
+
+    [Fact]
+    public void The_emissive_strength_reaches_the_material() => Twice(GltfFindings.EmissiveStrength, "emissive_strength",
+        root => root.GetComponentInChildren<PBS_Metallic>().EmissiveColor.Value,
+        file => GltfEngineReads.Emissive(file, strength: (float)file["materials"]![0]!["extensions"]!["KHR_materials_emissive_strength"]!["emissiveStrength"]!),
+        engineDefault: file => GltfEngineReads.Emissive(file, strength: 1));
+
+    [Fact]
+    public void The_sampler_wrap_modes_reach_the_texture() => Twice(GltfFindings.SamplerWrapMode, "sampler_wrap_mode",
+        root => { var texture = root.GetComponentInChildren<StaticTexture2D>(); return (texture.WrapModeU.Value, texture.WrapModeV.Value); },
+        file => (GltfEngineReads.Wrap((int)file["samplers"]![0]!["wrapS"]!), GltfEngineReads.Wrap((int)file["samplers"]![0]!["wrapT"]!)),
+        engineDefault: _ => { var fresh = GltfEngineReads.New<StaticTexture2D>(_engine); return (fresh.WrapModeU.Value, fresh.WrapModeV.Value); });
+
+    [Fact]
+    public void The_sampler_filter_reaches_the_texture() => Twice(GltfFindings.SamplerFilter, "sampler_filter",
+        root => { var texture = root.GetComponentInChildren<StaticTexture2D>(); return (texture.FilterMode.Value, texture.MipMaps.Value); },
+        // the fixture's sampler filters nearest both ways (9728), which mip-maps nothing
+        file => ((int)file["samplers"]![0]!["magFilter"]! == 9728 && (int)file["samplers"]![0]!["minFilter"]! == 9728 ? TextureFilterMode.Point : (TextureFilterMode?)null, false),
+        engineDefault: _ => { var fresh = GltfEngineReads.New<StaticTexture2D>(_engine); return (fresh.FilterMode.Value, fresh.MipMaps.Value); });
+
+    [Fact]
+    public void A_texture_transform_reaches_the_material() => Twice(GltfFindings.TextureTransform, "texture_transform",
+        root => { var material = root.GetComponentInChildren<PBS_Metallic>(); return (material.TextureScale.Value, material.TextureOffset.Value); },
+        file =>
+        {
+            var transform = file["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!["extensions"]!["KHR_texture_transform"]!;
+            float[] offset = GltfFixtures.Floats(transform["offset"]!), scale = GltfFixtures.Floats(transform["scale"]!);
+            // Resonite.Assets writes v as 1 - v, so the v offset becomes 1 - offset - scale
+            return (new float2(scale[0], scale[1]), new float2(offset[0], 1 - offset[1] - scale[1]));
+        },
+        engineDefault: _ => { var fresh = GltfEngineReads.New<PBS_Metallic>(_engine); return (fresh.TextureScale.Value, fresh.TextureOffset.Value); });
+
+    [Fact]
+    public void A_metallic_roughness_texture_is_refused_until_it_can_be_repacked()
+    {
+        var refused = Assert.Throws<GltfPackageException>(() => GltfFixtures.Write("metallic_roughness_texture", GltfCatalog, Profile));
+        Assert.Contains(refused.Reasons, reason => reason.Contains(GltfFindings.MetallicRoughnessTexture, StringComparison.Ordinal));
+        var (_, path) = GltfFixtures.Write("metallic_roughness_texture", GltfCatalog, Profile, GltfFindings.MetallicRoughnessTexture);
+        WithLoaded(path, root => Assert.Null(root.GetComponentInChildren<PBS_Metallic>().MetallicMap.Target));
+    }
+
+    private void Twice<T>(string finding, string fixture, Func<Slot, T> read, Func<System.Text.Json.Nodes.JsonObject, T> authored, Func<System.Text.Json.Nodes.JsonObject, T> engineDefault)
+    {
+        var file = GltfFixtures.Json(fixture);
+        T following = default!, leaving = default!;
+        var (_, followingPath) = GltfFixtures.Write(fixture, GltfCatalog, Profile);
+        WithLoaded(followingPath, root => following = read(root));
+        var (_, leavingPath) = GltfFixtures.Write(fixture, GltfCatalog, Profile, finding);
+        WithLoaded(leavingPath, root => leaving = read(root));
+
+        T expectedAuthored = authored(file), expectedDefault = engineDefault(file);
+        Assert.False(Same(expectedAuthored, expectedDefault), $"{fixture}: the author's value {Show(expectedAuthored)} is the engine default, so this test cannot fail");
+        Assert.True(Same(expectedAuthored, following), $"{fixture} following the file: expected {Show(expectedAuthored)}, the engine holds {Show(following)}");
+        Assert.True(Same(expectedDefault, leaving), $"{fixture} with {finding} left: expected {Show(expectedDefault)}, the engine holds {Show(leaving)}");
+    }
+
+    private void WithLoaded(string package, Action<Slot> check)
+    {
+        int refusedBefore = _engine.RefusedDownloads.Count;
+        Slot root = _engine.LoadPackage(package);
+        try
+        {
+            _engine.Frames(SettleFrames);
+            GltfEngineReads.AssertAssetsInPackage(root, package);
+            check(root);
+            Assert.Equal(Array.Empty<string>(), _engine.RefusedDownloads.Skip(refusedBefore).ToArray());
+        }
+        finally
+        {
+            _engine.Remove(root);
+            _engine.Frame();
+            File.Delete(package);
+        }
+    }
+
+    private static bool Same<T>(T expected, T actual) => expected is System.Collections.IEnumerable list && actual is System.Collections.IEnumerable other && expected is not string
+        ? list.Cast<object>().SequenceEqual(other.Cast<object>())
+        : EqualityComparer<T>.Default.Equals(expected, actual);
+
+    private static string Show<T>(T value) => value is System.Collections.IEnumerable list && value is not string ? $"[{string.Join(", ", list.Cast<object>())}]" : $"{value}";
+}
+// Reads of engine types, kept out of the test class: xUnit reflects over a test class's methods before the engine's
+// assembly resolvers can run, so a method there whose signature names an engine type fails discovery.
+internal static class GltfEngineReads
+{
+    // The renderer's materials in submesh order, which is the order of the mesh's primitives.
+    internal static List<IAssetProvider<Material>> MaterialsInOrder(Slot root) =>
+        [.. root.GetComponentInChildren<MeshRenderer>().Materials.Select(material => material)];
+
+    internal static T New<T>(OfflineEngine engine) where T : Component, new()
+    {
+        T fresh = null!;
+        engine.Modify(() =>
+        {
+            Slot scratch = engine.World.RootSlot.AddSlot("Default Probe");
+            fresh = scratch.AttachComponent<T>();
+        });
+        return fresh;
+    }
+
+    internal static colorX Emissive(System.Text.Json.Nodes.JsonObject file, float strength)
+    {
+        float[] factor = GltfFixtures.Floats(file["materials"]![0]!["emissiveFactor"]!);
+        return new colorX(factor[0] * strength, factor[1] * strength, factor[2] * strength, 1, ColorProfile.Linear);
+    }
+
+    // glTF 2.0 sampler wrap codes
+    // Every mesh and texture names an asset the package holds, under the packdb scheme the package importer rewrites.
+    internal static void AssertAssetsInPackage(Slot root, string package)
+    {
+        using var opened = Resonite.Assets.Packages.ResonitePackage.Open(package);
+        var urls = root.GetComponentsInChildren<StaticMesh>().Select(mesh => mesh.URL.Value)
+            .Concat(root.GetComponentsInChildren<StaticTexture2D>().Select(texture => texture.URL.Value)).ToList();
+        Assert.NotEmpty(urls);
+        foreach (Uri? url in urls)
+            Assert.True(url is not null && Resonite.Assets.Packages.PackageLayout.SignatureFromUrl(url.ToString()) is { } signature && opened.HasAsset(signature),
+                $"{url} is not an asset of the package");
+    }
+
+    internal static TextureWrapMode Wrap(int code) => code switch { 33071 => TextureWrapMode.Clamp, 33648 => TextureWrapMode.Mirror, _ => TextureWrapMode.Repeat };
+}
+#endif

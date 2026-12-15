@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Resonite.Objects\Resonite.Objects.csproj" />
     <Compile Include="..\Resonite.Objects.Tests\SaveTestSupport.cs" Link="SaveTestSupport.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\GltfFixtures.cs" Link="GltfFixtures.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(HasEngine)' == 'true'">
     <EngineAssembly Include="FrooxEngine;FrooxEngine.Store;Elements.Core;Elements.Data;Elements.Assets;Renderite.Shared;Awwdio;SkyFrost.Base;SkyFrost.Base.Models" />

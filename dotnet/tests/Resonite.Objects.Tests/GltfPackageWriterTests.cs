@@ -1,0 +1,176 @@
+using System.Text.Json.Nodes;
+using Resonite.Code.Catalogs;
+using Resonite.Objects.Import.Gltf;
+using static Resonite.Objects.Tests.SaveTestSupport;
+
+namespace Resonite.Objects.Tests;
+
+// What the glTF package writer writes and refuses, read from the Resonite Code it writes. The engine tests prove the
+// values the engine builds from it (GltfPackageEngineTests); these cover the choices and refusals around them.
+public class GltfPackageWriterTests
+{
+    private static Catalog GltfCatalog { get; } = Resonite.Code.Catalogs.Catalog.Load(GltfFixtures.Catalog);
+
+    [Fact]
+    public void Every_finding_it_handles_is_one_the_import_catalog_says_a_package_can_avoid()
+    {
+        var findings = JsonNode.Parse(File.ReadAllText(GltfFixtures.FindingsCatalog))!["findings"]!.AsArray()
+            .ToDictionary(finding => (string)finding!["id"]!, finding => (string?)finding!["package"]?["route"]);
+        foreach (string id in GltfFindings.All)
+        {
+            Assert.True(findings.TryGetValue(id, out string? route), $"{id} is not in the import findings catalog");
+            Assert.True(route is "format-can" or "partly", $"{id} has package route {route}");
+        }
+    }
+
+    [Fact]
+    public void A_finding_it_does_not_handle_is_refused_by_name()
+    {
+        var refused = Assert.Throws<GltfPackageException>(() => Text("clean_triangle", "bone-influences-over-4"));
+        Assert.Contains("bone-influences-over-4", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_primitive_without_a_material_gets_the_specification_default()
+    {
+        string text = Text("clean_triangle");
+        Assert.Contains("PBS_Metallic as default_material { AlbedoColor = colorX(1, 1, 1, 1, Linear); Metallic = 1; Smoothness = 0;", text);
+    }
+
+    [Fact]
+    public void A_double_sided_cutout_uses_the_dual_sided_alpha_clip()
+    {
+        string variant = GltfFixtures.Variant("double_sided", file => { Material(file)["alphaMode"] = "MASK"; Material(file)["alphaCutoff"] = 0.3; });
+        string text = Text(variant, fromPath: true);
+        Assert.Contains("PBS_DualSidedMetallic as material_0", text);
+        Assert.Contains("Culling = Off; AlphaHandling = AlphaClip; AlphaClip = 0.3", text);
+    }
+
+    [Fact]
+    public void A_double_sided_blended_material_is_refused_until_one_part_is_left()
+    {
+        string variant = GltfFixtures.Variant("double_sided", file => Material(file)["alphaMode"] = "BLEND");
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
+        Assert.Contains(GltfFindings.AlphaMode, refused.Message, StringComparison.Ordinal);
+        Assert.Contains(GltfFindings.DoubleSided, refused.Message, StringComparison.Ordinal);
+        Assert.Contains("PBS_Metallic as material_0", Text(variant, fromPath: true, GltfFindings.DoubleSided));
+        Assert.Contains("BlendMode = Alpha", Text(variant, fromPath: true, GltfFindings.DoubleSided));
+        Assert.Contains("PBS_DualSidedMetallic as material_0", Text(variant, fromPath: true, GltfFindings.AlphaMode));
+    }
+
+    [Fact]
+    public void A_double_sided_material_on_a_second_uv_set_is_refused()
+    {
+        string variant = GltfFixtures.Variant("second_uv_set", file => Material(file)["doubleSided"] = true);
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
+        Assert.Contains("no dual-sided multi-UV material", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_multi_uv_material_writes_each_map_with_its_set()
+    {
+        string text = Text("second_uv_set");
+        Assert.Contains("PBS_MultiUV_Metallic as material_0", text);
+        Assert.Contains("AlbedoTexture = @texture_0; AlbedoUV = 1; AlbedoScale = float2(1, 1); AlbedoOffset = float2(0, 0)", text);
+        Assert.Contains("Culling = Back", text);
+    }
+
+    [Fact]
+    public void An_unlit_material_on_a_second_uv_set_is_refused()
+    {
+        string variant = GltfFixtures.Variant("second_uv_set", file => Material(file)["extensions"] = new JsonObject { ["KHR_materials_unlit"] = new JsonObject() });
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
+        Assert.Contains("UnlitMaterial samples only the first", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_unlit_material_keeps_its_colour_blend_and_sides()
+    {
+        string text = Text("unlit");
+        Assert.Contains("UnlitMaterial as material_0 { TintColor = colorX(1, 1, 1, 1, Linear); BlendMode = Opaque; Sidedness = Front }", text);
+    }
+
+    [Fact]
+    public void An_occlusion_strength_is_refused()
+    {
+        string variant = GltfFixtures.Variant("occlusion_texture", file => Material(file)["occlusionTexture"]!["strength"] = 0.5);
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
+        Assert.Contains("occlusion strength is 0.5", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_rotated_texture_transform_is_refused()
+    {
+        string variant = GltfFixtures.Variant("texture_transform", file =>
+            Material(file)["pbrMetallicRoughness"]!["baseColorTexture"]!["extensions"]!["KHR_texture_transform"]!["rotation"] = 0.5);
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
+        Assert.Contains("no texture rotation", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_unknown_material_extension_is_refused_until_left()
+    {
+        string variant = GltfFixtures.Variant("normal_scale", file => Material(file)["extensions"] = new JsonObject { ["KHR_materials_clearcoat"] = new JsonObject() });
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
+        Assert.Contains("KHR_materials_clearcoat", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("PBS_Metallic as material_0", Text(variant, fromPath: true, GltfFindings.MaterialExtension));
+    }
+
+    [Fact]
+    public void A_sampler_that_filters_each_way_differently_is_refused()
+    {
+        string variant = GltfFixtures.Variant("sampler_filter", file => file["samplers"]![0]!["minFilter"] = 9987);
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
+        Assert.Contains("one filter mode for both", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_trilinear_sampler_keeps_its_mip_maps()
+    {
+        string variant = GltfFixtures.Variant("sampler_filter", file => { file["samplers"]![0]!["magFilter"] = 9729; file["samplers"]![0]!["minFilter"] = 9987; });
+        string text = Text(variant, fromPath: true);
+        Assert.Contains("FilterMode = Trilinear", text);
+        Assert.DoesNotContain("MipMaps", text);
+    }
+
+    [Fact]
+    public void A_skinned_mesh_is_refused()
+    {
+        var refused = Assert.Throws<GltfPackageException>(() => Text("influences_over_four"));
+        Assert.Contains("skinned", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Morph_target_weights_prefer_the_node_over_the_mesh()
+    {
+        string variant = GltfFixtures.Variant("morph_target_weights", file => file["nodes"]![0]!["weights"] = new JsonArray(0.25, 0.75));
+        Assert.Contains("BlendShapeWeights = [0.25, 0.75]", Text(variant, fromPath: true));
+    }
+
+    [Fact]
+    public void The_warnings_name_what_the_package_leaves_out_and_not_the_materials_it_holds()
+    {
+        string variant = GltfFixtures.Variant("normal_scale", file =>
+        {
+            file["images"]!.AsArray().Add(new JsonObject { ["uri"] = "data:image/png;base64,AA==" });
+            file["nodes"]![0]!["translation"] = new JsonArray(1, 0, 0);
+        });
+        var (result, package) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile);
+        File.Delete(package);
+        Assert.DoesNotContain(result.Warnings, warning => warning.Contains("converted alone", StringComparison.Ordinal));
+        Assert.Contains(result.Warnings, warning => warning.Contains("1 node transforms, 1 images no written material samples", StringComparison.Ordinal));
+    }
+
+    private static JsonObject Material(JsonObject file) => file["materials"]![0]!.AsObject();
+
+    private static string Text(string fixture, params string[] leave) => Text(fixture, fromPath: false, leave);
+
+    private static string Text(string fixtureOrPath, bool fromPath, params string[] leave)
+    {
+        var (result, package) = fromPath
+            ? GltfFixtures.WriteFile(fixtureOrPath, GltfCatalog, Profile, leave)
+            : GltfFixtures.Write(fixtureOrPath, GltfCatalog, Profile, leave);
+        File.Delete(package);
+        return result.Text;
+    }
+}

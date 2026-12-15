@@ -31,7 +31,7 @@ dotnet run --project dotnet/src/Resonite.Objects.Cli -- save examples/crate.rcod
 
 Slots with every slot property, components with the members the text sets, references and drives between them, lists, and dynamic variable spaces and variables. A record is written the way the engine's `Slot.Save` writes one: the same keys in the same order, a type table with type versions, and the feature flags of the build it is for.
 
-Version 1 refuses what it cannot save yet instead of leaving it out: a ProtoFlux graph and an `external` stop the save with a message. Assets inside the package (meshes, textures, materials made from imported files, animations) come with the import milestone; see [ROADMAP.md](ROADMAP.md).
+Version 1 refuses what it cannot save yet instead of leaving it out: a ProtoFlux graph and an `external` stop the save with a message. A glTF mesh with its materials and textures is written by `import-gltf` (below); the rest of a model (node tree, skins, animations) comes with the import milestone, see [ROADMAP.md](ROADMAP.md).
 
 ## The command line
 
@@ -44,6 +44,25 @@ Version 1 refuses what it cannot save yet instead of leaving it out: a ProtoFlux
 
 Exit codes: 0 saved, 1 the file has errors or holds something version 1 cannot save, 2 misuse.
 
+## Writing a glTF file as a package
+
+`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--mesh INDEX] [--text OUT.rcode]`
+
+The engine's own model import loses part of what a glTF file says (Resonite.Assets catalogs each loss in `catalog/import_findings.json`). A package does not go through that import, so it can hold what the file's author wrote. `import-gltf` writes one mesh of a glTF file as a ResonitePackage: the mesh (converted by Resonite.Assets) and its images as package assets, and an object whose renderer, materials and textures follow the file:
+
+- metallic and roughness factors, the occlusion map, the normal scale, the emissive colour times `KHR_materials_emissive_strength`;
+- the alpha mode and cutoff (`BLEND` as blend mode Alpha, `MASK` as Cutout);
+- a dual-sided material for a double-sided one, an unlit material for `KHR_materials_unlit`, a multi-UV material for maps on another UV set or with different transforms;
+- `KHR_texture_transform` offset and scale;
+- each sampler's wrap modes and filter (with mip maps off where the filter uses none);
+- the default morph target weights on the renderer, a node's weights before its mesh's.
+
+Where no component can hold what the file says, the writer refuses with the exact reason and the finding id that accepts the loss. Examples: a double-sided material that blends, a double-sided material on a second UV set, an occlusion strength, a rotated texture transform, a material extension no engine material has, a metallic-roughness texture (it needs repacking into Resonite's layout first).
+
+`--leave` names findings to write as if the file had said nothing about them: each member involved keeps the value the engine gives a new component. That is also how a refused material is accepted. `--text` writes the object as Resonite Code too; the package is saved from that text through the checker. The catalog needs the components the writer uses; [fixtures/catalog/gltf-package-catalog.json](fixtures/catalog/gltf-package-catalog.json) holds them for the tested build.
+
+This version writes one unskinned mesh at the object's root. A skinned mesh is refused, and the warnings name what the package leaves out: other meshes, animations, cameras, lights, node transforms, images no written material samples.
+
 ## Layout
 
 | Path | Contents |
@@ -52,6 +71,7 @@ Exit codes: 0 saved, 1 the file has errors or holds something version 1 cannot s
 | `external/Resonite.Assets` | submodule: data tree, BRSON and package reading and writing |
 | `external/Resonite.Code` | submodule: the language, its parser and checker, the test catalog |
 | `fixtures/profiles/` | save profiles: engine version and feature flags |
+| `fixtures/catalog/` | the catalog of the components a glTF package uses, held to the engine by the engine tests |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
 | `examples/` | objects that must save |
 | `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed |
@@ -71,7 +91,7 @@ dotnet test dotnet/Resonite.Objects.slnx
 
 The unit tests save every example and the test objects, read each container back with Resonite.Assets and hold the record to the engine's layout.
 
-The engine tests (`dotnet/tests/Resonite.Objects.EngineTests`) load every example package in the installed engine's own `World`, offline: no renderer, network, cloud session or audio device. After frames run they hold what the engine built to the record (slot tree, component types in order, every reference on the element it names) and read values the running engine holds, such as a `ValueCopy` that has copied. They are compiled against and loaded from the install's `Headless` folder (`RESONITE_DIR`, default the Steam install); without one each reports Skipped. Nothing of the engine is copied into this repository or beside the tests.
+The engine tests (`dotnet/tests/Resonite.Objects.EngineTests`) load every example package in the installed engine's own `World`, offline: no renderer, network, cloud session or audio device. After frames run they hold what the engine built to the record (slot tree, component types in order, every reference on the element it names) and read values the running engine holds, such as a `ValueCopy` that has copied. For each import finding a glTF package avoids, they load the package written from that finding's Resonite.Assets fixture and read the component the engine built, once following the file and once with the finding left at the engine default; the two must differ. They prove what the engine loads, not how it renders. They are compiled against and loaded from the install's `Headless` folder (`RESONITE_DIR`, default the Steam install); without one each reports Skipped. Nothing of the engine is copied into this repository or beside the tests.
 
 ## License
 

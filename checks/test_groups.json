@@ -23,7 +23,9 @@
         "examples/**",
         "external/Resonite.Code/dotnet/src/**",
         "external/Resonite.Assets/dotnet/src/**",
-        "dotnet/tests/Resonite.Objects.Tests/**"
+        "dotnet/tests/Resonite.Objects.Tests/**",
+        "external/Resonite.Assets/fixtures/import_checks/**",
+        "external/Resonite.Assets/catalog/import_findings.json"
       ],
       "run": [
         [
@@ -44,7 +46,9 @@
         "fixtures/**",
         "examples/**",
         "external/Resonite.Code/dotnet/src/**",
-        "external/Resonite.Assets/dotnet/src/**"
+        "external/Resonite.Assets/dotnet/src/**",
+        "dotnet/tests/Resonite.Objects.Tests/GltfFixtures.cs",
+        "external/Resonite.Assets/fixtures/import_checks/**"
       ],
       "run": [
         [

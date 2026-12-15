@@ -101,7 +101,7 @@ public sealed class ObjectRecordWriter
         {
             DataTreeNode value = name switch
             {
-                "Name" => new DataTreeValue(slot.Name),
+                "Name" => new DataTreeValue(ValueEncoder.EscapeString(slot.Name)),
                 _ when properties.TryGetValue(name, out var written) => EncodeSlotProperty(name, written, type),
                 "Tag" => DataTreeValue.Null,
                 "Active" or "Persistent" => new DataTreeValue(true),

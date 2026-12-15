@@ -1,0 +1,169 @@
+{
+  "format": "resonite-code-catalog",
+  "formatVersion": 1,
+  "engineVersion": "2026.12.15.39",
+  "note": "A hand-written subset: the components a package built from a glTF file uses, read from the decompiled engine of this version. Components list only the members the glTF package writer sets. GltfCatalogEngineTests holds every entry to the installed engine.",
+  "types": {
+    "bool": {"kind": "value", "encoded": "bool"},
+    "int": {"kind": "value", "encoded": "int"},
+    "long": {"kind": "value", "encoded": "long"},
+    "float": {"kind": "value", "encoded": "float"},
+    "string": {"kind": "value", "encoded": "string"},
+    "Uri": {"kind": "value", "encoded": "Uri"},
+    "float2": {"kind": "value", "encoded": "float2"},
+    "float3": {"kind": "value", "encoded": "float3"},
+    "floatQ": {"kind": "value", "encoded": "floatQ"},
+    "colorX": {"kind": "value", "encoded": "colorX"},
+    "ColorProfile": {"kind": "enum", "encoded": "[Renderite.Shared]Renderite.Shared.ColorProfile", "values": ["Linear", "sRGB", "sRGBAlpha"]},
+    "ShadowCastMode": {"kind": "enum", "encoded": "[Renderite.Shared]Renderite.Shared.ShadowCastMode", "values": ["Off", "On", "ShadowOnly", "DoubleSided"]},
+    "TextureWrapMode": {"kind": "enum", "encoded": "[Renderite.Shared]Renderite.Shared.TextureWrapMode", "values": ["Repeat", "Clamp", "Mirror", "MirrorOnce"]},
+    "TextureFilterMode": {"kind": "enum", "encoded": "[Renderite.Shared]Renderite.Shared.TextureFilterMode", "values": ["Point", "Bilinear", "Trilinear", "Anisotropic"]},
+    "BlendMode": {"kind": "enum", "encoded": "[FrooxEngine]FrooxEngine.BlendMode", "values": ["Opaque", "Cutout", "Alpha", "Transparent", "Additive", "Multiply"]},
+    "Sidedness": {"kind": "enum", "encoded": "[FrooxEngine]FrooxEngine.Sidedness", "values": ["Auto", "Front", "Back", "Double"]},
+    "Culling": {"kind": "enum", "encoded": "[FrooxEngine]FrooxEngine.Culling", "values": ["Off", "Front", "Back"]},
+    "AlphaHandling": {"kind": "enum", "encoded": "[FrooxEngine]FrooxEngine.AlphaHandling", "values": ["Opaque", "AlphaClip", "AlphaBlend"]},
+    "Slot": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Slot"},
+    "Mesh": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Mesh"},
+    "Material": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Material"},
+    "ITexture2D": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.ITexture2D"}
+  },
+  "componentBase": {
+    "members": {
+      "persistent": {"kind": "field", "type": "bool"},
+      "UpdateOrder": {"kind": "field", "type": "int"},
+      "Enabled": {"kind": "field", "type": "bool"}
+    }
+  },
+  "components": {
+    "StaticMesh": {
+      "encoded": "[FrooxEngine]FrooxEngine.StaticMesh",
+      "implements": ["IAssetProvider<Mesh>"],
+      "members": {
+        "URL": {"kind": "field", "type": "Uri"},
+        "Readable": {"kind": "field", "type": "bool"}
+      }
+    },
+    "StaticTexture2D": {
+      "encoded": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+      "implements": ["IAssetProvider<ITexture2D>"],
+      "members": {
+        "URL": {"kind": "field", "type": "Uri"},
+        "FilterMode": {"kind": "field", "type": "TextureFilterMode?"},
+        "IsNormalMap": {"kind": "field", "type": "bool"},
+        "WrapModeU": {"kind": "field", "type": "TextureWrapMode"},
+        "WrapModeV": {"kind": "field", "type": "TextureWrapMode"},
+        "MipMaps": {"kind": "field", "type": "bool"}
+      }
+    },
+    "PBS_Metallic": {
+      "encoded": "[FrooxEngine]FrooxEngine.PBS_Metallic",
+      "implements": ["IAssetProvider<Material>"],
+      "members": {
+        "TextureScale": {"kind": "field", "type": "float2"},
+        "TextureOffset": {"kind": "field", "type": "float2"},
+        "AlbedoColor": {"kind": "field", "type": "colorX"},
+        "AlbedoTexture": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "EmissiveColor": {"kind": "field", "type": "colorX"},
+        "EmissiveMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "NormalScale": {"kind": "field", "type": "float"},
+        "NormalMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "OcclusionMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "BlendMode": {"kind": "field", "type": "BlendMode"},
+        "AlphaCutoff": {"kind": "field", "type": "float"},
+        "Metallic": {"kind": "field", "type": "float"},
+        "Smoothness": {"kind": "field", "type": "float"},
+        "MetallicMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"}
+      }
+    },
+    "PBS_DualSidedMetallic": {
+      "encoded": "[FrooxEngine]FrooxEngine.PBS_DualSidedMetallic",
+      "implements": ["IAssetProvider<Material>"],
+      "members": {
+        "TextureScale": {"kind": "field", "type": "float2"},
+        "TextureOffset": {"kind": "field", "type": "float2"},
+        "AlbedoColor": {"kind": "field", "type": "colorX"},
+        "AlbedoTexture": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "EmissiveColor": {"kind": "field", "type": "colorX"},
+        "EmissiveMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "NormalMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "NormalScale": {"kind": "field", "type": "float"},
+        "OcclusionMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "Culling": {"kind": "field", "type": "Culling"},
+        "AlphaHandling": {"kind": "field", "type": "AlphaHandling"},
+        "AlphaClip": {"kind": "field", "type": "float"},
+        "Metallic": {"kind": "field", "type": "float"},
+        "Smoothness": {"kind": "field", "type": "float"},
+        "MetallicMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"}
+      }
+    },
+    "PBS_MultiUV_Metallic": {
+      "encoded": "[FrooxEngine]FrooxEngine.PBS_MultiUV_Metallic",
+      "implements": ["IAssetProvider<Material>"],
+      "members": {
+        "AlbedoScale": {"kind": "field", "type": "float2"},
+        "AlbedoOffset": {"kind": "field", "type": "float2"},
+        "AlbedoUV": {"kind": "field", "type": "int"},
+        "EmissionMapScale": {"kind": "field", "type": "float2"},
+        "EmissionMapOffset": {"kind": "field", "type": "float2"},
+        "EmissionMapUV": {"kind": "field", "type": "int"},
+        "NormalMapScale": {"kind": "field", "type": "float2"},
+        "NormalMapOffset": {"kind": "field", "type": "float2"},
+        "NormalMapUV": {"kind": "field", "type": "int"},
+        "OcclusionMapScale": {"kind": "field", "type": "float2"},
+        "OcclusionMapOffset": {"kind": "field", "type": "float2"},
+        "OcclusionMapUV": {"kind": "field", "type": "int"},
+        "AlbedoColor": {"kind": "field", "type": "colorX"},
+        "AlbedoTexture": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "EmissiveColor": {"kind": "field", "type": "colorX"},
+        "EmissiveMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "NormalMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "NormalScale": {"kind": "field", "type": "float"},
+        "OcclusionMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "Culling": {"kind": "field", "type": "Culling"},
+        "AlphaHandling": {"kind": "field", "type": "AlphaHandling"},
+        "AlphaClip": {"kind": "field", "type": "float"},
+        "Metallic": {"kind": "field", "type": "float"},
+        "Smoothness": {"kind": "field", "type": "float"},
+        "MetallicMap": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "MetallicMapScale": {"kind": "field", "type": "float2"},
+        "MetallicMapOffset": {"kind": "field", "type": "float2"},
+        "MetallicMapUV": {"kind": "field", "type": "int"}
+      }
+    },
+    "UnlitMaterial": {
+      "encoded": "[FrooxEngine]FrooxEngine.UnlitMaterial",
+      "implements": ["IAssetProvider<Material>"],
+      "members": {
+        "TintColor": {"kind": "field", "type": "colorX"},
+        "Texture": {"kind": "reference", "target": "IAssetProvider<ITexture2D>"},
+        "TextureScale": {"kind": "field", "type": "float2"},
+        "TextureOffset": {"kind": "field", "type": "float2"},
+        "BlendMode": {"kind": "field", "type": "BlendMode"},
+        "AlphaCutoff": {"kind": "field", "type": "float"},
+        "UseVertexColors": {"kind": "field", "type": "bool"},
+        "Sidedness": {"kind": "field", "type": "Sidedness"}
+      }
+    },
+    "MeshRenderer": {
+      "encoded": "[FrooxEngine]FrooxEngine.MeshRenderer",
+      "members": {
+        "Mesh": {"kind": "reference", "target": "IAssetProvider<Mesh>"},
+        "Materials": {"kind": "referenceList", "target": "IAssetProvider<Material>"},
+        "ShadowCastMode": {"kind": "field", "type": "ShadowCastMode"},
+        "SortingOrder": {"kind": "field", "type": "int"}
+      }
+    },
+    "SkinnedMeshRenderer": {
+      "encoded": "[FrooxEngine]FrooxEngine.SkinnedMeshRenderer",
+      "members": {
+        "Mesh": {"kind": "reference", "target": "IAssetProvider<Mesh>"},
+        "Materials": {"kind": "referenceList", "target": "IAssetProvider<Material>"},
+        "ShadowCastMode": {"kind": "field", "type": "ShadowCastMode"},
+        "SortingOrder": {"kind": "field", "type": "int"},
+        "Bones": {"kind": "referenceList", "target": "Slot"},
+        "BlendShapeWeights": {"kind": "list", "type": "float"}
+      }
+    }
+  },
+  "nodes": {}
+}

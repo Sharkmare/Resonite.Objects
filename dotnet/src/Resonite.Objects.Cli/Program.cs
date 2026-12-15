@@ -1,5 +1,6 @@
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
+using Resonite.Objects.Import.Gltf;
 using Resonite.Objects.Saving;
 
 namespace Resonite.Objects.Cli;
@@ -15,11 +16,17 @@ public static class Program
         usage:
           resonite-objects save FILE.rcode --out OUT(.resonitepackage|.brson) --profile PROFILE.json
                                 [--catalog CATALOG.json] [--object NAME]
+          resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
+                                [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--mesh INDEX] [--text OUT.rcode]
 
         save   checks the file and saves its object (or the one --object names) as a ResonitePackage or a
                BRSON record. PROFILE.json is the engine version and feature flags the record is written for;
                the catalog is --catalog or the file RESONITE_CODE_CATALOG names. Exit 0: saved; 1: the file
                has errors or holds what version 1 cannot save; 2: misuse.
+        import-gltf  writes one mesh of a glTF file as a ResonitePackage whose materials, textures and
+               renderer hold what the file's author wrote. --leave names import findings to write as if the file
+               said nothing about them, which is also how a refused material is accepted with that part left out.
+               --text writes the object as Resonite Code too. Exit 0: written; 1: refused or does not check; 2: misuse.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -34,9 +41,12 @@ public static class Program
 
         try
         {
-            if (arguments[0] != "save")
-                throw new UsageException($"unknown command {arguments[0]}");
-            return RunSave(arguments[1..], output);
+            return arguments[0] switch
+            {
+                "save" => RunSave(arguments[1..], output),
+                "import-gltf" => RunImportGltf(arguments[1..], output),
+                _ => throw new UsageException($"unknown command {arguments[0]}"),
+            };
         }
         catch (UsageException exception)
         {
@@ -44,7 +54,7 @@ public static class Program
             errors.WriteLine(Usage);
             return Misuse;
         }
-        catch (ObjectSaveException exception)
+        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException)
         {
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return FoundErrors;
@@ -103,6 +113,51 @@ public static class Program
         var name = objectName ?? outcome.Check.Objects[0].Declaration.Name;
         ObjectSaver.Write(outcome.Tree, name, outPath);
         output.WriteLine($"saved {name} to {outPath}");
+        return Saved;
+    }
+
+    private static int RunImportGltf(string[] arguments, TextWriter output)
+    {
+        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
+        var leave = new HashSet<string>(StringComparer.Ordinal);
+        int? mesh = null;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                case "--profile": profilePath = Value(arguments, ref index); break;
+                case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case "--text": textPath = Value(arguments, ref index); break;
+                case "--leave": leave.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                case "--mesh":
+                    mesh = int.TryParse(Value(arguments, ref index), out int chosen) ? chosen : throw new UsageException("--mesh takes a mesh index");
+                    break;
+                case var option when option.StartsWith("--", StringComparison.Ordinal):
+                    throw new UsageException($"unknown option {option}");
+                default:
+                    if (source is not null)
+                        throw new UsageException("import-gltf takes one file");
+                    source = arguments[index];
+                    break;
+            }
+        }
+
+        if (source is null || outPath is null || profilePath is null)
+            throw new UsageException("import-gltf needs a file, --out and --profile");
+        if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
+            throw new UsageException("import-gltf writes a .resonitepackage, which carries the mesh and images");
+        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
+        if (string.IsNullOrEmpty(catalogPath))
+            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+
+        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, Mesh = new Resonite.Assets.Gltf.GltfMeshOptions { MeshIndex = mesh } };
+        var result = GltfPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
+        foreach (var warning in result.Warnings)
+            output.WriteLine($"{source}: warning: {warning}");
+        if (textPath is not null)
+            File.WriteAllText(textPath, result.Text);
+        output.WriteLine($"wrote {outPath}");
         return Saved;
     }
 

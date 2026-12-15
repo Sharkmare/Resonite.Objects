@@ -118,6 +118,23 @@ public sealed class RecordWriterTests
         Assert.Equal("Supply Crate", ((DataTreeValue)FieldData(root, "Name")).Value);
     }
 
+    // Elements.Core DataTreeValue stores a Uri as "@" and its text and doubles the "@" of a string that starts with one.
+    [Fact]
+    public void UrlsAndStringsThatStartWithAnAtAreEncodedApart()
+    {
+        var record = Save("""
+            object "@Home" {
+              var Links/Page: Uri = "https://example.com/page"
+              var Links/Handle: string = "@someone"
+              var Links/Single: string = "@"
+            }
+            """);
+        var root = Object(record);
+        Assert.Equal("@@Home", ((DataTreeValue)FieldData(root, "Name")).Value);
+        var values = ComponentData(root).Select(component => ((DataTreeValue)FieldData(component, "Value")).Value).ToList();
+        Assert.Equal(["@https://example.com/page", "@@someone", "@"], values);
+    }
+
     // floatQ.EulerRad is yaw, then pitch, then roll: the product of the axis rotations about Y, X and Z.
     [Fact]
     public void EulerOnEveryAxisIsTheYawPitchRollProduct()
