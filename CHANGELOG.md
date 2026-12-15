@@ -5,6 +5,12 @@ Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a 
 
 ## Unreleased
 
+- Write CHANGELOG.md from the commit history, and check it on main (ea8f4c5)
+- Resonite.Code to the pushed 55807cf (a55daa1)
+- Save ProtoFlux graphs from a node set Resonite.Code lowered and laid out (58bf5e6)
+- ROADMAP: keep a source's negative scale in a package (337ce49)
+- Issue forms in plain words, and a question form (992bbe2)
+- Issue forms: report a file we handle wrong, bug report, feature request (998bf77)
 - Decode PNG and JPEG at their stored bit depth with StbImageSharp 2.30.16 (5551b70)
 - Read a saved record back as Resonite Code (fd257e4)
 - glTF package writer: materials, textures and renderer follow the file (2345e92)
