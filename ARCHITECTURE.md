@@ -53,8 +53,8 @@ The decompiled types each rule rests on (`Animator`, `LinearRotationMapper`, `Li
 - the node is a component of its binding type;
 - a data input is a reference to the node it reads, or to the output member it names when the node has several;
 - an impulse output is a reference to the node it fires, or to the operation member it names (`ImpulseWire.TargetOperation`);
-- a drive keeps its target on a `FieldDriveBase<T>+Proxy` or `ReferenceDrive<T>+Proxy` component beside the node: a field of the object, or the member another node's companion holds;
-- a global port points at a companion beside the node, `GlobalReference<T>` holding an element (or nothing, for a drive to fill) or `GlobalValue<T>` holding a constant.
+- a drive keeps its target on the catalog's `FieldDriveBase.Proxy<T>` or `ReferenceDrive.Proxy<T>` component beside the node, saved as `FieldDriveBase<T>+Proxy`: a field of the object, or the member another node's companion holds;
+- a global port (one the catalog lists in the node's `globals`) points at a companion beside the node, `GlobalReference<T>` holding an element (or nothing, for a drive to fill) or `GlobalValue<T>` holding a constant.
 
 This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecordEngineTests` holds the two equal and watches the written graph run, and `DoorFromTextEngineTests` does the same for Resonite.Code's sliding door saved from its text, pressing its button. The record's feature flags, copied from the save profile, include `ProtoFlux`, so the engine does not run its legacy converter on it.
 

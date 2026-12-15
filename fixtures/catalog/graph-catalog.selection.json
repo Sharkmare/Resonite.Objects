@@ -1,5 +1,5 @@
 {
- "components": ["ValueField<T>", "ReferenceField<T>", "GlobalReference<T>", "GlobalValue<T>"],
+ "components": ["ValueField<T>", "ReferenceField<T>", "GlobalReference<T>", "GlobalValue<T>", "FieldDriveBase.Proxy<T>", "ReferenceDrive.Proxy<T>"],
  "nodes": ["ValueInput<T>", "ValueAdd<T>", "ColorXToHSV", "ValueFieldDrive<T>", "ReferenceDrive<T>", "FireOnTrue", "If", "ElementSource<T>", "Update", "GetActiveUserSelf", "DataModelBooleanToggle"],
  "types": ["float", "bool", "colorX", "Slot", "User"]
 }

@@ -92,6 +92,9 @@
     "K",
     "T"
    ],
+   "typeConstraints": {
+    "T": "class"
+   },
    "members": {
     "References": {
      "kind": "dictionary",

@@ -15,12 +15,12 @@ public sealed partial class ObjectRecordWriter
     private const string HeldReference = "Reference";
     private const string HeldValue = "Value";
 
-    // Written by hand: the catalog generator lists the nested Proxy with no type parameter; read it from the catalog once fixed.
+    // The catalog key of the proxy component each drive family keeps its target on.
     private static readonly IReadOnlyDictionary<string, string> DriveProxies = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["ValueFieldDrive"] = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.FieldDriveBase",
-        ["ObjectFieldDrive"] = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.FieldDriveBase",
-        ["ReferenceDrive"] = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive",
+        ["ValueFieldDrive"] = "FieldDriveBase.Proxy",
+        ["ObjectFieldDrive"] = "FieldDriveBase.Proxy",
+        ["ReferenceDrive"] = "ReferenceDrive.Proxy",
     };
 
     private readonly Dictionary<(string Node, string Port), object> _companions = [];
@@ -157,6 +157,8 @@ public sealed partial class ObjectRecordWriter
             case ElementNodeValue element:
                 return ReferenceValue(element.Reference);
             case GlobalNodeValue global:
+                if (!_catalog.FindNode(NodeTypeName(node.Type).Name, NodeTypeName(node.Type).Arguments.Count)!.Globals.Contains(member))
+                    throw new ObjectSaveException($"graph {declaration.Name}: {node.Id}.{member} is given a companion, and it is not a global port");
                 var companion = CompanionOf(node.Id, member);
                 var (family, held) = global.HoldsValue ? (GlobalValueType, HeldValue) : (GlobalReferenceType, HeldReference);
                 var definition = _catalog.FindComponent(family, 1)
@@ -189,21 +191,20 @@ public sealed partial class ObjectRecordWriter
     private DataTreeDictionary DriveProxy(FluxNode node, CatalogNode definition, object owner, DataTreeValue target)
     {
         var type = NodeTypeName(node.Type);
-        string proxy = DriveProxies[definition.Name.Split('<')[0]];
+        string proxyName = DriveProxies[definition.Name.Split('<')[0]];
+        var proxy = _catalog.FindComponent(proxyName, type.Arguments.Count)
+            ?? throw new ObjectSaveException($"the catalog has no component {proxyName}<T> for the drive node {node.Id}");
         var data = new DataTreeDictionary();
         data.Add("ID", new DataTreeValue(NewId()));
         data.Add("Node", Field(NewId(), new DataTreeValue(IdOf(owner))));
         data.Add("Drive", Field(NewId(), target));
-        return ComponentEntry(TypeIndex($"{proxy}<{string.Join(",", type.Arguments.Select(EncodeTypeArgument))}>+Proxy", 0), data);
+        return ComponentEntry(TypeIndex(new BoundComponent(proxy, type.Arguments)), data);
     }
 
     private int NodeTypeIndex(string shortType, CatalogNode definition)
     {
         var type = NodeTypeName(shortType);
-        string encoded = type.Arguments.Count == 0
-            ? definition.Encoded
-            : $"{definition.Encoded}<{string.Join(",", type.Arguments.Select(EncodeTypeArgument))}>";
-        return TypeIndex(encoded, 0);
+        return TypeIndex(WithArguments(definition.Encoded, type.Arguments), 0);
     }
 
     private static DataTreeDictionary ComponentEntry(int typeIndex, DataTreeDictionary data)

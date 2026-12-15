@@ -42,6 +42,9 @@
    "typeParameters": [
     "T"
    ],
+   "typeConstraints": {
+    "T": "class"
+   },
    "implements": [
     "IReferenceSource",
     "IReferenceSource<T>"
@@ -59,6 +62,9 @@
    "typeParameters": [
     "T"
    ],
+   "typeConstraints": {
+    "T": "class"
+   },
    "implements": [
     "IGlobalValue",
     "IGlobalValue<T>",
@@ -88,6 +94,57 @@
     "Value": {
      "kind": "field",
      "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "FieldDriveBase.Proxy<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.FieldDriveBase+Proxy",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "ProtoFluxEngineProxy"
+   ],
+   "members": {
+    "Node": {
+     "kind": "reference",
+     "target": "IProtoFluxNode"
+    },
+    "Path": {
+     "kind": "referenceList",
+     "target": "IProtoFluxNode"
+    },
+    "Drive": {
+     "kind": "drive",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "ReferenceDrive.Proxy<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive+Proxy",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "class"
+   },
+   "implements": [
+    "ProtoFluxEngineProxy"
+   ],
+   "members": {
+    "Node": {
+     "kind": "reference",
+     "target": "IProtoFluxNode"
+    },
+    "Path": {
+     "kind": "referenceList",
+     "target": "IProtoFluxNode"
+    },
+    "Drive": {
+     "kind": "reference",
+     "target": "SyncRef<T>"
     }
    },
    "complete": true
@@ -243,6 +300,9 @@
    "references": {
     "Source": "T"
    },
+   "globals": [
+    "Source"
+   ],
    "outputs": {
     "*": "T"
    }
@@ -253,6 +313,10 @@
     "UpdatingUser": "User",
     "SkipIfNull": "bool"
    },
+   "globals": [
+    "UpdatingUser",
+    "SkipIfNull"
+   ],
    "impulseOutputs": [
     "OnUpdate"
    ],
@@ -286,6 +350,10 @@
   }
  },
  "types": {
+  "IProtoFluxNode": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.IProtoFluxNode"
+  },
   "Slot": {
    "kind": "reference",
    "encoded": "[FrooxEngine]FrooxEngine.Slot"

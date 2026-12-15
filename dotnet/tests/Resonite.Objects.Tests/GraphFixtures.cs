@@ -91,7 +91,7 @@ public static class GraphFixtures
 
     public static ReferenceExpression Reference(string id, params string[] members) => new(id, members, Here);
 
-    private static NodeContent Members(params (string Name, NodeValue Value)[] members) =>
+    internal static NodeContent Members(params (string Name, NodeValue Value)[] members) =>
         new(members.ToDictionary(member => member.Name, member => member.Value));
 
     // A given layout carries the given graph, so a test can change the graph after laying out the original.

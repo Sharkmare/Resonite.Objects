@@ -220,10 +220,17 @@ public sealed partial class ObjectRecordWriter
         return index;
     }
 
-    private string EncodeComponentType(BoundComponent binding) =>
-        binding.Arguments.Count == 0
-            ? binding.Definition.Encoded
-            : $"{binding.Definition.Encoded}<{string.Join(",", binding.Arguments.Select(EncodeTypeArgument))}>";
+    private string EncodeComponentType(BoundComponent binding) => WithArguments(binding.Definition.Encoded, binding.Arguments);
+
+    // A nested generic takes its declaring type's arguments: FieldDriveBase<float3>+Proxy.
+    private string WithArguments(string encoded, IReadOnlyList<TypeName> arguments)
+    {
+        if (arguments.Count == 0)
+            return encoded;
+        string text = $"<{string.Join(",", arguments.Select(EncodeTypeArgument))}>";
+        int nested = encoded.IndexOf('+');
+        return nested < 0 ? encoded + text : encoded.Insert(nested, text);
+    }
 
     // TypeManager.EncodeType through ReflectionExtensions.FormatType: arguments joined by "," alone, a nullable as "T?".
     private string EncodeTypeArgument(TypeName type)
@@ -234,7 +241,7 @@ public sealed partial class ObjectRecordWriter
         else if (_catalog.FindComponent(type.Name, type.Arguments.Count) is { } component)
             encoded = EncodeComponentType(new BoundComponent(component, type.Arguments));
         else if (_catalog.FindNode(type.Name, type.Arguments.Count) is { } node)
-            encoded = type.Arguments.Count == 0 ? node.Encoded : $"{node.Encoded}<{string.Join(",", type.Arguments.Select(EncodeTypeArgument))}>";
+            encoded = WithArguments(node.Encoded, type.Arguments);
         else
             throw new ObjectSaveException($"the catalog has no encoded name for the type {TypeText.Format(type)}");
         return type.Nullable ? encoded + "?" : encoded;

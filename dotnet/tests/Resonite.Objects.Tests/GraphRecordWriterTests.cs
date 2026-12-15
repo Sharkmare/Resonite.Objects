@@ -132,6 +132,7 @@ public class GraphRecordWriterTests
         { "operation left unsaid", "does not say which it fires" },
         { "companion of no global port", "is not a global port with a companion" },
         { "field and companion", "both a field and a companion" },
+        { "companion on a plain port", "is not a global port" },
     };
 
     [Theory]
@@ -153,6 +154,7 @@ public class GraphRecordWriterTests
             case "unknown operation": graph.Impulses[2] = graph.Impulses[2] with { TargetOperation = "Missing" }; break;
             case "operation left unsaid": graph.Impulses[2] = graph.Impulses[2] with { TargetOperation = null }; break;
             case "companion of no global port": content = node => node.Id == "UserDrive" ? NodeContent.Empty with { DrivesCompanion = new CompanionTarget("Toggle", "UpdatingUser") } : GraphFixtures.Content(node); break;
+            case "companion on a plain port": content = node => node.Id == "Number" ? GraphFixtures.Members(("Value", new GlobalNodeValue(null, "float"))) : GraphFixtures.Content(node); break;
             case "field and companion": content = node => node.Id == "UserDrive" ? GraphFixtures.Content(node) with { DriveTarget = GraphFixtures.Reference("slotTarget", "Reference") } : GraphFixtures.Content(node); break;
         }
 
