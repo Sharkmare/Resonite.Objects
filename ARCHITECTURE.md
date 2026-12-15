@@ -8,6 +8,7 @@
 | `dotnet/src/Resonite.Objects/Import/Gltf` | The glTF package writer: one mesh of a glTF file as Resonite Code with its materials and textures, saved through the writer above with the mesh and images as package assets. |
 | `dotnet/src/Resonite.Objects/Reading` | The reader: a saved record to Resonite Code, and the comparison that holds the text's own save to the record. |
 | `dotnet/src/Resonite.Objects/Text` | Literals and names written as Resonite Code text, each parsing back to what it was written from. |
+| `dotnet/src/Resonite.Objects/Import/Images` | PNG and JPEG decoding through StbImageSharp, at the stored bit depth with no colour conversion. |
 | `dotnet/src/Resonite.Objects.Cli` | The `resonite-objects` command line. |
 | `dotnet/tests/Resonite.Objects.Tests` | Record layout, value encoding, refusals, container round trips, command line. |
 | `dotnet/tests/Resonite.Objects.EngineTests` | Saved packages loaded in the installed engine, offline, and held to their records. |
@@ -15,6 +16,7 @@
 | `external/Resonite.Assets` | The data tree types and the BRSON and package writers and readers. |
 | `fixtures/profiles/` | Save profiles. |
 | `fixtures/catalog/gltf-package-catalog.json` | The components, members and enums the glTF package writer uses, read from the decompile and held to the installed engine by `GltfCatalogEngineTests`. |
+| `fixtures/images/` | Image fixtures with the values each stores (`images.json`), written by `make_images.py`: PNGs byte by byte, 16-bit included, and a JPEG through Pillow. |
 | `fixtures/engine/saved-layout.json` | Key order of a record the engine saved. |
 | `examples/` | Objects that must save. |
 

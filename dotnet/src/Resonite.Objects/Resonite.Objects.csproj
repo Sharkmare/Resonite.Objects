@@ -2,7 +2,12 @@
   <PropertyGroup>
     <PackageId>Resonite.Objects</PackageId>
     <Description>Author complete Resonite objects in Resonite Code and save them as ResonitePackages or BRSON records.</Description>
+    <!-- ImageDecoder calls stb_image's 16-bit decode, which StbImageSharp exposes only through pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="StbImageSharp" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\external\Resonite.Assets\dotnet\src\Resonite.Assets\Resonite.Assets.csproj" />
     <ProjectReference Include="..\..\..\external\Resonite.Code\dotnet\src\Resonite.Code\Resonite.Code.csproj" />
