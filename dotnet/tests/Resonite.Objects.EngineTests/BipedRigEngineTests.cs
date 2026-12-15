@@ -13,8 +13,6 @@ namespace Resonite.Objects.EngineTests;
 [Collection(OfflineEngineCollection.Name)]
 public class BipedRigEngineTests(OfflineEngineFixture fixture)
 {
-    /// <summary>A folder of NAME.skeleton.json files, beside which the corpus test writes engine/NAME.engine.json.</summary>
-    private const string CorpusVariable = "RESONITE_BONE_CORPUS";
     private const string NoInverseKinematicsMarker = "<NoIK>";
     private readonly OfflineEngine _engine = fixture.Engine;
 
@@ -38,12 +36,10 @@ public class BipedRigEngineTests(OfflineEngineFixture fixture)
         Assert.Equal(fixture.Truth.Count, Score(fixture, BipedMapper.Map(fixture.Skeleton)));
     }
 
-    [Fact]
+    [CorpusFact]
     public void The_engine_baseline_is_written_for_the_corpus()
     {
-        string? corpus = Environment.GetEnvironmentVariable(CorpusVariable);
-        if (string.IsNullOrEmpty(corpus))
-            return;   // the corpus lives outside the repository, and score_mapping.py names this variable
+        string corpus = CorpusFactAttribute.Directory()!;
         string engineDirectory = Path.Combine(corpus, "engine");
         Directory.CreateDirectory(engineDirectory);
         string[] skeletons = Directory.GetFiles(corpus, "*.skeleton.json").Order().ToArray();
