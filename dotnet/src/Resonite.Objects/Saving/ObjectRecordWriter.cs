@@ -9,7 +9,7 @@ namespace Resonite.Objects.Saving;
 // tree with every slot's fields (Slot.Save) and every component (WorkerSaveLoad.SaveWorker). A component member
 // the text leaves out is not written, so the loaded component keeps the value the engine gives a component it
 // instantiates for loading (WorkerBag.InternalLoad, Worker.Load skips absent members).
-public sealed class ObjectRecordWriter
+public sealed partial class ObjectRecordWriter
 {
     // The slot fields in the order Slot.Save writes them, with the value of a slot the text says nothing about.
     private static readonly (string Name, string Type)[] SlotFields =
@@ -24,19 +24,23 @@ public sealed class ObjectRecordWriter
     private readonly Dictionary<object, string> _ids = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<(object Owner, string Member), string> _memberIds = [];
     private readonly HashSet<(object Owner, string Member)> _writtenMembers = [];
-    private readonly Dictionary<ObjectComponent, DataTreeDictionary> _componentData = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<object, DataTreeDictionary> _componentData = new(ReferenceEqualityComparer.Instance);
+    private readonly IReadOnlyDictionary<GraphDeclaration, LaidOutGraph> _graphs;
     private readonly List<string> _types = [];
     private readonly Dictionary<string, int> _typeVersions = new(StringComparer.Ordinal);
     private int _nextId;
 
-    private ObjectRecordWriter(ObjectModel model, Catalog catalog, SaveProfile profile)
+    private ObjectRecordWriter(ObjectModel model, Catalog catalog, SaveProfile profile, IReadOnlyDictionary<GraphDeclaration, LaidOutGraph>? graphs)
     {
         _model = model;
+        _graphs = graphs ?? new Dictionary<GraphDeclaration, LaidOutGraph>();
         _catalog = catalog;
         _profile = profile;
     }
 
-    public static DataTreeDictionary Write(ObjectModel model, Catalog catalog, SaveProfile profile) => new ObjectRecordWriter(model, catalog, profile).Write();
+    // Graphs holds each graph of the object as Resonite.Code lowered and laid it out; a graph without one is refused.
+    public static DataTreeDictionary Write(ObjectModel model, Catalog catalog, SaveProfile profile, IReadOnlyDictionary<GraphDeclaration, LaidOutGraph>? graphs = null) =>
+        new ObjectRecordWriter(model, catalog, profile, graphs).Write();
 
     private DataTreeDictionary Write()
     {
@@ -84,9 +88,6 @@ public sealed class ObjectRecordWriter
 
     private DataTreeDictionary WriteSlot(ObjectSlot slot)
     {
-        if (slot.Graphs.Count > 0)
-            throw new ObjectSaveException($"slot {slot.Name} holds graph {slot.Graphs[0].Name}; version 1 saves slots and components, not ProtoFlux, and does not leave a graph out silently");
-
         var dictionary = new DataTreeDictionary();
         dictionary.Add("ID", new DataTreeValue(IdOf(slot)));
         // Slot.Save gives the component bag its id before the components, so the ids follow the engine's order.
@@ -99,18 +100,9 @@ public sealed class ObjectRecordWriter
         var properties = slot.Properties.ToDictionary(property => property.Name, property => property.Value);
         foreach (var (name, type) in SlotFields)
         {
-            DataTreeNode value = name switch
-            {
-                "Name" => new DataTreeValue(ValueEncoder.EscapeString(slot.Name)),
-                _ when properties.TryGetValue(name, out var written) => EncodeSlotProperty(name, written, type),
-                "Tag" => DataTreeValue.Null,
-                "Active" or "Persistent" => new DataTreeValue(true),
-                "Position" => Floats(0, 0, 0),
-                "Rotation" => Floats(0, 0, 0, 1),
-                "Scale" => Floats(1, 1, 1),
-                _ => new DataTreeValue(0L),
-            };
-            dictionary.Add(name, Field(MemberIdOf(slot, name), value));
+            dictionary.Add(name, Field(MemberIdOf(slot, name), name == "Name"
+                ? new DataTreeValue(ValueEncoder.EscapeString(slot.Name))
+                : properties.TryGetValue(name, out var written) ? EncodeSlotProperty(name, written, type) : DefaultSlotField(name)));
             _writtenMembers.Add((slot, name));
         }
 
@@ -118,9 +110,41 @@ public sealed class ObjectRecordWriter
         var children = new DataTreeList();
         foreach (var child in slot.Children)
             children.Add(WriteSlot(child));
+        foreach (var graph in slot.Graphs)
+        {
+            if (!_graphs.TryGetValue(graph, out var laidOut))
+                throw new ObjectSaveException($"slot {slot.Name} holds graph {graph.Name}, which was not lowered to nodes; a graph is not left out silently");
+            children.Add(WriteGraph(graph, laidOut));
+        }
+
         dictionary.Add("Children", children);
         return dictionary;
     }
+
+    // Slot.Save's fields for a slot the writer makes itself (a graph or a node slot): a name and a position.
+    private void AddSlotFields(DataTreeDictionary dictionary, string name, IReadOnlyList<double> position)
+    {
+        foreach (var (field, _) in SlotFields)
+        {
+            DataTreeNode value = field switch
+            {
+                "Name" => new DataTreeValue(ValueEncoder.EscapeString(name)),
+                "Position" => Floats(position.Select(coordinate => (double)(float)coordinate).ToArray()),
+                _ => DefaultSlotField(field),
+            };
+            dictionary.Add(field, Field(NewId(), value));
+        }
+    }
+
+    private static DataTreeNode DefaultSlotField(string name) => name switch
+    {
+        "Tag" => DataTreeValue.Null,
+        "Active" or "Persistent" => new DataTreeValue(true),
+        "Position" => Floats(0, 0, 0),
+        "Rotation" => Floats(0, 0, 0, 1),
+        "Scale" => Floats(1, 1, 1),
+        _ => new DataTreeValue(0L),
+    };
 
     private DataTreeNode EncodeSlotProperty(string name, Expression value, string type)
     {
@@ -157,9 +181,9 @@ public sealed class ObjectRecordWriter
     {
         foreach (var ((owner, member), id) in _memberIds)
         {
-            if (_writtenMembers.Contains((owner, member)) || owner is not ObjectComponent component)
+            if (_writtenMembers.Contains((owner, member)) || !_componentData.TryGetValue(owner, out var data))
                 continue;
-            _componentData[component].Add(member + "-ID", new DataTreeValue(id));
+            data.Add(member + "-ID", new DataTreeValue(id));
         }
     }
 
@@ -200,9 +224,10 @@ public sealed class ObjectRecordWriter
         return new DataTreeValue(MemberIdOf(owner, reference.Members[0]));
     }
 
-    private int TypeIndex(BoundComponent binding)
+    private int TypeIndex(BoundComponent binding) => TypeIndex(EncodeComponentType(binding), binding.Definition.Version);
+
+    private int TypeIndex(string encoded, int version)
     {
-        var encoded = EncodeComponentType(binding);
         var index = _types.IndexOf(encoded);
         if (index < 0)
         {
@@ -211,8 +236,8 @@ public sealed class ObjectRecordWriter
         }
 
         // Worker.Save registers a type's version only when it is above 0 (SaveControl.RegisterTypeVersion).
-        if (binding.Definition.Version > 0)
-            _typeVersions.TryAdd(encoded, binding.Definition.Version);
+        if (version > 0)
+            _typeVersions.TryAdd(encoded, version);
         return index;
     }
 

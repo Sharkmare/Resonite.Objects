@@ -31,7 +31,7 @@ dotnet run --project dotnet/src/Resonite.Objects.Cli -- save examples/crate.rcod
 
 Slots with every slot property, components with the members the text sets, references and drives between them, lists, and dynamic variable spaces and variables. A record is written the way the engine's `Slot.Save` writes one: the same keys in the same order, a type table with type versions, and the feature flags of the build it is for.
 
-Version 1 refuses what it cannot save yet instead of leaving it out: a ProtoFlux graph and an `external` stop the save with a message. A glTF mesh with its materials and textures is written by `import-gltf` (below); the rest of a model (node tree, skins, animations) comes with the import milestone, see [ROADMAP.md](ROADMAP.md).
+Version 1 refuses what it cannot save yet instead of leaving it out: an `external`, and a ProtoFlux graph that has not been lowered to nodes, stop the save with a message. A graph given as a laid-out node set from Resonite.Code is written into the record (see ARCHITECTURE.md, "Graphs"); lowering a graph block of the text to that set is Resonite.Code's step and has not landed. A glTF mesh with its materials and textures is written by `import-gltf` (below); the rest of a model (node tree, skins, animations) comes with the import milestone, see [ROADMAP.md](ROADMAP.md).
 
 ## The command line
 
@@ -94,7 +94,7 @@ Exit codes: 0 read, 1 refused or not saved back the same, 2 misuse.
 | `external/Resonite.Code` | submodule: the language, its parser and checker, the test catalog |
 | `fixtures/profiles/` | save profiles: engine version and feature flags |
 | `fixtures/images/` | images the decoder tests read, and the script that writes them |
-| `fixtures/catalog/` | the catalog of the components a glTF package uses, held to the engine by the engine tests |
+| `fixtures/catalog/` | the catalog of the components a glTF package uses, held to the engine by the engine tests; the catalog of the nodes the graph tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
 | `examples/` | objects that must save |
 | `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed |

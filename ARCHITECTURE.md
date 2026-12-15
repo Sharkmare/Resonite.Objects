@@ -39,7 +39,16 @@ A `Uri` is stored as `@` and its text and a string starting with `@` gets a seco
 
 `RecordEquality.ReadAndSaveAgain` saves the text through the checker and writer with the record's own header. It then compares the two trees with each id replaced by its order of first appearance; anything else that differs is a difference.
 
-Nothing is left out silently. What version 1 cannot save (a graph, an `external`, a reference into a structure, a member kind without a writer) stops the save with `ObjectSaveException` naming it.
+**Graphs** (`ObjectRecordWriter.Graphs`) are written from a node set Resonite.Code lowered and laid out (`LaidOutGraph`: a `LayoutResult` and a reader of each node's payload as `NodeContent`). The writer never lowers or lays out. A graph block becomes a slot named for it, holding one slot per node at the layout's position. On each node slot:
+- the node is a component of its binding type;
+- a data input is a reference to the node it reads, or to the output member it names when the node has several;
+- an impulse output is a reference to the node it fires;
+- a drive keeps its target on a `FieldDriveBase<T>+Proxy` or `ReferenceDrive<T>+Proxy` component beside the node;
+- a global port points at a `GlobalReference<T>` beside the node.
+
+This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecordEngineTests` holds the two equal and watches the written graph run. The record's feature flags, copied from the save profile, include `ProtoFlux`, so the engine does not run its legacy converter on it.
+
+Nothing is left out silently. What version 1 cannot save stops the save with `ObjectSaveException` naming it: a graph with no node set, a node with several operations, a list port, an `external`, a reference into a structure, a member kind without a writer.
 
 ## Sources
 

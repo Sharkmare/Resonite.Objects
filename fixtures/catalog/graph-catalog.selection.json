@@ -1,0 +1,5 @@
+{
+ "components": ["ValueField<T>", "ReferenceField<T>"],
+ "nodes": ["ValueInput<T>", "ValueAdd<T>", "ColorXToHSV", "ValueFieldDrive<T>", "ReferenceDrive<T>", "FireOnTrue", "If", "ElementSource<T>"],
+ "types": ["float", "bool", "colorX", "Slot"]
+}

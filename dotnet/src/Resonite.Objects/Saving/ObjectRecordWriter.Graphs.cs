@@ -1,0 +1,229 @@
+using Resonite.Assets.DataTrees;
+using Resonite.Code.Catalogs;
+using Resonite.Code.Checking;
+using Resonite.Code.Layout;
+using Resonite.Code.Syntax;
+
+namespace Resonite.Objects.Saving;
+
+// A graph is saved the way Slot.SaveObject saves one built in the world (GraphRecordEngineTests holds the engine to it):
+// a slot named for the graph holding one slot per node at its layout position, each node a component of its binding
+// type. A data input is a reference to the node it reads (the node itself when it is read whole, else the output
+// member it names); an impulse output is a reference to the node it fires. A drive's target lives on a proxy
+// component beside the drive node, and a global port on a GlobalReference component beside its node.
+public sealed partial class ObjectRecordWriter
+{
+    private const string WholeOutput = "*";
+    private const string GlobalReferenceType = "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalReference";
+
+    // The proxy type each drive family keeps its target on: FieldDriveBase<T>.Proxy, ReferenceDrive<T>.Proxy. Written by
+    // hand because Resonite.Code's catalog generator lists the nested Proxy as a type of its own with no type parameter
+    // (its Drive member is of type T); once the catalog keeps the outer type's parameter, read these from the catalog.
+    private static readonly IReadOnlyDictionary<string, string> DriveProxies = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["ValueFieldDrive"] = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.FieldDriveBase",
+        ["ObjectFieldDrive"] = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.FieldDriveBase",
+        ["ReferenceDrive"] = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive",
+    };
+
+    private DataTreeDictionary WriteGraph(GraphDeclaration declaration, LaidOutGraph laidOut)
+    {
+        var graph = laidOut.Layout.Graph;
+        var nodes = new Dictionary<string, (FluxNode Node, CatalogNode Definition, object Owner)>(StringComparer.Ordinal);
+        foreach (var node in graph.Nodes)
+        {
+            var type = NodeTypeName(node.Type);
+            var definition = _catalog.FindNode(type.Name, type.Arguments.Count)
+                ?? throw new ObjectSaveException($"graph {declaration.Name}: node {node.Id} is a {node.Type}, which the catalog has no node for");
+            if (!nodes.TryAdd(node.Id, (node, definition, node)))
+                throw new ObjectSaveException($"graph {declaration.Name}: two nodes have the id {node.Id}");
+        }
+
+        var memberValues = new Dictionary<string, List<(string Member, DataTreeNode Value)>>(StringComparer.Ordinal);
+        void Set(string nodeId, string member, DataTreeNode value)
+        {
+            if (!memberValues.TryGetValue(nodeId, out var values))
+                memberValues[nodeId] = values = [];
+            if (values.Any(written => written.Member == member))
+                throw new ObjectSaveException($"graph {declaration.Name}: node {nodeId} has two values for {member}");
+            values.Add((member, value));
+        }
+
+        foreach (var wire in graph.Reads)
+        {
+            var (_, targetDefinition, _) = Node(nodes, declaration, wire.Target);
+            var (source, sourceDefinition, sourceOwner) = Node(nodes, declaration, wire.Source);
+            if (wire.Shape == InputShape.ListElement)
+                throw new ObjectSaveException($"graph {declaration.Name}: {wire.Target}.{wire.TargetPort} is a list port, which version 1 does not save");
+            if (!targetDefinition.Inputs.ContainsKey(wire.TargetPort) && !targetDefinition.References.ContainsKey(wire.TargetPort))
+                throw new ObjectSaveException($"graph {declaration.Name}: {targetDefinition.Name} has no input {wire.TargetPort}");
+            string output = wire.SourceOutput ?? WholeOutput;
+            if (wire.Shape == InputShape.Input && !sourceDefinition.Outputs.ContainsKey(output))
+                throw new ObjectSaveException($"graph {declaration.Name}: {sourceDefinition.Name} has no output {output}");
+            string sourceId = wire.Shape == InputShape.Reference || output == WholeOutput ? IdOf(sourceOwner) : MemberIdOf(source, output);
+            Set(wire.Target, wire.TargetPort, new DataTreeValue(sourceId));
+        }
+
+        foreach (var wire in graph.Impulses)
+        {
+            var (_, sourceDefinition, _) = Node(nodes, declaration, wire.Source);
+            var (_, targetDefinition, targetOwner) = Node(nodes, declaration, wire.Target);
+            if (wire.ListElement)
+                throw new ObjectSaveException($"graph {declaration.Name}: {wire.Source}.{wire.SourcePort} is a list port, which version 1 does not save");
+            if (!sourceDefinition.ImpulseOutputs.Contains(wire.SourcePort))
+                throw new ObjectSaveException($"graph {declaration.Name}: {sourceDefinition.Name} has no impulse output {wire.SourcePort}");
+            // ImpulseWire names no operation, so only the node's own one can be fired; one of several is the member's id.
+            if (!targetDefinition.Operations.SequenceEqual([WholeOutput]))
+                throw new ObjectSaveException($"graph {declaration.Name}: {targetDefinition.Name} has the operations {string.Join(", ", targetDefinition.Operations)}, and the wire from {wire.Source}.{wire.SourcePort} does not say which it fires");
+            Set(wire.Source, wire.SourcePort, new DataTreeValue(IdOf(targetOwner)));
+        }
+
+        var graphSlot = new DataTreeDictionary();
+        graphSlot.Add("ID", new DataTreeValue(NewId()));
+        graphSlot.Add("Components", Field(NewId(), new DataTreeList()));
+        AddSlotFields(graphSlot, declaration.Name, DefaultPosition);
+        graphSlot.Add("ParentReference", new DataTreeValue(NewId()));
+        var children = new DataTreeList();
+        foreach (var node in graph.Nodes)
+        {
+            var (_, definition, owner) = nodes[node.Id];
+            if (!laidOut.Layout.Positions.TryGetValue(node.Id, out var position))
+                throw new ObjectSaveException($"graph {declaration.Name}: the layout gives node {node.Id} no position");
+            var content = laidOut.Content(node);
+            bool drives = DriveProxies.ContainsKey(definition.Name.Split('<')[0]);
+            if (content.DriveTarget is not null != drives)
+                throw new ObjectSaveException(drives
+                    ? $"graph {declaration.Name}: drive node {node.Id} names no field to drive"
+                    : $"graph {declaration.Name}: node {node.Id} is a {definition.Name}, which drives nothing, and is given a field to drive");
+
+            var components = new DataTreeList();
+            var nodeData = new DataTreeDictionary();
+            nodeData.Add("ID", new DataTreeValue(IdOf(owner)));
+            foreach (var (member, value) in memberValues.GetValueOrDefault(node.Id) ?? [])
+                AddNodeMember(nodeData, owner, member, value);
+            var companions = new List<DataTreeDictionary>();
+            foreach (var (member, value) in content.Members)
+                AddNodeMember(nodeData, owner, member, NodeMemberValue(declaration, node, value, companions));
+            _componentData[owner] = nodeData;
+            components.Add(ComponentEntry(NodeTypeIndex(node.Type, definition), nodeData));
+            if (content.DriveTarget is { } target)
+                components.Add(DriveProxy(node, definition, owner, target));
+            foreach (var companion in companions)
+                components.Add(companion);
+
+            var nodeSlot = new DataTreeDictionary();
+            nodeSlot.Add("ID", new DataTreeValue(NewId()));
+            nodeSlot.Add("Components", Field(NewId(), components));
+            AddSlotFields(nodeSlot, node.Name ?? FluxGraph.Family(node.Type), [position.X, position.Y, position.Z]);
+            nodeSlot.Add("ParentReference", new DataTreeValue(NewId()));
+            nodeSlot.Add("Children", new DataTreeList());
+            children.Add(nodeSlot);
+        }
+
+        graphSlot.Add("Children", children);
+        return graphSlot;
+    }
+
+    private static readonly double[] DefaultPosition = [0, 0, 0];
+
+    private static (FluxNode Node, CatalogNode Definition, object Owner) Node(
+        Dictionary<string, (FluxNode Node, CatalogNode Definition, object Owner)> nodes, GraphDeclaration declaration, string id) =>
+        nodes.TryGetValue(id, out var node) ? node : throw new ObjectSaveException($"graph {declaration.Name}: a wire names the node {id}, which the graph does not hold");
+
+    private void AddNodeMember(DataTreeDictionary data, object owner, string member, DataTreeNode value)
+    {
+        if (data.TryGet(member, out _))
+            throw new ObjectSaveException($"node member {member} is both wired and given a value");
+        data.Add(member, Field(MemberIdOf(owner, member), value));
+        _writtenMembers.Add((owner, member));
+    }
+
+    private DataTreeNode NodeMemberValue(GraphDeclaration declaration, FluxNode node, NodeValue value, List<DataTreeDictionary> companions)
+    {
+        switch (value)
+        {
+            case LiteralNodeValue literal:
+                return ValueEncoder.Encode(literal.Value, literal.Type, _catalog);
+            case ElementNodeValue element:
+                return ReferenceValue(element.Reference);
+            case GlobalNodeValue global:
+                var data = new DataTreeDictionary();
+                string id = NewId();
+                data.Add("ID", new DataTreeValue(id));
+                data.Add("Reference", Field(NewId(), ReferenceValue(global.Reference)));
+                companions.Add(ComponentEntry(TypeIndex($"{GlobalReferenceType}<{EncodeTypeArgument(NodeTypeName(global.Type))}>", 0), data));
+                return new DataTreeValue(id);
+            default:
+                throw new ObjectSaveException($"graph {declaration.Name}: node {node.Id} has a value of a kind version 1 does not save");
+        }
+    }
+
+    // ProtoFluxEngineProxy: Node is the drive node. Path, the node path inside nested groups, is left at its empty default.
+    private DataTreeDictionary DriveProxy(FluxNode node, CatalogNode definition, object owner, ReferenceExpression target)
+    {
+        var type = NodeTypeName(node.Type);
+        string proxy = DriveProxies[definition.Name.Split('<')[0]];
+        var data = new DataTreeDictionary();
+        data.Add("ID", new DataTreeValue(NewId()));
+        data.Add("Node", Field(NewId(), new DataTreeValue(IdOf(owner))));
+        data.Add("Drive", Field(NewId(), ReferenceValue(target)));
+        return ComponentEntry(TypeIndex($"{proxy}<{string.Join(",", type.Arguments.Select(EncodeTypeArgument))}>+Proxy", 0), data);
+    }
+
+    private int NodeTypeIndex(string shortType, CatalogNode definition)
+    {
+        var type = NodeTypeName(shortType);
+        string encoded = type.Arguments.Count == 0
+            ? definition.Encoded
+            : $"{definition.Encoded}<{string.Join(",", type.Arguments.Select(EncodeTypeArgument))}>";
+        return TypeIndex(encoded, 0);
+    }
+
+    private static DataTreeDictionary ComponentEntry(int typeIndex, DataTreeDictionary data)
+    {
+        var entry = new DataTreeDictionary();
+        entry.Add("Type", new DataTreeValue(typeIndex));
+        entry.Add("Data", data);
+        return entry;
+    }
+
+    // The short type FluxGraph carries, ValueInput<colorX> or ValueAdd<float>, as a type name.
+    internal static TypeName NodeTypeName(string text)
+    {
+        int position = 0;
+        var type = ParseType(text, ref position);
+        if (position != text.Length)
+            throw new ObjectSaveException($"the node type {text} does not read as a type name");
+        return type;
+    }
+
+    private static TypeName ParseType(string text, ref int position)
+    {
+        int start = position;
+        while (position < text.Length && (char.IsLetterOrDigit(text[position]) || text[position] is '_' or '.'))
+            position++;
+        if (position == start)
+            throw new ObjectSaveException($"the node type {text} does not read as a type name");
+        string name = text[start..position];
+        var arguments = new List<TypeName>();
+        if (position < text.Length && text[position] == '<')
+        {
+            do
+            {
+                position++;
+                while (position < text.Length && text[position] == ' ')
+                    position++;
+                arguments.Add(ParseType(text, ref position));
+            }
+            while (position < text.Length && text[position] == ',');
+            if (position >= text.Length || text[position] != '>')
+                throw new ObjectSaveException($"the node type {text} does not read as a type name");
+            position++;
+        }
+
+        bool nullable = position < text.Length && text[position] == '?';
+        if (nullable)
+            position++;
+        return new TypeName(name, arguments, nullable, new SourcePosition(1, 1));
+    }
+}

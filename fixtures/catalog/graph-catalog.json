@@ -1,0 +1,239 @@
+{
+ "format": "resonite-code-catalog",
+ "formatVersion": 1,
+ "engineVersion": "2026.12.15.39",
+ "componentBase": {
+  "members": {
+   "persistent": {
+    "kind": "field",
+    "type": "bool",
+    "nonPersistent": true
+   },
+   "UpdateOrder": {
+    "kind": "field",
+    "type": "int"
+   },
+   "Enabled": {
+    "kind": "field",
+    "type": "bool"
+   }
+  }
+ },
+ "components": {
+  "ValueField<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ValueField",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "IValueSource",
+    "IValueSource<T>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "ReferenceField<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ReferenceField",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "IReferenceSource",
+    "IReferenceSource<T>"
+   ],
+   "members": {
+    "Reference": {
+     "kind": "reference",
+     "target": "T"
+    }
+   },
+   "complete": true
+  }
+ },
+ "nodes": {
+  "ValueInput<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueInput",
+   "typeParameters": [
+    "T"
+   ],
+   "overload": "Core.Input",
+   "outputs": {
+    "*": "T"
+   },
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    }
+   }
+  },
+  "ValueAdd<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.ValueAdd",
+   "typeParameters": [
+    "T"
+   ],
+   "overload": "Core.Operators.Add",
+   "typeConstraints": {
+    "T": "unmanaged"
+   },
+   "validTypes": [
+    "byte",
+    "ushort",
+    "uint",
+    "ulong",
+    "sbyte",
+    "short",
+    "int",
+    "long",
+    "float",
+    "double",
+    "decimal",
+    "uint2",
+    "ulong2",
+    "int2",
+    "long2",
+    "float2",
+    "double2",
+    "uint3",
+    "ulong3",
+    "int3",
+    "long3",
+    "float3",
+    "double3",
+    "uint4",
+    "ulong4",
+    "int4",
+    "long4",
+    "float4",
+    "double4",
+    "float2x2",
+    "double2x2",
+    "float3x3",
+    "double3x3",
+    "float4x4",
+    "double4x4",
+    "floatQ",
+    "doubleQ",
+    "TimeSpan",
+    "color",
+    "colorX",
+    "color32"
+   ],
+   "inputs": {
+    "A": "T",
+    "B": "T"
+   },
+   "outputs": {
+    "*": "T"
+   }
+  },
+  "ColorXToHSV": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Color.ColorXToHSV",
+   "inputs": {
+    "C": "colorX"
+   },
+   "outputs": {
+    "H": "float",
+    "S": "float",
+    "V": "float"
+   }
+  },
+  "ValueFieldDrive<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ValueFieldDrive",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "unmanaged"
+   },
+   "inputs": {
+    "Value": "T"
+   }
+  },
+  "ReferenceDrive<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "class"
+   },
+   "inputs": {
+    "Target": "T"
+   }
+  },
+  "FireOnTrue": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions.FireOnTrue",
+   "inputs": {
+    "OnlyForUser": "User",
+    "Condition": "bool"
+   },
+   "impulseOutputs": [
+    "OnChanged"
+   ],
+   "fires": {
+    "by": "change",
+    "runner": "OnlyForUser"
+   }
+  },
+  "If": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.If",
+   "inputs": {
+    "Condition": "bool"
+   },
+   "operations": [
+    "*"
+   ],
+   "impulseOutputs": [
+    "OnTrue",
+    "OnFalse"
+   ]
+  },
+  "ElementSource<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ElementSource",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "class"
+   },
+   "references": {
+    "Source": "T"
+   },
+   "outputs": {
+    "*": "T"
+   }
+  }
+ },
+ "types": {
+  "Slot": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Slot"
+  },
+  "User": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.User"
+  },
+  "bool": {
+   "kind": "value",
+   "encoded": "bool"
+  },
+  "colorX": {
+   "kind": "value",
+   "encoded": "colorX"
+  },
+  "float": {
+   "kind": "value",
+   "encoded": "float"
+  },
+  "int": {
+   "kind": "value",
+   "encoded": "int"
+  }
+ }
+}

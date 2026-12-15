@@ -20,9 +20,10 @@
     <ProjectReference Include="..\..\src\Resonite.Objects\Resonite.Objects.csproj" />
     <Compile Include="..\Resonite.Objects.Tests\SaveTestSupport.cs" Link="SaveTestSupport.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfFixtures.cs" Link="GltfFixtures.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\GraphFixtures.cs" Link="GraphFixtures.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(HasEngine)' == 'true'">
-    <EngineAssembly Include="FrooxEngine;FrooxEngine.Store;Elements.Core;Elements.Data;Elements.Assets;Renderite.Shared;Awwdio;SkyFrost.Base;SkyFrost.Base.Models" />
+    <EngineAssembly Include="FrooxEngine;FrooxEngine.Store;ProtoFlux.Core;ProtoFlux.Nodes.Core;ProtoFlux.Nodes.FrooxEngine;ProtoFluxBindings;Elements.Core;Elements.Data;Elements.Assets;Renderite.Shared;Awwdio;SkyFrost.Base;SkyFrost.Base.Models" />
     <Reference Include="@(EngineAssembly)" HintPath="$(EngineDir)\%(Identity).dll" Private="false" />
     <AssemblyMetadata Include="EngineDir" Value="$(EngineDir)" />
   </ItemGroup>

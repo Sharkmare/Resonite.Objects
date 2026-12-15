@@ -2,6 +2,7 @@ using Resonite.Assets.DataTrees;
 using Resonite.Assets.Packages;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Saving;
 
@@ -26,13 +27,15 @@ public static class ObjectSaver
     };
 
     // Checks the text and, when it has no error, builds the record of the object named (or the only object).
-    public static SaveOutcome Build(string source, Catalog catalog, SaveProfile profile, string? objectName = null)
+    // LowerGraphs gives each graph of the checked object its node set as Resonite.Code lowered and laid it out.
+    public static SaveOutcome Build(string source, Catalog catalog, SaveProfile profile, string? objectName = null,
+        Func<ObjectModel, IReadOnlyDictionary<GraphDeclaration, LaidOutGraph>>? lowerGraphs = null)
     {
         var check = Checker.Check(source, catalog);
         if (check.HasErrors)
             return new SaveOutcome(check, null);
         var model = PickObject(check, objectName);
-        return new SaveOutcome(check, ObjectRecordWriter.Write(model, catalog, profile));
+        return new SaveOutcome(check, ObjectRecordWriter.Write(model, catalog, profile, lowerGraphs?.Invoke(model)));
     }
 
     public static void Write(DataTreeDictionary tree, string objectName, string path)
