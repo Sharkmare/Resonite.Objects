@@ -5,6 +5,8 @@ Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a 
 
 ## Unreleased
 
+- Layered animation: override layers with masks and weights (bb3b147)
+- Resonite.Assets to the pushed a82af09 (0f86f76)
 - Write CHANGELOG.md from the commit history, and check it on main (ea8f4c5)
 - Resonite.Code to the pushed 55807cf (a55daa1)
 - Save ProtoFlux graphs from a node set Resonite.Code lowered and laid out (58bf5e6)
