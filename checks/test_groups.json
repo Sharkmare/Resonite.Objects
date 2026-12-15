@@ -7,7 +7,8 @@
     "external/*/checks/**"
   ],
   "must_be_run": [
-    "dotnet/tests/*/*.csproj"
+    "dotnet/tests/*/*.csproj",
+    "checks/tests/test_*.py"
   ],
   "must_be_watched": [
     "dotnet/src/**/*.cs"
@@ -56,6 +57,51 @@
           "dotnet",
           "test",
           "{root}/dotnet/tests/Resonite.Objects.EngineTests/Resonite.Objects.EngineTests.csproj"
+        ]
+      ]
+    },
+    {
+      "id": "changelog",
+      "watch": [
+        "CHANGELOG.md",
+        "checks/changelog.py",
+        "checks/tests/**"
+      ],
+      "run": [
+        [
+          "{python}",
+          "{root}/checks/tests/test_changelog.py"
+        ],
+        [
+          "{python}",
+          "{root}/checks/changelog.py",
+          "--check"
+        ]
+      ],
+      "sabotage": [
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_changelog.py",
+          "--mutation",
+          "check-accepts-anything"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_changelog.py",
+          "--mutation",
+          "drop-commit"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_changelog.py",
+          "--mutation",
+          "ignore-skip"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_changelog.py",
+          "--mutation",
+          "oldest-first"
         ]
       ]
     }
