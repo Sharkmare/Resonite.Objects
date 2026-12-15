@@ -4,6 +4,8 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Resonite.Code dd463cd: tabs, dropdowns, radiant controls and stripe and tube points (3e32b16)
+- Resonite.Assets 281ebe3: package meshes in the engine's own LZ4 bytes (7431a04)
 - Tests: the bone corpus baseline reports as skipped without a corpus, instead of passing empty (7c8db5d)
 - CI: build and test on every push (ee39e60)
 - Comments: one sentence that says why, no headers, no stacks, no wrapped prose (d3ab8be)
