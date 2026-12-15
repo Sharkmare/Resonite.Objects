@@ -1,3 +1,5 @@
+![Exonite: Resonite.Objects](docs/brand/exonite-banner.png)
+
 # Resonite.Objects
 
 Author complete Resonite objects as text and save them as files the engine loads. An object is written in [Resonite Code](https://github.com/Sharkmare/Resonite.Code), checked against a catalog of the engine, and saved as a ResonitePackage or a BRSON record with [Resonite.Assets](https://github.com/Sharkmare/Resonite.Assets).
