@@ -8,6 +8,7 @@
 | `dotnet/src/Resonite.Objects/Import/Gltf` | The glTF package writer: one mesh of a glTF file as Resonite Code with its materials and textures, saved through the writer above with the mesh and images as package assets. |
 | `dotnet/src/Resonite.Objects/AnimationLayers` | Layered animation: a rig, a base clip and override layers with masks and weights, checked as a whole, written as Resonite Code of components only and saved with each clip as an AnimX package asset. |
 | `dotnet/src/Resonite.Objects/Uix` | UIX from a JSON spec: the spec read and refused by name, a twin of the engine's `UIBuilder` adding slots and components to a tree, written as Resonite Code and saved through the writer. |
+| `dotnet/src/Resonite.Objects/Particles` | PhotonDust particle effects: the model, the rules, the text writer, the reader from a checked object, the soft dot sprite and the presets. |
 | `dotnet/src/Resonite.Objects/Reading` | The reader: a saved record to Resonite Code, and the comparison that holds the text's own save to the record. |
 | `dotnet/src/Resonite.Objects/Hands` | Finger curl fitting: a skinned glTF avatar posed as `HandPoser` poses it, each finger's contact with the palm and the rest of the hand measured, and the curl each finger can close to without clipping. |
 | `dotnet/src/Resonite.Objects/Text` | Literals and names written as Resonite Code text, each parsing back to what it was written from. |
@@ -22,6 +23,7 @@
 | `fixtures/catalog/gltf-package-catalog.json` | The components, members and enums the glTF package writer uses, read from the decompile and held to the installed engine by `GltfCatalogEngineTests`. |
 | `fixtures/images/` | Image fixtures with the values each stores (`images.json`), written by `make_images.py`: PNGs byte by byte, 16-bit included, and a JPEG through Pillow. |
 | `fixtures/catalog/animation-layers-catalog.json` | The components a layered animation uses, held to the installed engine by `AnimationCatalogEngineTests`. |
+| `fixtures/catalog/particle-catalog.json` | Every PhotonDust component but the legacy converters, with UnlitMaterial and StaticTexture2D, taken from the catalog Resonite.Code's generator writes for the tested build and held to the installed engine by `ParticleEngineTests`. |
 | `fixtures/engine/saved-layout.json` | Key order of a record the engine saved. |
 | `examples/` | Objects that must save. |
 
@@ -44,6 +46,14 @@ A `Uri` is stored as `@` and its text and a string starting with `@` gets a seco
 **UIX** (`UixObjectWriter`) also runs before step 1. `UixSpec` reads the spec and collects every problem; `UixWriter` walks the elements through `UiBuilder`, the twin of `FrooxEngine.UIX.UIBuilder` with its style state in `UiStyle`, and `UiTreeText` writes the tree as Resonite Code for the same check and writer. See [docs/uix.md](docs/uix.md).
 
 The decompiled types each rule rests on (`Animator`, `LinearRotationMapper`, `LinearMapper3D`, `SyncPlayback`) are named in [docs/animation-layers.md](docs/animation-layers.md).
+
+**Particle effects** (`ParticleEffectWriter`) also run before step 1:
+- `ParticleRules` refuses an effect that would draw or simulate less than it says. Each rule names the PhotonDust type it comes from: a native module's `InitDependencyModule` and `AllowMultipleInstances`, the forces that return from `SimulateChunk` without a simulator, `ParticleSystem`'s capacity.
+- Each image part's package URL is computed from its bytes.
+- `ParticleEffectText` writes the effect in `ParticleSystemHelper`'s layout.
+- The text is checked and saved like any other object, and the images are written into the package beside it.
+
+`ParticleEffectReader` runs the other way on a checked object. A value is held as the literal `RecordReader.Literal` writes, so a preset and its read-back compare as text.
 
 **Reading** (`RecordReader`) is the writer run backwards, against the same catalog:
 - every saved id is indexed to the slot, component, member or list item it names;
@@ -112,3 +122,11 @@ The bone mapper is held to generated neutral humanoids (`NeutralSkeletons`): nam
 `Hands` is held to analytic answers and to the engine. The unit tests build a neutral hand of closed boxes (no real avatar is in this repository): a finger folded under the palm sinks to the depth the box sizes give and crosses on the faces that pass through it, the flat hand touches nothing, turning every bone's rest frame leaves every contact the same, and a finger crossing the palm when flat is a control failure. The hand is also written as a skinned GLB with morph targets and read back through `GltfSkinnedAvatar` and the `finger-curls` command: same bones, same skin, the blend shape weights applied, the command's limits equal to the library's. `HandPoserEngineTests` builds that hand as slots, drives it with the engine's own `HandPoser` and `FingerPoseLerp`, and holds every finger bone's rotation to `HandPoserModel` within 0.01 degrees, on straight and turned rest frames; it also holds the extracted presets to the engine's `FingerPosePresets`. `checks/mutate_finger_contacts.py` breaks the crossing test, the inside test, the depth surface, the measured segments, the clear rule, the control, the glTF mirror, the blend shape weights and the poser's compensation one at a time, and fails unless the tests catch every break.
 
 Outside this repository the fitter was held to Blender on 60 real avatars (6094 finger steps): every palm crossing count equal, every depth within 0.00024 mm. On the three avatars whose recorded in-engine skinning used the same mesh as the file, the offline pose matches the engine's vertices within 0.0013 mm.
+`ParticleEngineTests` loads every particle preset. For each one:
+- the comparison above;
+- the wiring the model says;
+- every value the preset sets, as the engine holds it;
+- none of them equal to a new component's value;
+- particles alive after 60 frames of the engine's own simulation.
+
+It also reads the rules' module tables and defaults from the engine's types, so a table that drifts from the engine fails. Rendering is a live check here too.

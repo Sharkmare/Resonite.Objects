@@ -91,6 +91,14 @@ public sealed partial class RecordReader
     /// <summary>The record's object as Resonite Code. Throws <see cref="RecordReadException"/> with every reason it cannot.</summary>
     public static string Read(DataTreeDictionary record, Catalog catalog) => new RecordReader(catalog).ReadRecord(record);
 
+    /// <summary>One value as the literal <see cref="Read"/> writes, so a written and a read-back value compare as text.</summary>
+    public static string Literal(Code.Syntax.Expression value, string typeName, Catalog catalog)
+    {
+        var reader = new RecordReader(catalog);
+        string text = reader.Value(Saving.ValueEncoder.Encode(value, typeName, catalog), typeName, "the value");
+        return reader._reasons.Count == 0 ? text : throw new RecordReadException(reader._reasons);
+    }
+
     private string ReadRecord(DataTreeDictionary record)
     {
         _types = record.TryGet("Types", out var types) && types is DataTreeList typeList

@@ -38,9 +38,10 @@
     <Compile Include="..\Resonite.Objects.Tests\UixFixtures.cs" Link="UixFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\NeutralSkeletons.cs" Link="NeutralSkeletons.cs" />
     <Compile Include="..\Resonite.Objects.Tests\Hands\NeutralHand.cs" Link="Hands\NeutralHand.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\ParticleFixtures.cs" Link="ParticleFixtures.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(HasEngine)' == 'true'">
-    <EngineAssembly Include="FrooxEngine;FrooxEngine.Store;ProtoFlux.Core;ProtoFlux.Nodes.Core;ProtoFlux.Nodes.FrooxEngine;ProtoFluxBindings;Elements.Core;Elements.Data;Elements.Assets;Renderite.Shared;Awwdio;SkyFrost.Base;SkyFrost.Base.Models" />
+    <EngineAssembly Include="FrooxEngine;PhotonDust;FrooxEngine.Store;ProtoFlux.Core;ProtoFlux.Nodes.Core;ProtoFlux.Nodes.FrooxEngine;ProtoFluxBindings;Elements.Core;Elements.Data;Elements.Assets;Renderite.Shared;Awwdio;SkyFrost.Base;SkyFrost.Base.Models" />
     <Reference Include="@(EngineAssembly)" HintPath="$(EngineDir)\%(Identity).dll" Private="false" />
     <AssemblyMetadata Include="EngineDir" Value="$(EngineDir)" />
   </ItemGroup>

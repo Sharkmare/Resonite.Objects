@@ -139,6 +139,40 @@ A finger curled by the engine's `HandPoser` closes by the same angles on every a
 A finger whose tip already crosses the palm in the flat hand is reported as a control failure: the rig or the mesh is wrong, and no limit measured against that hand can be trusted.
 
 Exit codes: 0 every finger clear at its limit, 1 a finger still clips or a control failed, 2 misuse.
+## Particle effects
+
+`resonite-objects particles PRESET --out OUT(.resonitepackage|.brson) --profile PROFILE.json [--catalog CATALOG.json] [--text OUT.rcode]`
+
+`resonite-objects particles --list`
+
+A PhotonDust particle effect is a `ParticleEffect` (`Resonite.Objects.Particles`):
+- the `ParticleSystem`'s own members;
+- its `ParticleStyle`, with the renderer and the modules in execution order;
+- the emitters, each on a slot of its own, since a shaped emitter takes its transform from its slot;
+- the parts they use: materials, and textures with an image the package carries.
+
+Each component is a catalog type name and the members it sets, held as the Resonite Code literals the reader writes. A member left out keeps the value a new component has. The wiring (`Style`, `Renderer`, `Modules`, each emitter's `System`) is the shape of the model, so an effect cannot be written without it.
+
+The writer lays the effect out the way the engine's own `ParticleSystemHelper` does (Initializers, Simulators, Emitters, Assets), writes it as Resonite Code, and saves it through the checker like any other object. Before it writes anything it refuses an effect that would draw or simulate less than it says. Each refusal has an id (`ParticleRules`):
+
+| Rule | Refused when |
+|---|---|
+| `needs-position-simulator` | a speed initializer, force, drag or `OrientByVelocity` has no `PositionSimulatorModule` beside it: the engine skips its work |
+| `needs-rotation-simulator` | an angular initializer, force or drag has no `RotationSimulatorModule` |
+| `single-instance-twice` | a module the engine runs once (`PositionSimulatorModule`, `RotationSimulatorModule`, `PivotModule`, `OrientByVelocity`, `OrientAtPoint`) is listed twice |
+| `draws-without-material` | a renderer or trails module has no material |
+| `missing-part` | a member points at a part the effect does not have |
+| `sheet-offset-overruns` | a `TextureSheetAnimator` starts at a random frame and also cycles, which runs past the last tile |
+| `emits-nothing` | the effect has no emitter, or an emitter has no rate and no burst |
+| `capacity-short` | the emitters keep more particles alive than `MaxParticleCount` (rate times the longest lifetime, plus bursts) |
+
+Two initializers of one kind are written with the warning `initializers-multiply`, since their values multiply.
+
+The presets are `fire`, `smoke`, `sparks`, `magic`, `dust` and `trails`. Each draws billboards with an `UnlitMaterial` that samples a soft round dot, drawn from a formula and written into the package as a PNG. A BRSON record carries no assets, so it takes only an effect without an image.
+
+`ParticleEffectReader` reads a checked object back into a `ParticleEffect`. It finds the system and follows its wiring wherever the components sit, so it reads the engine helper's one-slot layout as well as the writer's. A member kind the model does not hold yet is refused by name: a structure (`SimulationSpace`, a force's `OverrideForceSpace`, a sub-emitter's `Parameters`, `ColorListInitializer.Colors`), or an array (the gradient modules' keys). The Resonite Code writer refuses those kinds too, so an effect cannot use them yet.
+
+[fixtures/catalog/particle-catalog.json](fixtures/catalog/particle-catalog.json) holds every PhotonDust component of the tested build, except the legacy converters that upgrade old worlds, plus the material and texture the presets use.
 
 ## Layout
 
@@ -149,7 +183,7 @@ Exit codes: 0 every finger clear at its limit, 1 a finger still clips or a contr
 | `external/Resonite.Code` | submodule: the language, its parser and checker, the test catalog |
 | `fixtures/profiles/` | save profiles: engine version and feature flags |
 | `fixtures/images/` | images the decoder tests read, and the script that writes them |
-| `fixtures/catalog/` | the catalogs of the components a glTF package and a layered animation use, held to the engine by the engine tests; the catalogs of the nodes the graph tests use and of the components the member kind and playback tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
+| `fixtures/catalog/` | the catalogs of the components a glTF package, a layered animation and a particle effect use, held to the engine by the engine tests; the catalogs of the nodes the graph tests use and of the components the member kind and playback tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
 | `docs/` | module documentation: [layered animation](docs/animation-layers.md), [UIX](docs/uix.md) |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
 | `fixtures/uix/` | UIX specs the UI tests write |
@@ -174,7 +208,12 @@ The unit tests save every example and the test objects, read each container back
 
 The reader is held to the same round trip in the unit tests and in the engine. The engine loads an original package and the package saved from its read-back text, saves each loaded object, and the two saves may differ only in their ids.
 
-The engine tests (`dotnet/tests/Resonite.Objects.EngineTests`) load every example package in the installed engine's own `World`, offline: no renderer, network, cloud session or audio device. After frames run they hold what the engine built to the record (slot tree, component types in order, every reference on the element it names) and read values the running engine holds, such as a `ValueCopy` that has copied. For each import finding a glTF package avoids, they load the package written from that finding's Resonite.Assets fixture and read the component the engine built, once following the file and once with the finding left at the engine default; the two must differ. A layered animation is imported with its clips, posed by clip time and layer weight, and every bone is held to the blend computed from the clips. They prove what the engine loads, not how it renders. They are compiled against and loaded from the install's `Headless` folder (`RESONITE_DIR`, default the Steam install); without one each reports Skipped. The UIX font test loads Poppins from `fixtures/fonts`; `RESONITE_FONT_DIR` overrides that folder. Nothing of the engine is copied into this repository or beside the tests.
+The engine tests (`dotnet/tests/Resonite.Objects.EngineTests`) load every example package in the installed engine's own `World`, offline: no renderer, network, cloud session or audio device. After frames run they hold what the engine built to the record (slot tree, component types in order, every reference on the element it names) and read values the running engine holds, such as a `ValueCopy` that has copied. For each import finding a glTF package avoids, they load the package written from that finding's Resonite.Assets fixture and read the component the engine built, once following the file and once with the finding left at the engine default; the two must differ. A layered animation is imported with its clips, posed by clip time and layer weight, and every bone is held to the blend computed from the clips. Each particle preset is loaded too. The engine must:
+- build the preset's wiring and hold every value it sets;
+- hold none of those values at what a new component already has;
+- have particles alive after 60 frames, no more than the capacity rule allows for.
+
+The particle rules' module tables and defaults are held to the engine's own types. These tests prove what the engine loads and simulates, not how it renders. They are compiled against and loaded from the install's `Headless` folder (`RESONITE_DIR`, default the Steam install); without one each reports Skipped. The UIX font test loads Poppins from `fixtures/fonts`; `RESONITE_FONT_DIR` overrides that folder. Nothing of the engine is copied into this repository or beside the tests.
 
 ## License
 

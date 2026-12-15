@@ -3,6 +3,7 @@ using Resonite.Code.Checking;
 using Resonite.Objects.AnimationLayers;
 using Resonite.Objects.Avatars.BoneMapping;
 using Resonite.Objects.Import.Gltf;
+using Resonite.Objects.Particles;
 using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
 using Resonite.Objects.Uix;
@@ -30,6 +31,9 @@ public static class Program
           resonite-objects map-bones SKELETON.json [SKELETON.json ...] [--out FILE | --out-dir DIR]
                                 [--evidence both|names|structure] [--proportions FILE.json] [--trace]
         {FingerCommands.Usage}
+          resonite-objects particles PRESET --out OUT(.resonitepackage|.brson) --profile PROFILE.json
+                                [--catalog CATALOG.json] [--text OUT.rcode]
+          resonite-objects particles --list
 
         save   checks the file and saves its object (or the one --object names) as a ResonitePackage or a
                BRSON record. PROFILE.json is the engine version and feature flags the record is written for;
@@ -56,6 +60,9 @@ public static class Program
                weighed, to measure each kind; --proportions replaces the body proportions the structure
                costs use (BodyProportions JSON). Exit 0: every skeleton is a biped; 1: one is not; 2: misuse.
         {FingerCommands.Help}
+        particles  writes a preset particle effect (--list names them) as a ResonitePackage, or as a BRSON
+               record when it uses no image. --text writes the object as Resonite Code too. Exit 0: written;
+               1: refused by a particle rule or does not check; 2: misuse.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -80,6 +87,7 @@ public static class Program
                 "map-bones" => RunMapBones(arguments[1..], output),
                 "finger-curls" => FingerCommands.RunFingerCurls(arguments[1..], output),
                 "finger-crossings" => FingerCommands.RunFingerCrossings(arguments[1..], output),
+                "particles" => RunParticles(arguments[1..], output),
                 _ => throw new UsageException($"unknown command {arguments[0]}"),
             };
         }
@@ -89,7 +97,7 @@ public static class Program
             errors.WriteLine(Usage);
             return Misuse;
         }
-        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or RecordReadException or LayerStackException or UixSpecException)
+        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or RecordReadException or LayerStackException or UixSpecException or ParticleEffectException)
         {
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return FoundErrors;
@@ -316,6 +324,60 @@ public static class Program
             output.Write(readBack.Text);
         else
             File.WriteAllText(outPath, readBack.Text);
+        return Saved;
+    }
+
+    private static int RunParticles(string[] arguments, TextWriter output)
+    {
+        string? preset = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
+        bool list = false;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                case "--profile": profilePath = Value(arguments, ref index); break;
+                case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case "--text": textPath = Value(arguments, ref index); break;
+                case "--list": list = true; break;
+                case var option when option.StartsWith("--", StringComparison.Ordinal):
+                    throw new UsageException($"unknown option {option}");
+                default:
+                    if (preset is not null)
+                        throw new UsageException("particles takes one preset");
+                    preset = arguments[index];
+                    break;
+            }
+        }
+
+        if (list)
+        {
+            foreach (string name in ParticlePresets.All.Keys)
+                output.WriteLine(name);
+            return Saved;
+        }
+        if (preset is null || outPath is null || profilePath is null)
+            throw new UsageException("particles needs a preset, --out and --profile");
+        if (!ParticlePresets.All.TryGetValue(preset, out var make))
+            throw new UsageException($"no preset {preset}; the presets are {string.Join(", ", ParticlePresets.All.Keys)}");
+        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
+        if (string.IsNullOrEmpty(catalogPath))
+            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+        try
+        {
+            ObjectSaver.FormatFor(outPath);
+        }
+        catch (ObjectSaveException exception)
+        {
+            throw new UsageException(exception.Message);
+        }
+
+        var result = ParticleEffectWriter.Write(make(), outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath));
+        foreach (var warning in result.Warnings)
+            output.WriteLine($"{preset}: warning: {warning}");
+        if (textPath is not null)
+            File.WriteAllText(textPath, result.Text);
+        output.WriteLine($"wrote {outPath}");
         return Saved;
     }
 

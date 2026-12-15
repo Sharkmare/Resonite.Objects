@@ -1,0 +1,3493 @@
+{
+ "format": "resonite-code-catalog",
+ "formatVersion": 1,
+ "engineVersion": "2026.12.15.39",
+ "note": "A subset of the catalog Resonite.Code's catalog generator writes from the installed build: every PhotonDust component except the legacy converters that upgrade old worlds, plus UnlitMaterial and StaticTexture2D, and the types their members use. ParticleEngineTests holds every entry to the installed engine.",
+ "types": {
+  "AngleMultiplier": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.ParticleLightsModule+AngleMultiplier",
+   "values": [
+    "None",
+    "SizeX",
+    "SizeY",
+    "SizeZ",
+    "SizeAverage",
+    "SizeXY_Average"
+   ]
+  },
+  "BillboardAlignment": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.BillboardAlignment",
+   "values": [
+    "View",
+    "Facing",
+    "Local",
+    "Global",
+    "Direction"
+   ]
+  },
+  "BlendMode": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.BlendMode",
+   "values": [
+    "Opaque",
+    "Cutout",
+    "Alpha",
+    "Transparent",
+    "Additive",
+    "Multiply"
+   ]
+  },
+  "BoxEmitterDirection": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.BoxEmitterDirection",
+   "values": [
+    "Fixed",
+    "ClosestFaceNormal"
+   ]
+  },
+  "CircleEmitterAlignment": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.CircleEmitterAlignment",
+   "values": [
+    "XY",
+    "XZ",
+    "YZ"
+   ]
+  },
+  "CircleEmitterDirection": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.CircleEmitterDirection",
+   "values": [
+    "RadialUniform",
+    "RadialProportional",
+    "Fixed",
+    "FixedProportional",
+    "FixedReversedProportional"
+   ]
+  },
+  "ColorProfile": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.ColorProfile",
+   "values": [
+    "Linear",
+    "sRGB",
+    "sRGBAlpha"
+   ]
+  },
+  "ConeEmitterDirection": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.ConeEmitterDirection",
+   "values": [
+    "Fixed",
+    "RadialUniform"
+   ]
+  },
+  "CylinderEmitterCapsDirection": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.CylinderEmitterCapsDirection",
+   "values": [
+    "Fixed",
+    "RadialUniform",
+    "Facing"
+   ]
+  },
+  "CylinderEmitterDirection": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.CylinderEmitterDirection",
+   "values": [
+    "Fixed",
+    "CircleUniform",
+    "RadialUniform"
+   ]
+  },
+  "DirectionTransformMode": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.DirectionTransformMode",
+   "values": [
+    "AsVector",
+    "AsDirectionWithOriginalMagnitude",
+    "AsUnitDirection",
+    "AsTargetSpaceVector"
+   ]
+  },
+  "Filtering": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.Filtering",
+   "values": [
+    "Bilinear",
+    "Box",
+    "Lanczos3"
+   ]
+  },
+  "ForceMode": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.ForceMode",
+   "values": [
+    "Additive",
+    "MaintainSpeed",
+    "AlterDirection",
+    "OverrideVelocity",
+    "OverrideDirection"
+   ]
+  },
+  "IParticleRenderer": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.IParticleRenderer"
+  },
+  "IParticleSystemSubsystem": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.IParticleSystemSubsystem"
+  },
+  "ITexture2D": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.ITexture2D"
+  },
+  "Light": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Light"
+  },
+  "LineEmitterDirection": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.LineEmitterDirection",
+   "values": [
+    "LineAligned",
+    "Fixed"
+   ]
+  },
+  "MaskTextureMode": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.MaskTextureMode",
+   "values": [
+    "MultiplyAlpha",
+    "AlphaClip"
+   ]
+  },
+  "Material": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Material"
+  },
+  "Mesh": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Mesh"
+  },
+  "MeshAlignment": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.MeshAlignment",
+   "values": [
+    "View",
+    "Facing",
+    "Local",
+    "Global"
+   ]
+  },
+  "MeshEmissionSource": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.MeshEmissionSource",
+   "values": [
+    "Vertices",
+    "Edges",
+    "Faces"
+   ]
+  },
+  "MeshEmitterDirection": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.MeshEmitterDirection",
+   "values": [
+    "LocalSpace",
+    "TangentSpace"
+   ]
+  },
+  "MotionVectorMode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.MotionVectorMode",
+   "values": [
+    "Camera",
+    "Object",
+    "NoMotion"
+   ]
+  },
+  "ParticleFollowerDistribution": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.ParticleFollowerDistribution",
+   "values": [
+    "Regular",
+    "Random"
+   ]
+  },
+  "ParticleStyle": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleStyle"
+  },
+  "ParticleSystem": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleSystem"
+  },
+  "RadialForceMode": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.RadialForceMode",
+   "values": [
+    "InverseSquared",
+    "InverseLinear",
+    "Squared",
+    "Linear",
+    "Constant"
+   ]
+  },
+  "Rect": {
+   "kind": "value",
+   "encoded": "Rect"
+  },
+  "ScaleMultiplierMode": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.ScaleMultiplierMode",
+   "values": [
+    "AtEmission",
+    "Continuous"
+   ]
+  },
+  "Shader": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Shader"
+  },
+  "Sidedness": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.Sidedness",
+   "values": [
+    "Auto",
+    "Front",
+    "Back",
+    "Double"
+   ]
+  },
+  "SkinnedMeshRenderer": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.SkinnedMeshRenderer"
+  },
+  "SphereEmitterDirection": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.SphereEmitterDirection",
+   "values": [
+    "RadialUniform",
+    "RadialProportional",
+    "Forced"
+   ]
+  },
+  "Texture2D": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Texture2D"
+  },
+  "Texture3D": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Texture3D"
+  },
+  "TextureCompression": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.TextureCompression",
+   "values": [
+    "RawRGBA",
+    "RawRGBAHalf",
+    "BC1_Crunched",
+    "BC3_Crunched",
+    "BC3nm_Crunched",
+    "BC1_Crunched_Non_Perceptual",
+    "BC3_Crunched_Non_Perceptual",
+    "BC1_LZMA",
+    "BC3_LZMA",
+    "BC3nm_LZMA",
+    "BC4_LZMA",
+    "BC6H_LZMA",
+    "BC7_LZMA",
+    "ETC2_RGB_Crunched",
+    "ETC2_RGBA8_Crunched",
+    "ETC2_RGB_LZMA",
+    "ETC2_RGBA8_LZMA",
+    "ASTC_4x4_LZMA",
+    "ASTC_5x5_LZMA",
+    "ASTC_6x6_LZMA",
+    "ASTC_8x8_LZMA",
+    "ASTC_10x10_LZMA",
+    "ASTC_12x12_LZMA"
+   ]
+  },
+  "TextureFilterMode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.TextureFilterMode",
+   "values": [
+    "Point",
+    "Bilinear",
+    "Trilinear",
+    "Anisotropic"
+   ]
+  },
+  "TextureSheetAnimationType": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.TextureSheetAnimationType",
+   "values": [
+    "WholeSheet",
+    "SingleRow",
+    "RandomTile"
+   ]
+  },
+  "TextureWrapMode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.TextureWrapMode",
+   "values": [
+    "Repeat",
+    "Clamp",
+    "Mirror",
+    "MirrorOnce"
+   ]
+  },
+  "TimeSplitMode": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.TimeSplitMode",
+   "values": [
+    "TimeSinceFirstParticle",
+    "TimeSinceLastParticle"
+   ]
+  },
+  "TrailParticleInheritance": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.TrailParticleInheritance",
+   "values": [
+    "None",
+    "StartingValue",
+    "Continuous",
+    "ContinuousWholeTrail"
+   ]
+  },
+  "TrailTextureMode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.TrailTextureMode",
+   "values": [
+    "Stretch",
+    "Tile",
+    "DistributePerSegment",
+    "RepeatPerSegment"
+   ]
+  },
+  "UniformSizeMode": {
+   "kind": "enum",
+   "encoded": "[PhotonDust]PhotonDust.UniformSizeMode",
+   "values": [
+    "X",
+    "Y",
+    "Z",
+    "XY_Avg",
+    "XY_Max",
+    "XY_Min",
+    "XY_Sum",
+    "XZ_Avg",
+    "XZ_Max",
+    "XZ_Min",
+    "XZ_Sum",
+    "YZ_Avg",
+    "YZ_Max",
+    "YZ_Min",
+    "YZ_Sum",
+    "XYZ_Avg",
+    "XYZ_Max",
+    "XYZ_Min",
+    "XYZ_Sum"
+   ]
+  },
+  "Uri": {
+   "kind": "value",
+   "encoded": "Uri"
+  },
+  "WrapMode": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.WrapMode",
+   "values": [
+    "Clamp",
+    "Repeat"
+   ]
+  },
+  "ZWrite": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.ZWrite",
+   "values": [
+    "Auto",
+    "Off",
+    "On"
+   ]
+  },
+  "bool": {
+   "kind": "value",
+   "encoded": "bool"
+  },
+  "bool3": {
+   "kind": "value",
+   "encoded": "bool3"
+  },
+  "colorX": {
+   "kind": "value",
+   "encoded": "colorX"
+  },
+  "float": {
+   "kind": "value",
+   "encoded": "float"
+  },
+  "float2": {
+   "kind": "value",
+   "encoded": "float2"
+  },
+  "float3": {
+   "kind": "value",
+   "encoded": "float3"
+  },
+  "float3x3": {
+   "kind": "value",
+   "encoded": "float3x3"
+  },
+  "floatQ": {
+   "kind": "value",
+   "encoded": "floatQ"
+  },
+  "int": {
+   "kind": "value",
+   "encoded": "int"
+  },
+  "int2": {
+   "kind": "value",
+   "encoded": "int2"
+  }
+ },
+ "componentBase": {
+  "members": {
+   "persistent": {
+    "kind": "field",
+    "type": "bool",
+    "nonPersistent": true
+   },
+   "UpdateOrder": {
+    "kind": "field",
+    "type": "int"
+   },
+   "Enabled": {
+    "kind": "field",
+    "type": "bool"
+   }
+  }
+ },
+ "components": {
+  "AlphaOverLifetimeLinearGradient": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AlphaOverLifetimeLinearGradient",
+   "implements": [
+    "ICustomInspector",
+    "IParticleSystemModule<AlphaOverLifetimeGradient>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<AlphaOverLifetimeGradient>"
+   ],
+   "members": {
+    "AlphaOverLifetime": {
+     "kind": "array",
+     "type": "LinearKey<float>"
+    }
+   },
+   "complete": true
+  },
+  "AngularVelocity3DConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AngularVelocity3DConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<AngularVelocity3DConstantInitializer,float3>",
+    "IParticleSystemModule<AngularVelocity3DConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<AngularVelocity3DConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "AngularVelocity3DRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AngularVelocity3DRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<AngularVelocity3DRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<AngularVelocity3DRangeInitializer>",
+    "RangeValueInitializer<AngularVelocity3DRangeInitializer,float3>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "AngularVelocityConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AngularVelocityConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<AngularVelocityConstantInitializer,float>",
+    "IParticleSystemModule<AngularVelocityConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<AngularVelocityConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "AngularVelocityDrag": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AngularVelocityDrag",
+   "implements": [
+    "IParticleSystemModule<AngularVelocityDrag>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<AngularVelocityDrag>"
+   ],
+   "members": {
+    "Drag": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "AngularVelocityRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AngularVelocityRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<AngularVelocityRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<AngularVelocityRangeInitializer>",
+    "RangeValueInitializer<AngularVelocityRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "BillboardParticleRenderer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.BillboardParticleRenderer",
+   "implements": [
+    "IParticleRenderer",
+    "ParticleRenderer<BillboardRenderData>"
+   ],
+   "members": {
+    "Material": {
+     "kind": "reference",
+     "target": "IAssetProvider<Material>"
+    },
+    "Alignment": {
+     "kind": "field",
+     "type": "BillboardAlignment"
+    },
+    "MinBillboardScreenSize": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxBillboardScreenSize": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MotionVectorMode": {
+     "kind": "field",
+     "type": "MotionVectorMode"
+    }
+   },
+   "complete": true
+  },
+  "BoxEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.BoxEmitter",
+   "version": 1,
+   "implements": [
+    "IParticleSystemEmitter<BoxEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleEmitter",
+    "ParticleEmitter<BoxEmitter>",
+    "TransformableEmitter<BoxEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Size": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "EmitFromShell": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectionMode": {
+     "kind": "field",
+     "type": "BoxEmitterDirection"
+    },
+    "Direction": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "DirectionTransformMode": {
+     "kind": "field",
+     "type": "DirectionTransformMode"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "DirectionPostTransform": {
+     "kind": "field",
+     "type": "float3x3"
+    },
+    "Color0": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Color1": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Color2": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Color3": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Color4": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Color5": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Color6": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Color7": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "CircleEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.CircleEmitter",
+   "version": 1,
+   "implements": [
+    "IParticleSystemEmitter<CircleEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleEmitter",
+    "ParticleEmitter<CircleEmitter>",
+    "TransformableEmitter<CircleEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Radius": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Scale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "EmitFromShell": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "CircleAlignment": {
+     "kind": "field",
+     "type": "CircleEmitterAlignment"
+    },
+    "DirectionMode": {
+     "kind": "field",
+     "type": "CircleEmitterDirection"
+    },
+    "Direction": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "DirectionTransformMode": {
+     "kind": "field",
+     "type": "DirectionTransformMode"
+    },
+    "DirectionPostTransform": {
+     "kind": "field",
+     "type": "float3x3"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "ColorByOrientationDirection": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByOrientationDirection",
+   "implements": [
+    "IParticleSystemModule<ColorByOrientationDirection>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByOrientationDirection>"
+   ],
+   "members": {
+    "ReferenceDirection": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "AlignedColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "OrthogonalColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "OppositeColor": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "ColorByOrientationDirectionSH1": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByOrientationDirectionSH1",
+   "implements": [
+    "IParticleSystemModule<ColorByOrientationDirectionSH1>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByOrientationDirectionSH1>"
+   ],
+   "members": {
+    "SH": {
+     "kind": "field",
+     "type": "SphericalHarmonicsL1<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorByOrientationDirectionSH2": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByOrientationDirectionSH2",
+   "implements": [
+    "IParticleSystemModule<ColorByOrientationDirectionSH2>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByOrientationDirectionSH2>"
+   ],
+   "members": {
+    "SH": {
+     "kind": "field",
+     "type": "SphericalHarmonicsL2<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorByOrientationDirectionSH3": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByOrientationDirectionSH3",
+   "implements": [
+    "IParticleSystemModule<ColorByOrientationDirectionSH3>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByOrientationDirectionSH3>"
+   ],
+   "members": {
+    "SH": {
+     "kind": "field",
+     "type": "SphericalHarmonicsL3<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorByOrientationDirectionSH4": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByOrientationDirectionSH4",
+   "implements": [
+    "IParticleSystemModule<ColorByOrientationDirectionSH4>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByOrientationDirectionSH4>"
+   ],
+   "members": {
+    "SH": {
+     "kind": "field",
+     "type": "SphericalHarmonicsL4<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorBySpeedMinMax": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorBySpeedMinMax",
+   "implements": [
+    "IParticleSystemModule<ColorBySpeedMinMax>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorBySpeedMinMax>"
+   ],
+   "members": {
+    "MinSpeed": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxSpeed": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MinColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "MaxColor": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "ColorBySpeedMinMaxHSV": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorBySpeedMinMaxHSV",
+   "implements": [
+    "IParticleSystemModule<ColorBySpeedMinMaxHSV>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorBySpeedMinMaxHSV>"
+   ],
+   "members": {
+    "MinSpeed": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxSpeed": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MinHue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxHue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MinSaturation": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxSaturation": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "ColorBySpeedTexture": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorBySpeedTexture",
+   "implements": [
+    "IParticleSystemModule<ColorBySpeedTexture>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorBySpeedTexture>"
+   ],
+   "members": {
+    "MinSpeed": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxSpeed": {
+     "kind": "field",
+     "type": "float"
+    },
+    "U_WrapMode": {
+     "kind": "field",
+     "type": "WrapMode"
+    },
+    "Texture": {
+     "kind": "reference",
+     "target": "IAssetProvider<Texture2D>"
+    }
+   },
+   "complete": true
+  },
+  "ColorByThreadDiagnosticModule": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByThreadDiagnosticModule",
+   "implements": [
+    "IParticleSystemModule<ColorByThreadDiagnosticModule>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByThreadDiagnosticModule>"
+   ],
+   "members": {},
+   "complete": true
+  },
+  "ColorByVelocityDirection": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByVelocityDirection",
+   "implements": [
+    "IParticleSystemModule<ColorByVelocityDirection>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByVelocityDirection>"
+   ],
+   "members": {
+    "ReferenceDirection": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "AlignedColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "OrthogonalColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "OppositeColor": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "ColorByVelocityDirectionSH1": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByVelocityDirectionSH1",
+   "implements": [
+    "IParticleSystemModule<ColorByVelocityDirectionSH1>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByVelocityDirectionSH1>"
+   ],
+   "members": {
+    "SH": {
+     "kind": "field",
+     "type": "SphericalHarmonicsL1<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorByVelocityDirectionSH2": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByVelocityDirectionSH2",
+   "implements": [
+    "IParticleSystemModule<ColorByVelocityDirectionSH2>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByVelocityDirectionSH2>"
+   ],
+   "members": {
+    "SH": {
+     "kind": "field",
+     "type": "SphericalHarmonicsL2<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorByVelocityDirectionSH3": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByVelocityDirectionSH3",
+   "implements": [
+    "IParticleSystemModule<ColorByVelocityDirectionSH3>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByVelocityDirectionSH3>"
+   ],
+   "members": {
+    "SH": {
+     "kind": "field",
+     "type": "SphericalHarmonicsL3<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorByVelocityDirectionSH4": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorByVelocityDirectionSH4",
+   "implements": [
+    "IParticleSystemModule<ColorByVelocityDirectionSH4>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorByVelocityDirectionSH4>"
+   ],
+   "members": {
+    "SH": {
+     "kind": "field",
+     "type": "SphericalHarmonicsL4<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<ColorConstantInitializer,colorX>",
+    "IParticleSystemModule<ColorConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "ColorFromTexture3D": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorFromTexture3D",
+   "implements": [
+    "IParticleSystemModule<ColorFromTexture3D>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorFromTexture3D>"
+   ],
+   "members": {
+    "Texture3D": {
+     "kind": "reference",
+     "target": "IAssetProvider<Texture3D>"
+    },
+    "Scale": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Offset": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "ColorHSV_OverLifetimeStartEnd": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorHSV_OverLifetimeStartEnd",
+   "implements": [
+    "IParticleSystemModule<ColorHSV_OverLifetimeStartEnd>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorHSV_OverLifetimeStartEnd>"
+   ],
+   "members": {
+    "StartHue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "StartSaturation": {
+     "kind": "field",
+     "type": "float"
+    },
+    "StartValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "EndHue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "EndSaturation": {
+     "kind": "field",
+     "type": "float"
+    },
+    "EndValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "ColorHSV_RangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorHSV_RangeInitializer",
+   "implements": [
+    "IParticleSystemModule<ColorHSV_RangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorHSV_RangeInitializer>"
+   ],
+   "members": {
+    "HueMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "HueMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "SaturationMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "SaturationMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "ValueMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "ValueMax": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "ColorListInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorListInitializer",
+   "implements": [
+    "IParticleSystemModule<ColorListInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorListInitializer>"
+   ],
+   "members": {
+    "Colors": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "ColorOverLifetimeLinearGradient": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorOverLifetimeLinearGradient",
+   "implements": [
+    "ICustomInspector",
+    "IParticleSystemModule<ColorOverLifetimeGradient>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorOverLifetimeGradient>"
+   ],
+   "members": {
+    "ColorOverLifetime": {
+     "kind": "array",
+     "type": "LinearKey<colorX>"
+    }
+   },
+   "complete": true
+  },
+  "ColorOverLifetimeStartEnd": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorOverLifetimeStartEnd",
+   "implements": [
+    "IParticleSystemModule<ColorOverLifetimeStartEnd>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorOverLifetimeStartEnd>"
+   ],
+   "members": {
+    "StartColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "EndColor": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "ColorOverLifetimeTexture": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorOverLifetimeTexture",
+   "implements": [
+    "IParticleSystemModule<ColorOverLifetimeTexture>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorOverLifetimeTexture>"
+   ],
+   "members": {
+    "Texture": {
+     "kind": "reference",
+     "target": "IAssetProvider<Texture2D>"
+    }
+   },
+   "complete": true
+  },
+  "ColorRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<ColorRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorRangeInitializer>",
+    "RangeValueInitializer<ColorRangeInitializer,colorX>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "ConeEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ConeEmitter",
+   "version": 2,
+   "implements": [
+    "IParticleSystemEmitter<ConeEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleEmitter",
+    "ParticleEmitter<ConeEmitter>",
+    "TransformableEmitter<ConeEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "BaseRadius": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Height": {
+     "kind": "field",
+     "type": "float"
+    },
+    "EmitFromShell": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectionMode": {
+     "kind": "field",
+     "type": "ConeEmitterDirection"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Direction": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "DirectionTransformMode": {
+     "kind": "field",
+     "type": "DirectionTransformMode"
+    },
+    "RelativeDirectionReferencePoint": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "DirectionPostTransform": {
+     "kind": "field",
+     "type": "float3x3"
+    }
+   },
+   "complete": true
+  },
+  "ConstantAngularVelocityForce": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ConstantAngularVelocityForce",
+   "implements": [
+    "IParticleSystemModule<ConstantAngularVelocityForce>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ConstantAngularVelocityForce>"
+   ],
+   "members": {
+    "Force": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "CylinderEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.CylinderEmitter",
+   "version": 1,
+   "implements": [
+    "IParticleSystemEmitter<CylinderEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleEmitter",
+    "ParticleEmitter<CylinderEmitter>",
+    "TransformableEmitter<CylinderEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Radius": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Height": {
+     "kind": "field",
+     "type": "float"
+    },
+    "EmitFromShell": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ExcludeCaps": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectionMode": {
+     "kind": "field",
+     "type": "CylinderEmitterDirection"
+    },
+    "CapsDirectionMode": {
+     "kind": "field",
+     "type": "CylinderEmitterCapsDirection"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Direction": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "DirectionTransformMode": {
+     "kind": "field",
+     "type": "DirectionTransformMode"
+    },
+    "DirectionPostTransform": {
+     "kind": "field",
+     "type": "float3x3"
+    }
+   },
+   "complete": true
+  },
+  "DebugQuadMeshRenderer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.DebugQuadMeshRenderer",
+   "implements": [
+    "IParticleRenderer",
+    "ParticleRenderer<QuadMeshRenderData>"
+   ],
+   "members": {
+    "Material": {
+     "kind": "reference",
+     "target": "IAssetProvider<Material>"
+    }
+   },
+   "complete": true
+  },
+  "GravityForce": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.GravityForce",
+   "implements": [
+    "IParticleSystemModule<LinearForce>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<LinearForce>"
+   ],
+   "members": {
+    "Gravity": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OverrideForceSpace": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "LifetimeConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.LifetimeConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<LifetimeConstantInitializer,float>",
+    "IParticleSystemModule<LifetimeConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<LifetimeConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "LifetimeRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.LifetimeRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<LifetimeRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<LifetimeRangeInitializer>",
+    "RangeValueInitializer<LifetimeRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "LineEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.LineEmitter",
+   "version": 1,
+   "implements": [
+    "IParticleSystemEmitter<LineEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleEmitter",
+    "ParticleEmitter<LineEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Point0": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Point1": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Color0": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Color1": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "DirectionMode": {
+     "kind": "field",
+     "type": "LineEmitterDirection"
+    },
+    "Direction0": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Direction1": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "UpDirection": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "DirectionPostTransform": {
+     "kind": "field",
+     "type": "float3x3"
+    }
+   },
+   "complete": true
+  },
+  "LinearForce": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.LinearForce",
+   "implements": [
+    "IParticleSystemModule<LinearForce>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<LinearForce>"
+   ],
+   "members": {
+    "Force": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "OverrideForceSpace": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "MeshEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.MeshEmitter",
+   "version": 2,
+   "implements": [
+    "IParticleSystemEmitter<MeshEmitter>",
+    "IParticleSystemSubsystem",
+    "MeshEmitterBase<MeshEmitter>",
+    "ParticleEmitter",
+    "ParticleEmitter<MeshEmitter>",
+    "TransformableEmitter<MeshEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "EmitFrom": {
+     "kind": "field",
+     "type": "MeshEmissionSource"
+    },
+    "UseVertexColors": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UniformDistribution": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectionMode": {
+     "kind": "field",
+     "type": "MeshEmitterDirection"
+    },
+    "Direction": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "ColorTexture": {
+     "kind": "reference",
+     "target": "IAssetProvider<Texture2D>"
+    },
+    "WrapMode": {
+     "kind": "field",
+     "type": "WrapMode"
+    },
+    "UVOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "UVScale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "ClipRect": {
+     "kind": "field",
+     "type": "Rect?"
+    },
+    "Mesh": {
+     "kind": "reference",
+     "target": "IAssetProvider<Mesh>"
+    }
+   },
+   "complete": true
+  },
+  "MeshParticleRenderer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.MeshParticleRenderer",
+   "implements": [
+    "IParticleRenderer",
+    "ParticleRenderer<MeshRenderData>"
+   ],
+   "members": {
+    "Material": {
+     "kind": "reference",
+     "target": "IAssetProvider<Material>"
+    },
+    "Mesh": {
+     "kind": "reference",
+     "target": "IAssetProvider<Mesh>"
+    },
+    "Alignment": {
+     "kind": "field",
+     "type": "MeshAlignment"
+    }
+   },
+   "complete": true
+  },
+  "NullParticleRenderer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.NullParticleRenderer",
+   "implements": [
+    "IParticleRenderer",
+    "ParticleRenderer<NullRenderData>"
+   ],
+   "members": {},
+   "complete": true
+  },
+  "OrientAtPoint": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.OrientAtPoint",
+   "implements": [
+    "IParticleSystemModule<OrientAtPoint>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<OrientAtPoint>"
+   ],
+   "members": {
+    "PointSpace": {
+     "kind": "struct"
+    },
+    "TargetPoint": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Up": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "OrientByVelocity": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.OrientByVelocity",
+   "implements": [
+    "IParticleSystemModule<OrientByVelocity>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<OrientByVelocity>"
+   ],
+   "members": {
+    "Up": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "MinimumVelocity": {
+     "kind": "field",
+     "type": "float"
+    },
+    "VelocityTransitionRange": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "OriginRadialForce": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.OriginRadialForce",
+   "implements": [
+    "IParticleSystemModule<OriginRadialForce>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<OriginRadialForce>",
+    "RadialForceBase<OriginRadialForce>"
+   ],
+   "members": {
+    "Force": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Mode": {
+     "kind": "field",
+     "type": "RadialForceMode"
+    },
+    "MinDistance": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxDistance": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MinForce": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxForce": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OverrideForceSpace": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "ParticleBirthSubEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleBirthSubEmitter",
+   "implements": [
+    "IParticleSystemModule<ParticleBirthSubEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ParticleBirthSubEmitter>"
+   ],
+   "members": {
+    "EmitMin": {
+     "kind": "field",
+     "type": "int"
+    },
+    "EmitMax": {
+     "kind": "field",
+     "type": "int"
+    },
+    "Parameters": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "ParticleDeathSubEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleDeathSubEmitter",
+   "implements": [
+    "IParticleSystemModule<ParticleDeathSubEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ParticleDeathSubEmitter>"
+   ],
+   "members": {
+    "EmitMin": {
+     "kind": "field",
+     "type": "int"
+    },
+    "EmitMax": {
+     "kind": "field",
+     "type": "int"
+    },
+    "Parameters": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "ParticleLifetimeSubEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleLifetimeSubEmitter",
+   "implements": [
+    "IParticleSystemModule<ParticleLifetimeSubEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ParticleLifetimeSubEmitter>"
+   ],
+   "members": {
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Parameters": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "ParticleLightsModule": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleLightsModule",
+   "implements": [
+    "IParticleRenderer",
+    "IParticleSystemModule<ParticleLightsModule>",
+    "IParticleSystemSubsystem",
+    "ParticleRenderer<LightsRenderData>",
+    "ParticleSystemRendererModule<ParticleLightsModule,LightsRenderData>"
+   ],
+   "members": {
+    "TemplateLight": {
+     "kind": "reference",
+     "target": "Light"
+    },
+    "LightsRatio": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Distribution": {
+     "kind": "field",
+     "type": "ParticleFollowerDistribution"
+    },
+    "MaxLights": {
+     "kind": "field",
+     "type": "int"
+    },
+    "MultiplyColorByParticle": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MultiplyIntensityByAlpha": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MultiplyRangeBySize": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "AngleMultiplier": {
+     "kind": "field",
+     "type": "AngleMultiplier"
+    },
+    "RangeMultiplier": {
+     "kind": "field",
+     "type": "float"
+    },
+    "IntensityMultiplier": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "ParticleRibbonsModule": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleRibbonsModule",
+   "implements": [
+    "IParticleRenderer",
+    "IParticleSystemModule<ParticleRibbonsModule>",
+    "IParticleSystemSubsystem",
+    "ParticleRenderer<TrailsRenderData>",
+    "ParticleSystemRendererModule<ParticleRibbonsModule,TrailsRenderData>",
+    "TrailRendererModule<ParticleRibbonsModule>"
+   ],
+   "members": {
+    "Material": {
+     "kind": "reference",
+     "target": "IAssetProvider<Material>"
+    },
+    "TextureMode": {
+     "kind": "field",
+     "type": "TrailTextureMode"
+    },
+    "MotionVectorMode": {
+     "kind": "field",
+     "type": "MotionVectorMode"
+    },
+    "GenerateLightingData": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "RibbonPointRatio": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Distribution": {
+     "kind": "field",
+     "type": "ParticleFollowerDistribution"
+    },
+    "MaxRibbonPoints": {
+     "kind": "field",
+     "type": "int"
+    },
+    "InterweavedRibbonCount": {
+     "kind": "field",
+     "type": "int"
+    },
+    "UseParticleColor": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UseParticleSize": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ShuffleInterweavedRibbons": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "SizeInheritanceMode": {
+     "kind": "field",
+     "type": "UniformSizeMode"
+    }
+   },
+   "complete": true
+  },
+  "ParticleStyle": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleStyle",
+   "members": {
+    "Renderer": {
+     "kind": "reference",
+     "target": "IParticleRenderer"
+    },
+    "Modules": {
+     "kind": "referenceList",
+     "target": "IParticleSystemSubsystem"
+    },
+    "UseSystemLocalScale": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ParticleScaleMode": {
+     "kind": "field",
+     "type": "ScaleMultiplierMode"
+    },
+    "UseSystemLocalRotation": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true
+  },
+  "ParticleSystem": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleSystem",
+   "version": 1,
+   "implements": [
+    "ICustomInspector",
+    "IRenderable"
+   ],
+   "members": {
+    "MaxParticleCount": {
+     "kind": "field",
+     "type": "int"
+    },
+    "Style": {
+     "kind": "reference",
+     "target": "ParticleStyle"
+    },
+    "SimulationSpace": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "ParticleSystemMetadata": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleSystemMetadata",
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "ParticleCount": {
+     "kind": "computed"
+    },
+    "ParticlesFPS": {
+     "kind": "computed"
+    },
+    "LastSimulationTime": {
+     "kind": "computed"
+    },
+    "LastSubmissionTime": {
+     "kind": "computed"
+    },
+    "RenderDataReallocationCount": {
+     "kind": "computed"
+    },
+    "TrailCount": {
+     "kind": "computed"
+    },
+    "TrailCapacity": {
+     "kind": "computed"
+    },
+    "TrailPointCapacity": {
+     "kind": "computed"
+    },
+    "TrailsDataReallocationCount": {
+     "kind": "computed"
+    }
+   },
+   "complete": true
+  },
+  "ParticleTrailsModule": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ParticleTrailsModule",
+   "implements": [
+    "IParticleRenderer",
+    "IParticleSystemModule<ParticleTrailsModule>",
+    "IParticleSystemSubsystem",
+    "ParticleRenderer<TrailsRenderData>",
+    "ParticleSystemRendererModule<ParticleTrailsModule,TrailsRenderData>",
+    "TrailRendererModule<ParticleTrailsModule>"
+   ],
+   "members": {
+    "Material": {
+     "kind": "reference",
+     "target": "IAssetProvider<Material>"
+    },
+    "TextureMode": {
+     "kind": "field",
+     "type": "TrailTextureMode"
+    },
+    "MotionVectorMode": {
+     "kind": "field",
+     "type": "MotionVectorMode"
+    },
+    "GenerateLightingData": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "TrailsRatio": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Distribution": {
+     "kind": "field",
+     "type": "ParticleFollowerDistribution"
+    },
+    "MaxTrails": {
+     "kind": "field",
+     "type": "int"
+    },
+    "SimulationSpace": {
+     "kind": "struct"
+    },
+    "MinVertexDistance": {
+     "kind": "field",
+     "type": "float"
+    },
+    "TrailDiesWithParticle": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ParticleColorInheritance": {
+     "kind": "field",
+     "type": "TrailParticleInheritance"
+    },
+    "ParticleSizeInheritance": {
+     "kind": "field",
+     "type": "TrailParticleInheritance"
+    },
+    "SizeInheritanceMode": {
+     "kind": "field",
+     "type": "UniformSizeMode"
+    }
+   },
+   "complete": true
+  },
+  "PivotFromVelocityMagnitude": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.PivotFromVelocityMagnitude",
+   "implements": [
+    "IParticleSystemModule<PivotFromVelocityMagnitude>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<PivotFromVelocityMagnitude>"
+   ],
+   "members": {
+    "PivotBaseOffset": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "PivotClampMin": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "PivotClampMax": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "PivotModule": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.PivotModule",
+   "implements": [
+    "IParticleSystemModule<PivotModule>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<PivotModule>"
+   ],
+   "members": {},
+   "complete": true
+  },
+  "PointCloudParticleRenderer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.PointCloudParticleRenderer",
+   "implements": [
+    "IParticleRenderer",
+    "ParticleRenderer<PointCloudRenderData>"
+   ],
+   "members": {
+    "Material": {
+     "kind": "reference",
+     "target": "IAssetProvider<Material>"
+    }
+   },
+   "complete": true
+  },
+  "PointEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.PointEmitter",
+   "version": 1,
+   "implements": [
+    "IParticleSystemEmitter<PointEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleEmitter",
+    "ParticleEmitter<PointEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Direction": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Color": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "PositionSimulatorModule": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.PositionSimulatorModule",
+   "implements": [
+    "IParticleSystemModule<PositionSimulatorModule>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<PositionSimulatorModule>"
+   ],
+   "members": {
+    "Collisions": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "CollisionLifetimeLossRatio": {
+     "kind": "field",
+     "type": "float"
+    },
+    "CollisionBounceRatio": {
+     "kind": "field",
+     "type": "float"
+    },
+    "CollisionSubEmission": {
+     "kind": "struct"
+    }
+   },
+   "complete": true
+  },
+  "RadialForce": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RadialForce",
+   "version": 1,
+   "implements": [
+    "IParticleSystemModule<RadialForce>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RadialForce>",
+    "RadialForceBase<RadialForce>"
+   ],
+   "members": {
+    "Force": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Mode": {
+     "kind": "field",
+     "type": "RadialForceMode"
+    },
+    "MinDistance": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxDistance": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MinForce": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxForce": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OverrideForceSpace": {
+     "kind": "struct"
+    },
+    "Center": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "RibbonColorConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RibbonColorConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<RibbonColorConstantInitializer,colorX>",
+    "IParticleSystemModule<RibbonColorConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RibbonColorConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "RibbonColorRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RibbonColorRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<RibbonColorRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RibbonColorRangeInitializer>",
+    "RangeValueInitializer<RibbonColorRangeInitializer,colorX>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "RibbonFollowerColorConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RibbonFollowerColorConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<RibbonFollowerColorConstantInitializer,colorX>",
+    "IParticleSystemModule<RibbonFollowerColorConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RibbonFollowerColorConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "RibbonFollowerColorRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RibbonFollowerColorRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<RibbonFollowerColorRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RibbonFollowerColorRangeInitializer>",
+    "RangeValueInitializer<RibbonFollowerColorRangeInitializer,colorX>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "RibbonFollowerWidthConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RibbonFollowerWidthConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<RibbonFollowerWidthConstantInitializer,float>",
+    "IParticleSystemModule<RibbonFollowerWidthConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RibbonFollowerWidthConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "RibbonFollowerWidthRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RibbonFollowerWidthRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<RibbonFollowerWidthRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RibbonFollowerWidthRangeInitializer>",
+    "RangeValueInitializer<RibbonFollowerWidthRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "RibbonWidthConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RibbonWidthConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<RibbonWidthConstantInitializer,float>",
+    "IParticleSystemModule<RibbonWidthConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RibbonWidthConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "RibbonWidthRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RibbonWidthRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<RibbonWidthRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RibbonWidthRangeInitializer>",
+    "RangeValueInitializer<RibbonWidthRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "Rotation3DConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.Rotation3DConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<Rotation3DConstantInitializer,floatQ>",
+    "IParticleSystemModule<Rotation3DConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<Rotation3DConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "floatQ"
+    }
+   },
+   "complete": true
+  },
+  "Rotation3DEulerRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.Rotation3DEulerRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<Rotation3DEulerRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<Rotation3DEulerRangeInitializer>",
+    "RangeValueInitializer<Rotation3DEulerRangeInitializer,float3>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "RotationConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RotationConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<RotationConstantInitializer,float>",
+    "IParticleSystemModule<RotationConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RotationConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "RotationRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RotationRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<RotationRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RotationRangeInitializer>",
+    "RangeValueInitializer<RotationRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "RotationSimulatorModule": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.RotationSimulatorModule",
+   "implements": [
+    "IParticleSystemModule<RotationSimulatorModule>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<RotationSimulatorModule>"
+   ],
+   "members": {},
+   "complete": true
+  },
+  "SequenceRibbonSplitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SequenceRibbonSplitter",
+   "implements": [
+    "IParticleSystemModule<SequenceRibbonSplitter>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SequenceRibbonSplitter>"
+   ],
+   "members": {
+    "MinSequenceCount": {
+     "kind": "field",
+     "type": "int"
+    },
+    "MaxSequenceCount": {
+     "kind": "field",
+     "type": "int"
+    }
+   },
+   "complete": true
+  },
+  "SimplexTurbulentForce": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SimplexTurbulentForce",
+   "implements": [
+    "IParticleSystemModule<SimplexTurbulentForce>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SimplexTurbulentForce>"
+   ],
+   "members": {
+    "Mode": {
+     "kind": "field",
+     "type": "ForceMode"
+    },
+    "Strength": {
+     "kind": "field",
+     "type": "float"
+    },
+    "GlobalNoiseOffset": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Scale": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Offset": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "X_NoiseOffset": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Y_NoiseOffset": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Z_NoiseOffset": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "SizeConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SizeConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<SizeConstantInitializer,float3>",
+    "IParticleSystemModule<SizeConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SizeConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "SizeModifier": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SizeModifier",
+   "implements": [
+    "IParticleSystemModule<SizeModifier>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SizeModifier>"
+   ],
+   "members": {
+    "Multiplier": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Offset": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "SizeClampMin": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "SizeClampMax": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "SizeMultiplierByVelocity": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SizeMultiplierByVelocity",
+   "implements": [
+    "IParticleSystemModule<SizeMultiplierByVelocity>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SizeMultiplierByVelocity>"
+   ],
+   "members": {
+    "VelocityMultiplier": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "VelocityMask": {
+     "kind": "field",
+     "type": "bool3"
+    },
+    "MultiplierClampMin": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "MultiplierClampMax": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "ResultClampMin": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "ResultClampMax": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "SizeOffsetByVelocity": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SizeOffsetByVelocity",
+   "implements": [
+    "IParticleSystemModule<SizeOffsetByVelocity>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SizeOffsetByVelocity>"
+   ],
+   "members": {
+    "VelocityMultiplier": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "OffsetClampMin": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "OffsetClampMax": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "ResultClampMin": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "ResultClampMax": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "SizeOverLifetimeStartEnd": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SizeOverLifetimeStartEnd",
+   "implements": [
+    "IParticleSystemModule<SizeOverLifetimeStartEnd>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SizeOverLifetimeStartEnd>"
+   ],
+   "members": {
+    "StartSize": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "EndSize": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "SizeOverLifetimeTexture": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SizeOverLifetimeTexture",
+   "implements": [
+    "IParticleSystemModule<SizeOverLifetimeTexture>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SizeOverLifetimeTexture>"
+   ],
+   "members": {
+    "Texture": {
+     "kind": "reference",
+     "target": "IAssetProvider<Texture2D>"
+    }
+   },
+   "complete": true
+  },
+  "SizeRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SizeRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<SizeRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SizeRangeInitializer>",
+    "RangeValueInitializer<SizeRangeInitializer,float3>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "SizeSineMultiplier": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SizeSineMultiplier",
+   "implements": [
+    "IParticleSystemModule<SizeSineMultiplier>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SizeSineMultiplier>"
+   ],
+   "members": {
+    "Speed": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Offset": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "MinMultiplier": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "MaxMultiplier": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true
+  },
+  "SkinnedMeshEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SkinnedMeshEmitter",
+   "version": 2,
+   "implements": [
+    "IParticleSystemEmitter<SkinnedMeshEmitter>",
+    "IParticleSystemSubsystem",
+    "MeshEmitterBase<SkinnedMeshEmitter>",
+    "ParticleEmitter",
+    "ParticleEmitter<SkinnedMeshEmitter>",
+    "TransformableEmitter<SkinnedMeshEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "EmitFrom": {
+     "kind": "field",
+     "type": "MeshEmissionSource"
+    },
+    "UseVertexColors": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UniformDistribution": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectionMode": {
+     "kind": "field",
+     "type": "MeshEmitterDirection"
+    },
+    "Direction": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "ColorTexture": {
+     "kind": "reference",
+     "target": "IAssetProvider<Texture2D>"
+    },
+    "WrapMode": {
+     "kind": "field",
+     "type": "WrapMode"
+    },
+    "UVOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "UVScale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "ClipRect": {
+     "kind": "field",
+     "type": "Rect?"
+    },
+    "Skin": {
+     "kind": "reference",
+     "target": "SkinnedMeshRenderer"
+    }
+   },
+   "complete": true
+  },
+  "SpeedConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SpeedConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<SpeedConstantInitializer,float>",
+    "IParticleSystemModule<SpeedConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SpeedConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "SpeedRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SpeedRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<SpeedRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<SpeedRangeInitializer>",
+    "RangeValueInitializer<SpeedRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "SphereEmitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.SphereEmitter",
+   "version": 1,
+   "implements": [
+    "IParticleSystemEmitter<SphereEmitter>",
+    "IParticleSystemSubsystem",
+    "ParticleEmitter",
+    "ParticleEmitter<SphereEmitter>",
+    "TransformableEmitter<SphereEmitter>"
+   ],
+   "members": {
+    "System": {
+     "kind": "reference",
+     "target": "ParticleSystem"
+    },
+    "Rate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnActivatedMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BurstOnStart": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Radius": {
+     "kind": "field",
+     "type": "float"
+    },
+    "EmitFromShell": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectionMode": {
+     "kind": "field",
+     "type": "SphereEmitterDirection"
+    },
+    "RandomDirectionWeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "ForcedDirection": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "DirectionTransformMode": {
+     "kind": "field",
+     "type": "DirectionTransformMode"
+    },
+    "DirectionReferencePoint": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "DirectionPostTransform": {
+     "kind": "field",
+     "type": "float3x3"
+    }
+   },
+   "complete": true
+  },
+  "StaticTexture2D": {
+   "encoded": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+   "implements": [
+    "AssetProvider<Texture2D>",
+    "IAssetProvider",
+    "IAssetProvider<ITexture2D>",
+    "IAssetProvider<ITexture>",
+    "IAssetProvider<Texture2D>",
+    "IAssetRequester",
+    "ICustomInspector",
+    "IStaticAssetProvider",
+    "ITexture2DProvider",
+    "ITextureProvider",
+    "StaticAssetProvider<Texture2D,BitmapMetadata,Texture2DVariantDescriptor>",
+    "StaticTextureProvider<Texture2D,Bitmap2D,BitmapMetadata,Texture2DVariantDescriptor>"
+   ],
+   "members": {
+    "URL": {
+     "kind": "field",
+     "type": "Uri"
+    },
+    "FilterMode": {
+     "kind": "field",
+     "type": "TextureFilterMode?"
+    },
+    "AnisotropicLevel": {
+     "kind": "field",
+     "type": "int?"
+    },
+    "Uncompressed": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectLoad": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ForceExactVariant": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PreferredFormat": {
+     "kind": "field",
+     "type": "TextureCompression?"
+    },
+    "PreferredProfile": {
+     "kind": "field",
+     "type": "ColorProfile?"
+    },
+    "MipMapBias": {
+     "kind": "field",
+     "type": "float"
+    },
+    "IsNormalMap": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "WrapModeU": {
+     "kind": "field",
+     "type": "TextureWrapMode"
+    },
+    "WrapModeV": {
+     "kind": "field",
+     "type": "TextureWrapMode"
+    },
+    "PowerOfTwoAlignThreshold": {
+     "kind": "field",
+     "type": "float"
+    },
+    "CrunchCompressed": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MinSize": {
+     "kind": "field",
+     "type": "int?"
+    },
+    "MaxSize": {
+     "kind": "field",
+     "type": "int?"
+    },
+    "MipMaps": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "KeepOriginalMipMaps": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MipMapFilter": {
+     "kind": "field",
+     "type": "Filtering"
+    },
+    "Readable": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true
+  },
+  "Texture3D_Force": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.Texture3D_Force",
+   "implements": [
+    "IParticleSystemModule<Texture3D_Force>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<Texture3D_Force>"
+   ],
+   "members": {
+    "Texture3D": {
+     "kind": "reference",
+     "target": "IAssetProvider<Texture3D>"
+    },
+    "Mode": {
+     "kind": "field",
+     "type": "ForceMode"
+    },
+    "Strength": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Scale": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Offset": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "ColorBias": {
+     "kind": "field",
+     "type": "float"
+    },
+    "ColorScale": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "TextureSheetAnimator": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TextureSheetAnimator",
+   "implements": [
+    "IParticleSystemModule<TextureSheetAnimator>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TextureSheetAnimator>"
+   ],
+   "members": {
+    "TileGridSize": {
+     "kind": "field",
+     "type": "int2"
+    },
+    "AnimationCycleCount": {
+     "kind": "field",
+     "type": "float"
+    },
+    "AnimationType": {
+     "kind": "field",
+     "type": "TextureSheetAnimationType"
+    },
+    "RowIndex": {
+     "kind": "field",
+     "type": "int"
+    },
+    "UseRandomRow": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "StartWithRandomOffset": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true
+  },
+  "TimeProximityRibbonSplitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TimeProximityRibbonSplitter",
+   "implements": [
+    "IParticleSystemModule<TimeProximityRibbonSplitter>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TimeProximityRibbonSplitter>"
+   ],
+   "members": {
+    "Interval": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Mode": {
+     "kind": "field",
+     "type": "TimeSplitMode"
+    }
+   },
+   "complete": true
+  },
+  "TrailColorConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TrailColorConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<TrailColorConstantInitializer,colorX>",
+    "IParticleSystemModule<TrailColorConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TrailColorConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "TrailColorRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TrailColorRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<TrailColorRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TrailColorRangeInitializer>",
+    "RangeValueInitializer<TrailColorRangeInitializer,colorX>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true
+  },
+  "TrailLifetimeConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TrailLifetimeConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<TrailLifetimeConstantInitializer,float>",
+    "IParticleSystemModule<TrailLifetimeConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TrailLifetimeConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "TrailLifetimeFromSizeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TrailLifetimeFromSizeInitializer",
+   "implements": [
+    "IParticleSystemModule<TrailLifetimeFromSizeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TrailLifetimeFromSizeInitializer>"
+   ],
+   "members": {
+    "ReferenceSize": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "TrailLifetimeRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TrailLifetimeRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<TrailLifetimeRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TrailLifetimeRangeInitializer>",
+    "RangeValueInitializer<TrailLifetimeRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "TrailWidthConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TrailWidthConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<TrailWidthConstantInitializer,float>",
+    "IParticleSystemModule<TrailWidthConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TrailWidthConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "TrailWidthRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.TrailWidthRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<TrailWidthRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<TrailWidthRangeInitializer>",
+    "RangeValueInitializer<TrailWidthRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "UniformSizeConstantInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.UniformSizeConstantInitializer",
+   "implements": [
+    "ConstantValueInitializer<UniformSizeConstantInitializer,float>",
+    "IParticleSystemModule<UniformSizeConstantInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<UniformSizeConstantInitializer>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "UniformSizeOverLifetimeStartEnd": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.UniformSizeOverLifetimeStartEnd",
+   "implements": [
+    "IParticleSystemModule<UniformSizeOverLifetimeStartEnd>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<UniformSizeOverLifetimeStartEnd>"
+   ],
+   "members": {
+    "StartSize": {
+     "kind": "field",
+     "type": "float"
+    },
+    "EndSize": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "UniformSizeRangeInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.UniformSizeRangeInitializer",
+   "implements": [
+    "IParticleSystemModule<UniformSizeRangeInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<UniformSizeRangeInitializer>",
+    "RangeValueInitializer<UniformSizeRangeInitializer,float>"
+   ],
+   "members": {
+    "MinValue": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxValue": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "UniformSizeSineMultiplier": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.UniformSizeSineMultiplier",
+   "implements": [
+    "IParticleSystemModule<UniformSizeSineMultiplier>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<UniformSizeSineMultiplier>"
+   ],
+   "members": {
+    "Speed": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Offset": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MinMultiplier": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaxMultiplier": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "UnlitMaterial": {
+   "encoded": "[FrooxEngine]FrooxEngine.UnlitMaterial",
+   "implements": [
+    "AssetProvider<Material>",
+    "DynamicAssetProvider<Material>",
+    "IAssetProvider",
+    "IAssetProvider<Material>",
+    "IBillboardMaterial",
+    "IBlendModeMaterial",
+    "ICommonMaterial",
+    "ICullingMaterial",
+    "ICustomInspector",
+    "IMaterialProviderBase",
+    "IStereoMaterial",
+    "MaterialProvider",
+    "MaterialProviderBase<Material>"
+   ],
+   "members": {
+    "HighPriorityIntegration": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "TintColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Texture": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "TextureScale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "TextureOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "MaskTexture": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "MaskScale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "MaskOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "MaskMode": {
+     "kind": "field",
+     "type": "MaskTextureMode"
+    },
+    "BlendMode": {
+     "kind": "field",
+     "type": "BlendMode"
+    },
+    "AlphaCutoff": {
+     "kind": "field",
+     "type": "float"
+    },
+    "UseVertexColors": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "VertexColorInterpolationSpace": {
+     "kind": "field",
+     "type": "ColorProfile"
+    },
+    "Sidedness": {
+     "kind": "field",
+     "type": "Sidedness"
+    },
+    "ZWrite": {
+     "kind": "field",
+     "type": "ZWrite"
+    },
+    "OffsetTexture": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "OffsetMagnitude": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "OffsetTextureScale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "OffsetTextureOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "PolarUVmapping": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PolarPower": {
+     "kind": "field",
+     "type": "float"
+    },
+    "StereoTextureTransform": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "RightEyeTextureScale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "RightEyeTextureOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "DecodeAsNormalMap": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UseBillboardGeometry": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UsePerBillboardScale": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UsePerBillboardRotation": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UsePerBillboardUV": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "BillboardSize": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "OffsetFactor": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OffsetUnits": {
+     "kind": "field",
+     "type": "float"
+    },
+    "RenderQueue": {
+     "kind": "field",
+     "type": "int"
+    },
+    "_unlit": {
+     "kind": "reference",
+     "target": "IAssetProvider<Shader>",
+     "nonPersistent": true
+    },
+    "_unlitBillboard": {
+     "kind": "reference",
+     "target": "IAssetProvider<Shader>",
+     "nonPersistent": true
+    }
+   },
+   "complete": true
+  },
+  "VelocityDrag": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.VelocityDrag",
+   "implements": [
+    "IParticleSystemModule<VelocityDrag>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<VelocityDrag>"
+   ],
+   "members": {
+    "Drag": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  }
+ },
+ "nodes": {}
+}

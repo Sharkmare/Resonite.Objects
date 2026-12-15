@@ -10,6 +10,7 @@
 - **Every member kind the language writes.** Types and lists of them, arrays, linear and curve keyframes, dictionaries, structures and lists of them, delegates and lists of them, playbacks, saved as the engine saves each one, and held in the engine to the same object built with the members' own calls.
 - **glTF materials in a package.** One unskinned glTF mesh written as a package whose materials, textures and renderer follow the file where the engine's import does not (the Resonite.Assets findings with package route `format-can`), each proven in the engine.
 - **Layered animation.** A rig, a base clip, and override layers with masks per bone or member and blend weights, written from components alone with each clip as an AnimX asset, and posed in the engine to the blend computed from the clips. Behaviour drives the weights and playback through Resonite.Code (see docs/animation-layers.md).
+- **Particle systems.** A model, rules, writer, reader and six presets (fire, smoke, sparks, magic, dust, trails) for PhotonDust effects. Each preset is proven on the offline engine: wiring, values, no restated defaults, particles alive.
 
 - **UIX, layout.** A canvas with panels, stacks, grids, scroll areas, spacers, texts and images written from a JSON spec as the engine's `UIBuilder` makes them, with the default font and text material held in the object (see docs/uix.md).
 - **UIX controls with their binds.** Buttons, sliders, checkboxes, text fields, progress bars, radios and repeats, bound to a field of the object or a dynamic variable, with the sprites RadiantUI shares held in the object. A radiant button or text field waits on Resonite.Code's catalog naming `InteractionElement.ColorMode`.
@@ -26,7 +27,7 @@
 - **UIX, match the in-game save.** An opt-in mode that puts the default font and text material in the record's top-level Assets, as an in-game save does, once Resonite.Code writes top-level record assets. A text with no font stays a refusal.
 - **Animated atlases.** An animated image as an object: AtlasInfo and UVAtlasAnimator timed by an Animator playing an AnimX clip, each frame at its own delay; a world-time driver as an option. A world form on a quad and a UIX form on a RawImage.
 - **HTML to UIX.** A module users opt into that turns an HTML page into UIX through the builder, with its measured limits and its diff check.
-- **Particle systems.** A model, builder and presets for PhotonDust effects, each preset proven on the offline engine.
+- **Read particle systems from a live world.** Read a running PhotonDust system into the particle model through its object text, and hold structure and array members (simulation spaces, gradients) once the record writer writes them.
 - **Avatar setup.** A full avatar written as a record or package: biped rig, IK, measured references, dynamic bones, blendshape drives, context menu and materials, on neutral fixtures.
 - **Relational bone mapping.** A humanoid mapped from the skeleton's structure and relations as well as its bone names.
 - **Finger curls without clipping.** Finger poses fitted to the avatar's own geometry so fingers close without passing through each other or the palm.
