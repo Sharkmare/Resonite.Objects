@@ -2,6 +2,13 @@
 
 Author complete Resonite objects as text and save them as files the engine loads. An object is written in [Resonite Code](https://github.com/Sharkmare/Resonite.Code), checked against a catalog of the engine, and saved as a ResonitePackage or a BRSON record with [Resonite.Assets](https://github.com/Sharkmare/Resonite.Assets).
 
+## Related repositories
+
+- [Resonite.Code](https://github.com/Sharkmare/Resonite.Code) is a text language for whole Resonite objects: slots, components and their members, dynamic variables and ProtoFlux graphs in one file. It holds the language specification, a parser, a checker and editor highlighting. This repository takes it as a submodule for the text.
+- [Resonite.Assets](https://github.com/Sharkmare/Resonite.Assets) reads, writes and converts Resonite asset files (meshes, animations, textures, data trees, packages) from .NET, Python and Rust. This repository takes it as a submodule for every file it reads and writes.
+
+This repository works at the level of a whole object: it turns a checked Resonite Code object into the record the engine saves, and writes it into a container. The language belongs to Resonite.Code and single asset files to Resonite.Assets.
+
 ```rcode
 object "Supply Crate" as crate {
   Rotation = euler(0, 45, 0)
