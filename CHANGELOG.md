@@ -4,6 +4,13 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Comments: one sentence that says why, no headers, no stacks, no wrapped prose (d3ab8be)
+- Particle catalog fixture: record where it was cut from (3fd5865)
+- Particle effects: model, rules, writer, reader and six presets (7c56ad2)
+- Catalog engine check: structure, array and computed members (043d7b7)
+- UIX canvas code: one-line comments that say why (00d1b25)
+- UIX controls with their binds: button, slider, checkbox, text field, progress bar, radio, repeat (380a4f6)
+- Test runner in the repository: changed_tests.py needs no outside path (164fbdd)
 - UIX: write a canvas and its layout from a spec (32cf828)
 - Comments: one-line doc summaries, no wrapped stacks (226e403)
 - Hands: fit finger curls to an avatar's skin offline (01e99c2)
