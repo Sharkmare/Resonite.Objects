@@ -7,10 +7,12 @@
 - **Read back, slots and components.** A saved record turned into Resonite Code that saves back to the same record, proven again in the engine by comparing what it saves of both.
 - **ProtoFlux in saved records, the writer.** A graph lowered to nodes and laid out by Resonite.Code is written as the engine saves one: a slot per node at its layout position, each node a component, wires as references, a drive's target on its proxy and a global port on a GlobalReference. Held in the engine to the same graph built with the engine's own calls, and seen to run.
 - **glTF materials in a package.** One unskinned glTF mesh written as a package whose materials, textures and renderer follow the file where the engine's import does not (the Resonite.Assets findings with package route `format-can`), each proven in the engine.
+- **Layered animation.** A rig, a base clip, and override layers with masks per bone or member and blend weights, written from components alone with each clip as an AnimX asset, and posed in the engine to the blend computed from the clips. Behaviour drives the weights and playback through Resonite.Code (see docs/animation-layers.md).
 
 ## Next
 
 - **ProtoFlux in saved records, from text.** Save a graph block of an object text once Resonite.Code lowers graph statements to a laid-out node set; the record writer takes that set as it is. Then nodes with several operations and list ports, which the writer refuses today.
+- **Additive animation layers.** Layers that add their clip's change to the pose below by a weight, composed by ProtoFlux saved with the object, once a graph block of an object text saves (ProtoFlux in saved records, from text).
 - **Externals.** Resolve an `external` at install time instead of refusing it.
 - **Import into a package.** Bring the rest of a model into the package: the node tree with its transforms, skins and their bone slots, every mesh and image, animations, and FBX and `.blend`. A metallic-roughness texture needs Resonite.Assets to repack it into Resonite's layout before a material can use it.
 - **Negative scale.** A package keeps a source's negative scale, which the engine's model import drops (Resonite.Assets finding RASSET-30). A toggle chooses between keeping the negative LocalScale on the slot and baking the reflection into the MeshX. Keeping it is the default, following the author, once a live render shows the engine draws it right.
@@ -18,7 +20,6 @@
 - **UIX.** A declarative UIX model and builder that writes canvases, layouts and controls into records and packages, ported from our internal EX0Link mod.
 - **Animated atlases.** An animated image as an object: AtlasInfo and UVAtlasAnimator timed by an Animator playing an AnimX clip, each frame at its own delay; a world-time driver as an option. A world form on a quad and a UIX form on a RawImage.
 - **HTML to UIX.** A module users opt into that turns an HTML page into UIX through the builder, with its measured limits and its diff check.
-- **Layered animation.** Additive and override layers with masks and blend weights, as a generic mechanism with neutral fixtures.
 - **Particle systems.** A model, builder and presets for PhotonDust effects, each preset proven on the offline engine.
 - **Avatar setup.** A full avatar written as a record or package: biped rig, IK, measured references, dynamic bones, blendshape drives, context menu and materials, on neutral fixtures.
 - **Relational bone mapping.** A humanoid mapped from the skeleton's structure and relations as well as its bone names.

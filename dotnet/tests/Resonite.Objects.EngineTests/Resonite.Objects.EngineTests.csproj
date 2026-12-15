@@ -21,6 +21,7 @@
     <Compile Include="..\Resonite.Objects.Tests\SaveTestSupport.cs" Link="SaveTestSupport.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfFixtures.cs" Link="GltfFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GraphFixtures.cs" Link="GraphFixtures.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\LayerFixtures.cs" Link="LayerFixtures.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(HasEngine)' == 'true'">
     <EngineAssembly Include="FrooxEngine;FrooxEngine.Store;ProtoFlux.Core;ProtoFlux.Nodes.Core;ProtoFlux.Nodes.FrooxEngine;ProtoFluxBindings;Elements.Core;Elements.Data;Elements.Assets;Renderite.Shared;Awwdio;SkyFrost.Base;SkyFrost.Base.Models" />

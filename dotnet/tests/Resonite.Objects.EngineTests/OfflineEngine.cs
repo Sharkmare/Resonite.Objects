@@ -204,6 +204,58 @@ internal sealed class OfflineEngine
         return slot;
     }
 
+    /// <summary>A package imported as PackageImporter.ImportPackage imports one: every packdb asset the record names is
+    /// moved into the local database and its URL rewritten to the local one, so the engine loads the asset the package
+    /// holds, then the object is loaded onto a new slot. LoadPackage leaves the URLs as they are.</summary>
+    public Slot ImportPackage(string path)
+    {
+        using var package = Elements.Assets.RecordPackage.Decode(path);
+        var record = package.MainRecord ?? throw new InvalidDataException($"{path} has no main record");
+        string signature = Elements.Assets.RecordPackage.GetAssetSignature(new Uri(record.AssetURI));
+        DataTreeDictionary tree;
+        using (System.IO.Stream stream = package.ReadAsset(signature))
+            tree = DataTreeConverter.LoadAuto(stream) ?? throw new InvalidDataException($"{path}: the main record's asset did not load");
+        var graph = new SavedGraph(tree);
+        var imported = new Dictionary<Uri, Uri>();
+        foreach (DataTreeValue urlNode in graph.URLNodes)
+        {
+            if (urlNode.IsNull || urlNode.TryExtractURL() is not { Scheme: "packdb" } url)
+                continue;
+            if (!imported.TryGetValue(url, out Uri local))
+            {
+                string assetSignature = Elements.Assets.RecordPackage.GetAssetSignature(url);
+                string file = Engine.LocalDB.GetTempFilePath();
+                using (FileStream stream = File.OpenWrite(file))
+                    package.ExtractAsset(assetSignature, stream);
+                local = Engine.LocalDB.ImportLocalAssetAsync(file, LocalDB.ImportLocation.Move, null, assetSignature).GetAwaiter().GetResult();
+                imported.Add(url, local);
+            }
+            urlNode.UpdateValue(local);
+        }
+        Slot slot = null;
+        Modify(() =>
+        {
+            slot = World.RootSlot.AddSlot(record.Name);
+            slot.LoadObject(graph.Root, record);
+        });
+        return slot;
+    }
+
+    /// <summary>Runs frames until the condition holds, sleeping between them so the engine's background asset loads
+    /// can finish; false when it still does not hold after the timeout.</summary>
+    public bool FramesUntil(Func<bool> condition, TimeSpan timeout)
+    {
+        var clock = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (clock.Elapsed > timeout)
+                return false;
+            Frame();
+            Thread.Sleep(5);
+        }
+        return true;
+    }
+
     public void Remove(Slot slot) => Modify(slot.Destroy);
 
     private void RecordSwallowedException(string message)

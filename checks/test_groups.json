@@ -50,6 +50,7 @@
         "external/Resonite.Assets/dotnet/src/**",
         "dotnet/tests/Resonite.Objects.Tests/GltfFixtures.cs",
         "dotnet/tests/Resonite.Objects.Tests/GraphFixtures.cs",
+        "dotnet/tests/Resonite.Objects.Tests/LayerFixtures.cs",
         "external/Resonite.Assets/fixtures/import_checks/**"
       ],
       "run": [

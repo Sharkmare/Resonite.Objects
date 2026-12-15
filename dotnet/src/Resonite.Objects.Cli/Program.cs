@@ -1,5 +1,6 @@
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
+using Resonite.Objects.AnimationLayers;
 using Resonite.Objects.Import.Gltf;
 using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
@@ -20,6 +21,8 @@ public static class Program
           resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--mesh INDEX] [--text OUT.rcode]
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
+          resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
+                                [--catalog CATALOG.json] [--text OUT.rcode]
 
         save   checks the file and saves its object (or the one --object names) as a ResonitePackage or a
                BRSON record. PROFILE.json is the engine version and feature flags the record is written for;
@@ -32,6 +35,10 @@ public static class Program
         read   writes a saved object record as Resonite Code (to --out, or to the output), after saving the text
                again with the record's own header and finding it the same record but for ids. Exit 0: read; 1: the
                record holds what the text cannot say, or the text does not save back the same; 2: misuse.
+        layers writes a layered animation object: a rig, a base clip and override layers with
+               masks and weights, each clip an AnimX asset of the package. SPEC.json names the bones and the
+               clips (paths relative to it). --text writes the object as Resonite Code too. Exit 0: written;
+               1: the stack is refused or does not check; 2: misuse.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -51,6 +58,7 @@ public static class Program
                 "save" => RunSave(arguments[1..], output),
                 "import-gltf" => RunImportGltf(arguments[1..], output),
                 "read" => RunRead(arguments[1..], output),
+                "layers" => RunLayers(arguments[1..], output),
                 _ => throw new UsageException($"unknown command {arguments[0]}"),
             };
         }
@@ -60,7 +68,7 @@ public static class Program
             errors.WriteLine(Usage);
             return Misuse;
         }
-        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or RecordReadException)
+        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or RecordReadException or LayerStackException)
         {
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return FoundErrors;
@@ -161,6 +169,42 @@ public static class Program
         var result = GltfPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
         foreach (var warning in result.Warnings)
             output.WriteLine($"{source}: warning: {warning}");
+        if (textPath is not null)
+            File.WriteAllText(textPath, result.Text);
+        output.WriteLine($"wrote {outPath}");
+        return Saved;
+    }
+
+    private static int RunLayers(string[] arguments, TextWriter output)
+    {
+        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                case "--profile": profilePath = Value(arguments, ref index); break;
+                case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case "--text": textPath = Value(arguments, ref index); break;
+                case var option when option.StartsWith("--", StringComparison.Ordinal):
+                    throw new UsageException($"unknown option {option}");
+                default:
+                    if (source is not null)
+                        throw new UsageException("layers takes one file");
+                    source = arguments[index];
+                    break;
+            }
+        }
+
+        if (source is null || outPath is null || profilePath is null)
+            throw new UsageException("layers needs a file, --out and --profile");
+        if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
+            throw new UsageException("layers writes a .resonitepackage, which carries the clips");
+        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
+        if (string.IsNullOrEmpty(catalogPath))
+            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+
+        var result = LayerStackPackageWriter.Write(LayerStackSpec.Read(source), outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath));
         if (textPath is not null)
             File.WriteAllText(textPath, result.Text);
         output.WriteLine($"wrote {outPath}");

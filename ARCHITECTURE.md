@@ -6,6 +6,7 @@
 |---|---|
 | `dotnet/src/Resonite.Objects/Saving` | The writer: a checked object to the engine's saved data tree, and the tree to a container. |
 | `dotnet/src/Resonite.Objects/Import/Gltf` | The glTF package writer: one mesh of a glTF file as Resonite Code with its materials and textures, saved through the writer above with the mesh and images as package assets. |
+| `dotnet/src/Resonite.Objects/AnimationLayers` | Layered animation: a rig, a base clip and override layers with masks and weights, checked as a whole, written as Resonite Code of components only and saved with each clip as an AnimX package asset. |
 | `dotnet/src/Resonite.Objects/Reading` | The reader: a saved record to Resonite Code, and the comparison that holds the text's own save to the record. |
 | `dotnet/src/Resonite.Objects/Text` | Literals and names written as Resonite Code text, each parsing back to what it was written from. |
 | `dotnet/src/Resonite.Objects/Import/Images` | PNG and JPEG decoding through StbImageSharp, at the stored bit depth with no colour conversion. |
@@ -17,6 +18,7 @@
 | `fixtures/profiles/` | Save profiles. |
 | `fixtures/catalog/gltf-package-catalog.json` | The components, members and enums the glTF package writer uses, read from the decompile and held to the installed engine by `GltfCatalogEngineTests`. |
 | `fixtures/images/` | Image fixtures with the values each stores (`images.json`), written by `make_images.py`: PNGs byte by byte, 16-bit included, and a JPEG through Pillow. |
+| `fixtures/catalog/animation-layers-catalog.json` | The components a layered animation uses, held to the installed engine by `AnimationCatalogEngineTests`. |
 | `fixtures/engine/saved-layout.json` | Key order of a record the engine saved. |
 | `examples/` | Objects that must save. |
 
@@ -30,6 +32,13 @@
 A `Uri` is stored as `@` and its text and a string starting with `@` gets a second one (`DataTreeValue.UpdateValue`, `PreprocessString`); the package importer finds the URLs it rewrites by that prefix.
 
 **glTF packages** (`GltfPackageWriter`) run before step 1. The mesh is converted by Resonite.Assets (`GltfToMesh`) and written to the package with every image a material samples. Then each glTF material becomes the Resonite Code of the component that holds what its author wrote (`GltfMaterialText`), from the glTF 2.0 defaults where the file leaves a value out. The object text goes through the same check and writer as any other object. Each rule is keyed by the Resonite.Assets finding id it avoids (`GltfFindings`); `GltfPackageOptions.LeaveAtEngineDefault` turns a rule off. Where no component can hold the file's value, `GltfPackageException` names the reason and the id that accepts the loss.
+
+**Layered animation** (`LayerStackPackageWriter`) also runs before step 1:
+- `LayerPlan` checks the whole stack and resolves, per bone member, the stages that write it in order.
+- `LayerStackText` writes each stage as components. An Animator writes a clip's tracks by index. An override is a linear mapper between the value below and the layer's pose, by the layer's weight variable, and a mask weight sets the mapper's input range. Additive layers are planned, after ProtoFlux in saved records.
+- The clips go into the package as AnimX through Resonite.Assets, and the text through the same check and writer.
+
+The decompiled types each rule rests on (`Animator`, `LinearRotationMapper`, `LinearMapper3D`, `SyncPlayback`) are named in [docs/animation-layers.md](docs/animation-layers.md).
 
 **Reading** (`RecordReader`) is the writer run backwards, against the same catalog:
 - every saved id is indexed to the slot, component, member or list item it names;
@@ -61,3 +70,5 @@ The unit tests read every saved container back through Resonite.Assets, an indep
 The engine tests are the proof against the engine itself. `OfflineEngine` stands up FrooxEngine's own `World` in the test process without `Engine.Initialize`: the engine object is made uninitialized and given only what a world and `Slot.LoadObject` dereference (a real audio simulator with no device, a cloud interface signed in to nothing whose HTTP clients refuse and record every URL, a local database and asset manager in the test output), the data model is initialized by `EngineInitializer.InitializeFrooxEngine` as the engine does it, and world time advances at a fixed step. A package is loaded as `Slot.LoadObject` loads one. `RecordComparison` then walks the record and the built slots together. A test fails on any difference, on an exception the engine caught and logged during the frames, and on any download the load attempted. A control test saves a reference the engine cannot hold and checks the comparison reports it.
 
 `GltfPackageEngineTests` has one test per avoided import finding, on the Resonite.Assets fixture made for it. The author's value is read from the glTF in the test, and the engine default from a component the engine makes. The test fails when the engine holds anything else, and when the two expected values are equal, since such a test could not fail. Every load also checks that each mesh and texture URL names an asset the package holds. Rendering is not proven: these tests show what the engine loads, not how a material looks.
+
+`LayerStackEngineTests` imports a layered animation as `PackageImporter` imports a package, with each AnimX moved into the local asset store. It sets the Animators' positions and the layer weights, runs frames, and holds every bone's local transform to the blend `LayerFixtures` computes from the clips with System.Numerics. Four mutation tests (a leaking mask, layers in the wrong order, a mask weight left out, reverse mapping left on) are caught by the same comparison. `LayerMeasurementEngineTests` bounds the lag and error of one override channel, set and while playing.
