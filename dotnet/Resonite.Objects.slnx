@@ -2,4 +2,5 @@
   <Project Path="src/Resonite.Objects/Resonite.Objects.csproj" />
   <Project Path="src/Resonite.Objects.Cli/Resonite.Objects.Cli.csproj" />
   <Project Path="tests/Resonite.Objects.Tests/Resonite.Objects.Tests.csproj" />
+  <Project Path="tests/Resonite.Objects.EngineTests/Resonite.Objects.EngineTests.csproj" />
 </Solution>

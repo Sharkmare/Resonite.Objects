@@ -46,7 +46,7 @@ Exit codes: 0 saved, 1 the file has errors or holds something version 1 cannot s
 
 | Path | Contents |
 |---|---|
-| `dotnet/` | library `Resonite.Objects`, command line `resonite-objects`, tests |
+| `dotnet/` | library `Resonite.Objects`, command line `resonite-objects`, unit tests and engine tests |
 | `external/Resonite.Assets` | submodule: data tree, BRSON and package reading and writing |
 | `external/Resonite.Code` | submodule: the language, its parser and checker, the test catalog |
 | `fixtures/profiles/` | save profiles: engine version and feature flags |
@@ -67,7 +67,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is layered, [CONTRIBUTIN
 dotnet test dotnet/Resonite.Objects.slnx
 ```
 
-The tests save every example and the test objects, read each container back with Resonite.Assets and hold the record to the engine's layout. Loading a saved package in the engine itself is not part of this repository yet (see [ROADMAP.md](ROADMAP.md)).
+The unit tests save every example and the test objects, read each container back with Resonite.Assets and hold the record to the engine's layout.
+
+The engine tests (`dotnet/tests/Resonite.Objects.EngineTests`) load every example package in the installed engine's own `World`, offline: no renderer, network, cloud session or audio device. After frames run they hold what the engine built to the record (slot tree, component types in order, every reference on the element it names) and read values the running engine holds, such as a `ValueCopy` that has copied. They are compiled against and loaded from the install's `Headless` folder (`RESONITE_DIR`, default the Steam install); without one each reports Skipped. Nothing of the engine is copied into this repository or beside the tests.
 
 ## License
 

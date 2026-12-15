@@ -19,7 +19,28 @@
         "dotnet/*.props",
         "dotnet/global.json",
         "dotnet/src/**",
-        "dotnet/tests/**",
+        "fixtures/**",
+        "examples/**",
+        "external/Resonite.Code/dotnet/src/**",
+        "external/Resonite.Assets/dotnet/src/**",
+        "dotnet/tests/Resonite.Objects.Tests/**"
+      ],
+      "run": [
+        [
+          "dotnet",
+          "test",
+          "{root}/dotnet/tests/Resonite.Objects.Tests/Resonite.Objects.Tests.csproj"
+        ]
+      ]
+    },
+    {
+      "id": "engine",
+      "watch": [
+        "dotnet/*.props",
+        "dotnet/global.json",
+        "dotnet/src/Resonite.Objects/**",
+        "dotnet/tests/Resonite.Objects.EngineTests/**",
+        "dotnet/tests/Resonite.Objects.Tests/SaveTestSupport.cs",
         "fixtures/**",
         "examples/**",
         "external/Resonite.Code/dotnet/src/**",
@@ -29,7 +50,7 @@
         [
           "dotnet",
           "test",
-          "{root}/dotnet/tests/Resonite.Objects.Tests/Resonite.Objects.Tests.csproj"
+          "{root}/dotnet/tests/Resonite.Objects.EngineTests/Resonite.Objects.EngineTests.csproj"
         ]
       ]
     }

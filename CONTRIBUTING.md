@@ -22,4 +22,6 @@ git submodule update --init
 dotnet test dotnet/Resonite.Objects.slnx
 ```
 
+The engine tests need a Resonite install; set `RESONITE_DIR` when it is not in the Steam default. Without one they report Skipped, so run them on a machine with the engine before calling a change to the writer done.
+
 `python checks/changed_tests.py` runs only the groups whose files changed.

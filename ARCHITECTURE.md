@@ -7,6 +7,7 @@
 | `dotnet/src/Resonite.Objects/Saving` | The writer: a checked object to the engine's saved data tree, and the tree to a container. |
 | `dotnet/src/Resonite.Objects.Cli` | The `resonite-objects` command line. |
 | `dotnet/tests/Resonite.Objects.Tests` | Record layout, value encoding, refusals, container round trips, command line. |
+| `dotnet/tests/Resonite.Objects.EngineTests` | Saved packages loaded in the installed engine, offline, and held to their records. |
 | `external/Resonite.Code` | The language. The writer consumes its `ObjectModel`, never its syntax tree. |
 | `external/Resonite.Assets` | The data tree types and the BRSON and package writers and readers. |
 | `fixtures/profiles/` | Save profiles. |
@@ -29,3 +30,5 @@ The saved format comes from the decompiled engine of the build the profile names
 ## Proof
 
 The unit tests read every saved container back through Resonite.Assets, an independent reader, and compare it with the tree that was written. They check the key order against the engine's layout, that ids are unique and every reference lands on the element the text names, the value encodings, the defaults of unset slot properties and the refusals. Each test was checked to fail when the code it covers is broken.
+
+The engine tests are the proof against the engine itself. `OfflineEngine` stands up FrooxEngine's own `World` in the test process without `Engine.Initialize`: the engine object is made uninitialized and given only what a world and `Slot.LoadObject` dereference (a real audio simulator with no device, a cloud interface signed in to nothing whose HTTP clients refuse and record every URL, a local database and asset manager in the test output), the data model is initialized by `EngineInitializer.InitializeFrooxEngine` as the engine does it, and world time advances at a fixed step. A package is loaded as `Slot.LoadObject` loads one. `RecordComparison` then walks the record and the built slots together. A test fails on any difference, on an exception the engine caught and logged during the frames, and on any download the load attempted. A control test saves a reference the engine cannot hold and checks the comparison reports it.
