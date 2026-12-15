@@ -1,0 +1,8 @@
+{
+  "source": "Key order of an object record saved by the engine (build 2026.12.11.348), read from FrooxEngine Slot.Save, Worker.Save and SavedGraph",
+  "rootKeys": ["VersionNumber", "FeatureFlags", "Types", "TypeVersions", "Object"],
+  "slotKeys": ["ID", "Components", "Name", "Tag", "Active", "Persistent", "Position", "Rotation", "Scale", "OrderOffset", "ParentReference", "Children"],
+  "componentEntryKeys": ["Type", "Data"],
+  "fieldKeys": ["ID", "Data"],
+  "idPattern": "^[0-9a-f]{8}-0000-0000-0000-000000000000$"
+}

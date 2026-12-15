@@ -1,0 +1,6 @@
+[submodule "external/Resonite.Assets"]
+	path = external/Resonite.Assets
+	url = https://github.com/Sharkmare/Resonite.Assets.git
+[submodule "external/Resonite.Code"]
+	path = external/Resonite.Code
+	url = https://github.com/Sharkmare/Resonite.Code.git

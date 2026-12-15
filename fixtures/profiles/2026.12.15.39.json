@@ -1,0 +1,16 @@
+{
+  "versionNumber": "2026.12.15.39",
+  "source": "FrooxEngine Engine.FeatureFlags, engine build 2026.12.15.39",
+  "featureFlags": {
+    "ColorManagement": 0,
+    "ResetGUID": 0,
+    "ProtoFlux": 0,
+    "TEXTURE_QUALITY": 0,
+    "TypeManagement": 0,
+    "ALIGNER_FILTERING": 0,
+    "PhotonDust": 0,
+    "Awwdio": 0,
+    "NetCore": 0,
+    "RESONITE_LINK": 0
+  }
+}

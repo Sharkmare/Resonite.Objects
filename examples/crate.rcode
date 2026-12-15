@@ -1,0 +1,15 @@
+object "Supply Crate" as crate {
+  Tag = "supply crate"
+  Position = float3(0, 0.5, 0)
+  Rotation = euler(0, 45, 0)
+  BoxMesh as shape { Size = float3(1, 1, 1) }
+  PBS_Metallic as paint { AlbedoColor = colorX(0.6, 0.4, 0.2, 1, sRGB); Metallic = 0.1 }
+  MeshRenderer { Mesh = @shape; Materials = [@paint]; ShadowCastMode = On }
+  BoxCollider { Size = float3(1, 1, 1); Type = Static }
+  space Crate
+  var Crate/Label: string = "Supplies"
+  slot Lid {
+    Position = float3(0, 0.5, 0)
+    ValueField<bool> as open { Value = false }
+  }
+}

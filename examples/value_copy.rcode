@@ -1,0 +1,10 @@
+// A ValueCopy moves its own slot: the engine copies Source into the slot's Position every update.
+object "Copy Demo" as demo {
+  ValueField<float3> as offset { Value = float3(1, 2, 3) }
+  ValueCopy<float3> { Source = @offset.Value; Target = @demo.Position }
+  slot Counter {
+    ValueField<int> as count { Value = 5 }
+    ValueField<int> as shown
+    ValueCopy<int> { Source = @count.Value; Target = @shown.Value }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "exclude": [
+    "**/bin/**",
+    "**/obj/**",
+    "**/__pycache__/**",
+    "checks/.test_state.json",
+    "external/*/checks/**"
+  ],
+  "must_be_run": [
+    "dotnet/tests/*/*.csproj"
+  ],
+  "must_be_watched": [
+    "dotnet/src/**/*.cs"
+  ],
+  "groups": [
+    {
+      "id": "dotnet",
+      "watch": [
+        "dotnet/*.props",
+        "dotnet/global.json",
+        "dotnet/src/**",
+        "dotnet/tests/**",
+        "fixtures/**",
+        "examples/**",
+        "external/Resonite.Code/dotnet/src/**",
+        "external/Resonite.Assets/dotnet/src/**"
+      ],
+      "run": [
+        [
+          "dotnet",
+          "test",
+          "{root}/dotnet/tests/Resonite.Objects.Tests/Resonite.Objects.Tests.csproj"
+        ]
+      ]
+    }
+  ]
+}

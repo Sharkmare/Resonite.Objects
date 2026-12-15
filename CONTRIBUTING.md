@@ -1,0 +1,25 @@
+# Contributing
+
+You may use AI tools, but you must review and understand every commit and pull request you submit. [AI_POLICY.md](AI_POLICY.md) sets out what that means.
+
+## Saving something new
+
+1. Find how the engine saves it: the `Save` and `Load` methods of the type in the decompiled engine of the build a profile names. Name that type in a code comment.
+2. Write it in `ObjectRecordWriter` or `ValueEncoder`. Until it is written, the writer must refuse it with `ObjectSaveException`, never leave it out.
+3. Add a test that reads the saved container back and checks what was written, and an example to `examples/` if the text gains something new to save.
+4. A language change belongs in Resonite.Code first; update the submodule after it lands there.
+
+## Code style
+
+- Keep the steps of [ARCHITECTURE.md](ARCHITECTURE.md): check, write the record, encode values, write the container.
+- Name things for what they hold or do. Use comments for reasons, constraints and the engine type a rule comes from, not to repeat the code.
+- After writing a test, break the code it covers and check that the test fails.
+
+## Running the tests
+
+```powershell
+git submodule update --init
+dotnet test dotnet/Resonite.Objects.slnx
+```
+
+`python checks/changed_tests.py` runs only the groups whose files changed.

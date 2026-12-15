@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Resonite.Objects</PackageId>
+    <Description>Author complete Resonite objects in Resonite Code and save them as ResonitePackages or BRSON records.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\external\Resonite.Assets\dotnet\src\Resonite.Assets\Resonite.Assets.csproj" />
+    <ProjectReference Include="..\..\..\external\Resonite.Code\dotnet\src\Resonite.Code\Resonite.Code.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Resonite.Objects.Tests" />
+  </ItemGroup>
+</Project>
