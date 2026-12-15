@@ -2,6 +2,12 @@
 
 You may use AI tools, but you must review and understand every commit and pull request you submit. [AI_POLICY.md](AI_POLICY.md) sets out what that means.
 
+## Reporting a file we handle wrong
+
+A record, package, glTF or Resonite Code file that `read`, `save` or `import-gltf` gets wrong is the most useful report you can send. Open an issue with the **A file we handle wrong** form: it asks for the file, the command with its options, its output, what Resonite shows for the same object, and the versions. Zip the file first, since GitHub refuses `.resonitepackage`, `.brson`, `.rcode` and `.glb` as they are, and link it instead when it is over 25 MB. Issues are public: share only objects you have the right to share.
+
+Problems that no particular file shows go in a bug report, and new things to save, read or import in a feature request.
+
 ## Saving something new
 
 1. Find how the engine saves it: the `Save` and `Load` methods of the type in the decompiled engine of the build a profile names. Name that type in a code comment.

@@ -1,0 +1,25 @@
+name: Feature request
+description: Ask for something new to save, read or import, or a change to the command line.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [README.md](https://github.com/Sharkmare/Resonite.Objects/blob/main/README.md) says what version 1 saves, and [ROADMAP.md](https://github.com/Sharkmare/Resonite.Objects/blob/main/ROADMAP.md) the planned work. Check there first; if your request is already planned, say what you need from it.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: What you are trying to build or read, and what the tools refuse or leave out.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would solve it
+      description: The command, option or kind of object you have in mind.
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: An object in Resonite that shows what you need helps us most. Zip its package and attach it, or link it. Issues are public, so share only what you have the right to share.
+labels: ["enhancement"]

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: The Resonite Code language or checker
+    url: https://github.com/Sharkmare/Resonite.Code/issues
+    about: A checker finding, the parser or the language server belongs in Resonite.Code.
+  - name: A mesh, texture, animation or package file
+    url: https://github.com/Sharkmare/Resonite.Assets/issues
+    about: Asset files that are read, written or converted wrongly, and glTF import checks, belong in Resonite.Assets.
+  - name: Resonite itself
+    url: https://github.com/Yellow-Dog-Man/Resonite-Issues/issues
+    about: When the engine, not these tools, does something wrong, report it to Resonite.

@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in the command line, the library, the tests or the docs is wrong, and no particular file shows it.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a file shows the problem, use **A file we handle wrong** instead: the file is what lets us reproduce it.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Command line
+        - .NET library
+        - Engine tests
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did and what went wrong. Paste output and stack traces as text.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The shortest steps that show it.
+  - type: input
+    id: library-version
+    attributes:
+      label: Resonite.Objects version
+      description: The commit you built (`git rev-parse --short HEAD`), and the submodule commits if you changed them.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, .NET SDK version, and the Resonite build if the engine tests are involved.
+labels: ["bug"]
