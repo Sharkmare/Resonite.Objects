@@ -164,7 +164,7 @@ public sealed partial class ObjectRecordWriter
         data.Add("ID", new DataTreeValue(IdOf(component)));
         foreach (var member in component.Members)
         {
-            data.Add(member.Member.Name, Field(MemberIdOf(component, member.Member.Name), EncodeMember(member)));
+            data.Add(member.Member.Name, SaveMember(member.Member, member.Value, MemberIdOf(component, member.Member.Name)));
             _writtenMembers.Add((component, member.Member.Name));
         }
 
@@ -185,24 +185,6 @@ public sealed partial class ObjectRecordWriter
                 continue;
             data.Add(member + "-ID", new DataTreeValue(id));
         }
-    }
-
-    private DataTreeNode EncodeMember(ObjectMemberValue member) => member.Member.Kind switch
-    {
-        MemberKind.Field => ValueEncoder.Encode(member.Value, member.Member.Type!, _catalog),
-        MemberKind.Reference or MemberKind.Drive => ReferenceValue(member.Value),
-        MemberKind.List => ListOf(((ListExpression)member.Value).Items, item => ValueEncoder.Encode(item, member.Member.Type!, _catalog)),
-        MemberKind.ReferenceList => ListOf(((ListExpression)member.Value).Items, ReferenceValue),
-        _ => throw new ObjectSaveException($"version 1 cannot save the {member.Member.Kind} member {member.Member.Name}"),
-    };
-
-    // SyncElementList.InternalSave: each element is saved as a field of its own, { ID, Data }.
-    private DataTreeList ListOf(IReadOnlyList<Expression> items, Func<Expression, DataTreeNode> encode)
-    {
-        var list = new DataTreeList();
-        foreach (var item in items)
-            list.Add(Field(NewId(), encode(item)));
-        return list;
     }
 
     private DataTreeValue ReferenceValue(Expression value)
@@ -254,6 +236,8 @@ public sealed partial class ObjectRecordWriter
             encoded = known.Encoded;
         else if (_catalog.FindComponent(type.Name, type.Arguments.Count) is { } component)
             encoded = EncodeComponentType(new BoundComponent(component, type.Arguments));
+        else if (_catalog.FindNode(type.Name, type.Arguments.Count) is { } node)
+            encoded = type.Arguments.Count == 0 ? node.Encoded : $"{node.Encoded}<{string.Join(",", type.Arguments.Select(EncodeTypeArgument))}>";
         else
             throw new ObjectSaveException($"the catalog has no encoded name for the type {TypeText.Format(type)}");
         return type.Nullable ? encoded + "?" : encoded;

@@ -57,7 +57,16 @@ The decompiled types each rule rests on (`Animator`, `LinearRotationMapper`, `Li
 
 This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecordEngineTests` holds the two equal and watches the written graph run. The record's feature flags, copied from the save profile, include `ProtoFlux`, so the engine does not run its legacy converter on it.
 
-Nothing is left out silently. What version 1 cannot save stops the save with `ObjectSaveException` naming it: a graph with no node set, a node with several operations, a list port, an `external`, a reference into a structure, a member kind without a writer.
+**Member kinds** (`ObjectRecordWriter.Members`) are saved as `ISyncMember.Save` saves them. A sync element is `{ ID, Data }` with Data from its `InternalSave`; a structure is a `SyncObject`, saved as a Worker, `{ ID, members }`, with only the members the text sets, as for a component. In Data:
+- a type is its index in the record's type table, or -1 for none (`SyncType`, `SaveControl.SaveType`);
+- an array holds bare values (`SyncArrayBase`); a keyframe array holds `{ Time, Value }` (`SyncLinear`) or `{ Time, Value, LeftTangent, RightTangent }` (`SyncCurve`);
+- a dictionary keys each entry by `Coder<K>.EncodeToString` (an enum by its name, a string as it is, a number by its invariant text) and saves each value as a member (`SyncDictionary`);
+- a list of structures holds one structure per element (`SyncList`);
+- a delegate is `{ Target, Method }`, or `{ Target }` empty for none (`SyncDelegate`); a list of delegates or of types holds each as a member of its own.
+
+`MemberRecordEngineTests` holds an object with every one of these kinds equal to the object the engine builds with the members' own calls, and checks each delegate resolved to the method it names.
+
+Nothing is left out silently. What version 1 cannot save stops the save with `ObjectSaveException` naming it: a graph with no node set, a node with several operations, a list port, an `external`, a reference into a structure, a dictionary key of several flags, a member kind without a writer.
 
 ## Sources
 

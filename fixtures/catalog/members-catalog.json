@@ -1,0 +1,556 @@
+{
+ "format": "resonite-code-catalog",
+ "formatVersion": 1,
+ "engineVersion": "2026.12.15.39",
+ "componentBase": {
+  "members": {
+   "persistent": {
+    "kind": "field",
+    "type": "bool",
+    "nonPersistent": true
+   },
+   "UpdateOrder": {
+    "kind": "field",
+    "type": "int"
+   },
+   "Enabled": {
+    "kind": "field",
+    "type": "bool"
+   }
+  }
+ },
+ "components": {
+  "ValueField<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ValueField",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "IValueSource",
+    "IValueSource<T>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "TypeField": {
+   "encoded": "[FrooxEngine]FrooxEngine.TypeField",
+   "members": {
+    "Type": {
+     "kind": "type"
+    }
+   },
+   "complete": true
+  },
+  "TypeList": {
+   "encoded": "[FrooxEngine]FrooxEngine.TypeList",
+   "members": {
+    "Types": {
+     "kind": "typeList"
+    }
+   },
+   "complete": true
+  },
+  "ValueArray<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ValueArray",
+   "typeParameters": [
+    "T"
+   ],
+   "members": {
+    "Values": {
+     "kind": "array",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "ValueDictionary<K,T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ValueDictionary",
+   "typeParameters": [
+    "K",
+    "T"
+   ],
+   "members": {
+    "Values": {
+     "kind": "dictionary",
+     "keyType": "K",
+     "value": {
+      "kind": "field",
+      "type": "T"
+     }
+    }
+   },
+   "complete": true
+  },
+  "ReferenceDictionary<K,T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ReferenceDictionary",
+   "typeParameters": [
+    "K",
+    "T"
+   ],
+   "members": {
+    "References": {
+     "kind": "dictionary",
+     "keyType": "K",
+     "value": {
+      "kind": "reference",
+      "target": "T"
+     }
+    }
+   },
+   "complete": true
+  },
+  "ColorListInitializer": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.ColorListInitializer",
+   "implements": [
+    "IParticleSystemModule<ColorListInitializer>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<ColorListInitializer>"
+   ],
+   "members": {
+    "Colors": {
+     "kind": "structList",
+     "value": {
+      "kind": "struct",
+      "type": "ColorListInitializer.ColorEntry"
+     }
+    }
+   },
+   "complete": true
+  },
+  "AvatarObjectPermissions": {
+   "encoded": "[FrooxEngine]FrooxEngine.CommonAvatar.AvatarObjectPermissions",
+   "implements": [
+    "ICustomInspector",
+    "IWorkerPermissions",
+    "PermissionsComponent"
+   ],
+   "members": {
+    "Tags": {
+     "kind": "struct",
+     "type": "TagFilter"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "AddOrRemove": [
+     "(IButton,ButtonEventData,PermissionSet)"
+    ]
+   }
+  },
+  "ButtonActionTrigger": {
+   "encoded": "[FrooxEngine]FrooxEngine.ButtonActionTrigger",
+   "implements": [
+    "IButtonPressReceiver"
+   ],
+   "members": {
+    "OnPressed": {
+     "kind": "delegate",
+     "type": "Action",
+     "signature": "()"
+    },
+    "OnPressing": {
+     "kind": "delegate",
+     "type": "Action",
+     "signature": "()"
+    },
+    "OnReleased": {
+     "kind": "delegate",
+     "type": "Action",
+     "signature": "()"
+    }
+   },
+   "complete": true
+  },
+  "CallbackValueArgument<A>": {
+   "encoded": "[FrooxEngine]FrooxEngine.CallbackValueArgument",
+   "typeParameters": [
+    "A"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "A"
+    },
+    "Callback": {
+     "kind": "delegate",
+     "type": "Action<A>",
+     "signature": "(A)"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "Call": [
+     "()"
+    ],
+    "CallAndDestroy": [
+     "()"
+    ]
+   }
+  },
+  "CharacterEventTrigger": {
+   "encoded": "[FrooxEngine]FrooxEngine.CharacterEventTrigger",
+   "version": 1,
+   "implements": [
+    "CollisionListenerComponent"
+   ],
+   "members": {
+    "TriggersOnly": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "TriggerEntered": {
+     "kind": "delegateList",
+     "type": "Action<float3>",
+     "signature": "(float3)"
+    },
+    "TriggerLeft": {
+     "kind": "delegateList",
+     "type": "Action<float3>",
+     "signature": "(float3)"
+    },
+    "IgnoreParentUser": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true
+  },
+  "RandomObjectSpawner": {
+   "encoded": "[FrooxEngine]FrooxEngine.RandomObjectSpawner",
+   "members": {
+    "Templates": {
+     "kind": "structList",
+     "value": {
+      "kind": "struct",
+      "type": "RandomObjectSpawner.SpawnData"
+     }
+    },
+    "SpawnSpace": {
+     "kind": "struct",
+     "type": "RootSpace"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "Spawn": [
+     "()"
+    ],
+    "SpawnAtPoint": [
+     "(float3)"
+    ]
+   }
+  },
+  "AlphaOverLifetimeLinearGradient": {
+   "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AlphaOverLifetimeLinearGradient",
+   "implements": [
+    "ICustomInspector",
+    "IParticleSystemModule<AlphaOverLifetimeGradient>",
+    "IParticleSystemSubsystem",
+    "ParticleSystemModule<AlphaOverLifetimeGradient>"
+   ],
+   "members": {
+    "AlphaOverLifetime": {
+     "kind": "array",
+     "type": "LinearKey<float>"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "ClearFadeEffects": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupAlphaFadeIn": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupAlphaFadeInFadeOut": [
+     "(IButton,ButtonEventData)"
+    ],
+    "SetupAlphaFadeOut": [
+     "(IButton,ButtonEventData)"
+    ]
+   }
+  },
+  "BezierTubeMesh": {
+   "encoded": "[FrooxEngine]FrooxEngine.BezierTubeMesh",
+   "implements": [
+    "AssetProvider<Mesh>",
+    "DynamicAssetProvider<Mesh>",
+    "IAssetProvider",
+    "IAssetProvider<Mesh>",
+    "ICustomInspector",
+    "ProceduralAssetProvider<Mesh>",
+    "ProceduralMesh"
+   ],
+   "members": {
+    "HighPriorityIntegration": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "OverrideBoundingBox": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "OverridenBoundingBox": {
+     "kind": "field",
+     "type": "BoundingBox"
+    },
+    "Profile": {
+     "kind": "field",
+     "type": "ColorProfile"
+    },
+    "Radius": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Points": {
+     "kind": "array",
+     "type": "CurveKey<float3>"
+    },
+    "SegmentPoints": {
+     "kind": "field",
+     "type": "int"
+    },
+    "StepsPerUnitLength": {
+     "kind": "field",
+     "type": "int"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "BakeMesh": [
+     "()"
+    ],
+    "OnBakeMesh": [
+     "(IButton,ButtonEventData)"
+    ],
+    "OnSetupRenderer": [
+     "(IButton,ButtonEventData)"
+    ]
+   }
+  }
+ },
+ "nodes": {},
+ "syncObjects": {
+  "ColorListInitializer.ColorEntry": {
+   "members": {
+    "Color": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Weight": {
+     "kind": "field",
+     "type": "float"
+    }
+   }
+  },
+  "RandomObjectSpawner.SpawnData": {
+   "members": {
+    "Template": {
+     "kind": "reference",
+     "target": "Slot"
+    },
+    "Weight": {
+     "kind": "field",
+     "type": "float"
+    }
+   }
+  },
+  "RootSpace": {
+   "members": {
+    "LocalSpace": {
+     "kind": "reference",
+     "target": "Slot"
+    },
+    "UseParentSpace": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Default": {
+     "kind": "field",
+     "type": "DefaultSpace"
+    },
+    "OverrideRootSpace": {
+     "kind": "reference",
+     "target": "RootSpace"
+    }
+   }
+  },
+  "TagFilter": {
+   "members": {
+    "Mode": {
+     "kind": "field",
+     "type": "ListFilterMode"
+    },
+    "List": {
+     "kind": "list",
+     "type": "string"
+    }
+   }
+  }
+ },
+ "types": {
+  "Action": {
+   "kind": "reference",
+   "encoded": "Action"
+  },
+  "BodyNode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.BodyNode",
+   "values": [
+    "NONE",
+    "Root",
+    "View",
+    "LeftController",
+    "RightController",
+    "Hips",
+    "Spine",
+    "Chest",
+    "UpperChest",
+    "Neck",
+    "Head",
+    "Jaw",
+    "LeftEye",
+    "RightEye",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "LeftPalm",
+    "LeftThumb_Metacarpal",
+    "LEFT_FINGER_START",
+    "LeftThumb_Proximal",
+    "LeftThumb_Distal",
+    "LeftThumb_Tip",
+    "LeftIndexFinger_Metacarpal",
+    "LeftIndexFinger_Proximal",
+    "LeftIndexFinger_Intermediate",
+    "LeftIndexFinger_Distal",
+    "LeftIndexFinger_Tip",
+    "LeftMiddleFinger_Metacarpal",
+    "LeftMiddleFinger_Proximal",
+    "LeftMiddleFinger_Intermediate",
+    "LeftMiddleFinger_Distal",
+    "LeftMiddleFinger_Tip",
+    "LeftRingFinger_Metacarpal",
+    "LeftRingFinger_Proximal",
+    "LeftRingFinger_Intermediate",
+    "LeftRingFinger_Distal",
+    "LeftRingFinger_Tip",
+    "LeftPinky_Metacarpal",
+    "LeftPinky_Proximal",
+    "LeftPinky_Intermediate",
+    "LeftPinky_Distal",
+    "LeftPinky_Tip",
+    "LEFT_FINGER_END",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "RightPalm",
+    "RightThumb_Metacarpal",
+    "RIGHT_FINGER_START",
+    "RightThumb_Proximal",
+    "RightThumb_Distal",
+    "RightThumb_Tip",
+    "RightIndexFinger_Metacarpal",
+    "RightIndexFinger_Proximal",
+    "RightIndexFinger_Intermediate",
+    "RightIndexFinger_Distal",
+    "RightIndexFinger_Tip",
+    "RightMiddleFinger_Metacarpal",
+    "RightMiddleFinger_Proximal",
+    "RightMiddleFinger_Intermediate",
+    "RightMiddleFinger_Distal",
+    "RightMiddleFinger_Tip",
+    "RightRingFinger_Metacarpal",
+    "RightRingFinger_Proximal",
+    "RightRingFinger_Intermediate",
+    "RightRingFinger_Distal",
+    "RightRingFinger_Tip",
+    "RightPinky_Metacarpal",
+    "RightPinky_Proximal",
+    "RightPinky_Intermediate",
+    "RightPinky_Distal",
+    "RightPinky_Tip",
+    "RIGHT_FINGER_END",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes",
+    "END"
+   ]
+  },
+  "BoundingBox": {
+   "kind": "value",
+   "encoded": "BoundingBox"
+  },
+  "ColorProfile": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.ColorProfile",
+   "values": [
+    "Linear",
+    "sRGB",
+    "sRGBAlpha"
+   ]
+  },
+  "DefaultSpace": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.RootSpace+DefaultSpace",
+   "values": [
+    "WorldRoot",
+    "LocalUserSpace",
+    "LocalUserRoot",
+    "Null"
+   ]
+  },
+  "ListFilterMode": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.ListFilterMode",
+   "values": [
+    "Whitelist",
+    "Blacklist"
+   ]
+  },
+  "RootSpace": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.RootSpace"
+  },
+  "Slot": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Slot"
+  },
+  "bool": {
+   "kind": "value",
+   "encoded": "bool"
+  },
+  "colorX": {
+   "kind": "value",
+   "encoded": "colorX"
+  },
+  "float": {
+   "kind": "value",
+   "encoded": "float"
+  },
+  "float3": {
+   "kind": "value",
+   "encoded": "float3"
+  },
+  "int": {
+   "kind": "value",
+   "encoded": "int"
+  },
+  "string": {
+   "kind": "value",
+   "encoded": "string"
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{
+ "components": ["ValueField<T>", "TypeField", "TypeList", "ValueArray<T>", "ValueDictionary<K,T>", "ReferenceDictionary<K,T>", "ColorListInitializer", "AvatarObjectPermissions", "ButtonActionTrigger", "CallbackValueArgument<A>", "CharacterEventTrigger", "RandomObjectSpawner", "AlphaOverLifetimeLinearGradient", "BezierTubeMesh"],
+ "nodes": [],
+ "types": ["int", "float", "float3", "colorX", "string", "Slot", "BodyNode"]
+}

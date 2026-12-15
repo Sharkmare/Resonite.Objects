@@ -29,7 +29,7 @@ dotnet run --project dotnet/src/Resonite.Objects.Cli -- save examples/crate.rcod
 
 ## What version 1 saves
 
-Slots with every slot property, components with the members the text sets, references and drives between them, lists, and dynamic variable spaces and variables. A record is written the way the engine's `Slot.Save` writes one: the same keys in the same order, a type table with type versions, and the feature flags of the build it is for.
+Slots with every slot property, components with the members the text sets, references and drives between them, lists, types, arrays and keyframes, dictionaries, structures and lists of them, delegates, and dynamic variable spaces and variables. A record is written the way the engine's `Slot.Save` writes one: the same keys in the same order, a type table with type versions, and the feature flags of the build it is for.
 
 Version 1 refuses what it cannot save yet instead of leaving it out: an `external`, and a ProtoFlux graph that has not been lowered to nodes, stop the save with a message. A graph given as a laid-out node set from Resonite.Code is written into the record (see ARCHITECTURE.md, "Graphs"); lowering a graph block of the text to that set is Resonite.Code's step and has not landed. A glTF mesh with its materials and textures is written by `import-gltf` (below); the rest of a model (node tree, skins, animations) comes with the import milestone, see [ROADMAP.md](ROADMAP.md).
 
@@ -85,7 +85,7 @@ Whatever the text cannot say stops the read, listed together:
 - a type saved at another version than the catalog's;
 - a reference to an element outside the record, or to an item of a list;
 - a value with no literal (NaN, a URL saved as a plain string);
-- a member kind the language does not write yet (delegates, arrays, dictionaries).
+- a member kind the reader does not read yet: a type, an array, a dictionary, a structure or a delegate.
 
 A record the engine saved holds every member of every component, so reading one needs a catalog that lists them all. That is the catalog Resonite.Code generates from an install, not the test catalog.
 
@@ -100,7 +100,7 @@ Exit codes: 0 read, 1 refused or not saved back the same, 2 misuse.
 | `external/Resonite.Code` | submodule: the language, its parser and checker, the test catalog |
 | `fixtures/profiles/` | save profiles: engine version and feature flags |
 | `fixtures/images/` | images the decoder tests read, and the script that writes them |
-| `fixtures/catalog/` | the catalogs of the components a glTF package and a layered animation use, held to the engine by the engine tests; the catalog of the nodes the graph tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
+| `fixtures/catalog/` | the catalogs of the components a glTF package and a layered animation use, held to the engine by the engine tests; the catalogs of the nodes the graph tests use and of the components the member kind tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
 | `docs/` | module documentation: [layered animation](docs/animation-layers.md) |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
 | `examples/` | objects that must save |
