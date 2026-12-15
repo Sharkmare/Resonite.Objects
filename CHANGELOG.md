@@ -4,6 +4,8 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Tests: the bone corpus baseline reports as skipped without a corpus, instead of passing empty (7c8db5d)
+- CI: build and test on every push (ee39e60)
 - Comments: one sentence that says why, no headers, no stacks, no wrapped prose (d3ab8be)
 - Particle catalog fixture: record where it was cut from (3fd5865)
 - Particle effects: model, rules, writer, reader and six presets (7c56ad2)
