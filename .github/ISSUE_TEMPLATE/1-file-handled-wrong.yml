@@ -8,6 +8,8 @@ body:
 
         **Issues are public.** Anything you attach or link here can be downloaded by anyone. Send only objects you made yourself or have permission to share.
 
+        A **.resonitepackage** holds a saved Resonite object and everything it uses; a **.brson** (a record) is a single saved object without its files; a **glTF** file (.glb or .gltf) is a common 3D model format; an **.rcode** file is an object written as Resonite Code text.
+
         **Attaching the file.** GitHub accepts only some file types and sizes in a form (`.zip`, `.gz` and `.tar.gz` up to 25 MB, among others). It refuses `.resonitepackage`, `.brson`, `.rcode`, `.glb` and `.gltf` as they are, so put the file in a `.zip` first. A file over 25 MB after zipping goes in by link instead: any file host that lets us download it without signing in.
   - type: dropdown
     id: command

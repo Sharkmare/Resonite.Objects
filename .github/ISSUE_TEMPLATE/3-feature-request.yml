@@ -1,25 +1,48 @@
-name: Feature request
-description: Ask for something new to save, read or import, or a change to the command line.
+name: I wish it could do this
+description: Ask for something new. Tell us what you want to make or do in Resonite; you don't need to know how it would be built.
 body:
   - type: markdown
     attributes:
       value: |
-        [README.md](https://github.com/Sharkmare/Resonite.Objects/blob/main/README.md) says what version 1 saves, and [ROADMAP.md](https://github.com/Sharkmare/Resonite.Objects/blob/main/ROADMAP.md) the planned work. Check there first; if your request is already planned, say what you need from it.
+        Resonite.Objects makes Resonite objects from text and from 3D models, and reads saved objects back as text. Tell us what you want to make or do, and why. Leave how to build it to us.
+
+        Only the title and the first question are required.
   - type: textarea
-    id: need
+    id: want
     attributes:
-      label: What you need
-      description: What you are trying to build or read, and what the tools refuse or leave out.
+      label: What do you want to make or do in Resonite?
+      placeholder: I want to bring my avatar from Blender into Resonite with its bones set up.
     validations:
       required: true
-  - type: textarea
-    id: proposal
+  - type: dropdown
+    id: kind
     attributes:
-      label: What would solve it
-      description: The command, option or kind of object you have in mind.
+      label: What kind of thing is it?
+      options:
+        - Avatar
+        - World object
+        - UI (menus, panels, buttons)
+        - Particles
+        - Animation
+        - Image or model file
+        - Other, or not sure
   - type: textarea
+    id: why
+    attributes:
+      label: Why do you need it?
+      description: Optional. What it would let you do, or what is hard or impossible today.
+  - type: upload
     id: example
     attributes:
-      label: Example
-      description: An object in Resonite that shows what you need helps us most. Zip its package and attach it, or link it. Issues are public, so share only what you have the right to share.
+      label: Example file or screenshot
+      description: "Optional. A saved object (a .resonitepackage file, which holds an object and everything it uses) or a screenshot of it in Resonite helps most. Pictures (.png, .jpg) attach as they are. Other files must be put in a .zip first, up to 25 MB. Issues are public: attach only what you have the right to share."
+    validations:
+      accept: ".png,.jpg,.jpeg,.gif,.zip,.gz,.tar.gz,.txt,.json,.log"
+  - type: input
+    id: similar
+    attributes:
+      label: Link to something similar
+      description: Optional. Another tool, a video or a post that shows what you mean.
+      placeholder: https://
+title: "[Idea] "
 labels: ["enhancement"]

@@ -1,50 +1,86 @@
-name: Bug report
-description: Something in the command line, the library, the tests or the docs is wrong, and no particular file shows it.
+name: Something went wrong
+description: Tell us about a problem. You don't need to be a programmer, and only two questions are required.
 body:
   - type: markdown
     attributes:
       value: |
-        If a file shows the problem, use **A file we handle wrong** instead: the file is what lets us reproduce it.
+        Resonite.Objects turns objects written as text into files Resonite can load, reads saved Resonite objects back as text, and turns 3D models into Resonite objects. Thank you for telling us when it goes wrong.
+
+        A few words you may meet here:
+        - A **.resonitepackage** is a file holding a saved Resonite object and everything it uses.
+        - A **.brson** is a single saved Resonite object, without its textures and other files.
+        - A **glTF** file (.glb or .gltf) is a common 3D model format that Blender and most 3D tools can save.
+
+        Only the title and the two questions marked required are needed. Answer the rest if you can, and leave them empty if you don't know.
+
+        If you have the file that went wrong, the **A file we handle wrong** form is better: the file is usually all we need.
   - type: dropdown
-    id: area
+    id: kind
     attributes:
-      label: Area
-      multiple: true
+      label: What kind of thing was it?
       options:
-        - Command line
-        - .NET library
-        - Engine tests
-        - Documentation
-    validations:
-      required: true
+        - Avatar
+        - World object
+        - UI (menus, panels, buttons)
+        - Particles
+        - Animation
+        - Image or model file
+        - Other, or not sure
+  - type: dropdown
+    id: doing
+    attributes:
+      label: What were you doing with it?
+      description: Optional.
+      options:
+        - Turning a 3D model (glTF) into a Resonite object
+        - Turning text into a Resonite object
+        - Reading a saved Resonite object as text
+        - Something else
+  - type: textarea
+    id: trying-to-do
+    attributes:
+      label: What were you trying to do?
+      placeholder: I was turning a chair I made in Blender into a package to load in Resonite.
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened
-      description: What you did and what went wrong. Paste output and stack traces as text.
+      label: What happened instead?
+      description: Error messages help a lot. Copy and paste them as text if you can.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: What you expected
+      label: What did you expect?
     validations:
       required: true
-  - type: textarea
-    id: reproduce
+  - type: upload
+    id: attachments
     attributes:
-      label: How to reproduce
-      description: The shortest steps that show it.
+      label: Screenshots or files
+      description: "Optional. Pictures (.png, .jpg) attach as they are. Other files must be put in a .zip first, up to 25 MB. Issues are public: attach only what you have the right to share."
+    validations:
+      accept: ".png,.jpg,.jpeg,.gif,.zip,.gz,.tar.gz,.txt,.json,.log"
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen ourselves?
+      description: Optional. The steps you took, in order. If you typed a command, paste it here.
   - type: input
     id: library-version
     attributes:
       label: Resonite.Objects version
-      description: The commit you built (`git rev-parse --short HEAD`), and the submodule commits if you changed them.
-    validations:
-      required: true
+      description: Optional. If you downloaded the code from GitHub, the short code beside the newest change on the main page (for example 5551b70). Programmers can run `git rev-parse --short HEAD`.
   - type: input
-    id: environment
+    id: resonite-version
     attributes:
-      label: Environment
-      description: Operating system, .NET SDK version, and the Resonite build if the engine tests are involved.
+      label: Resonite version
+      description: Optional. The file Build.version in your Resonite install folder holds it (in Steam, right-click Resonite, then Manage, then Browse local files). The names of the files in its Logs folder carry it too.
+      placeholder: "2026.12.15.39"
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer
+      description: Optional. Windows, Linux or Mac, and anything else you think matters.
+title: "[Problem] "
 labels: ["bug"]
