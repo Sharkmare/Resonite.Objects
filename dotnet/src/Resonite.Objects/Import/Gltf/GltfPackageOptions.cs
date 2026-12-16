@@ -13,6 +13,9 @@ public sealed class GltfPackageOptions
     /// <summary>Parts of the scene to write without, each a <see cref="GltfLeaveOut"/> id, refused otherwise.</summary>
     public IReadOnlySet<string> LeaveOut { get; init; } = new HashSet<string>();
 
+    /// <summary>The animation losses to accept, each a <see cref="GltfToAnimation"/> loss name, passed to Resonite.Assets for every animation.</summary>
+    public IReadOnlyCollection<string> AnimationLosses { get; init; } = [];
+
     /// <summary>Marks every imported texture Uncompressed, so the GPU gets what the file holds.</summary>
     public bool UncompressedTextures { get; init; }
 

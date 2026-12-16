@@ -12,8 +12,8 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Gltf;
 
-/// <summary>What was written: the object as Resonite Code, the check result and each mesh's conversion losses.</summary>
-public sealed record GltfPackageResult(string Text, CheckResult Check, IReadOnlyList<ConversionLoss> MeshLosses, IReadOnlyList<string> Warnings);
+/// <summary>The object as Resonite Code, its check, the mesh and animation conversion losses and the warnings.</summary>
+public sealed record GltfPackageResult(string Text, CheckResult Check, IReadOnlyList<ConversionLoss> MeshLosses, IReadOnlyList<string> Warnings, IReadOnlyList<ConversionLoss>? AnimationLosses = null);
 
 /// <summary>Writes a static glTF scene as a ResonitePackage, every mesh and image included.</summary>
 public static class GltfPackageWriter
@@ -48,6 +48,9 @@ public static class GltfPackageWriter
             warnings.AddRange(conversion.Warnings.Where(warning => !warning.Contains(" is converted alone;", StringComparison.Ordinal)));
         }
 
+        var animationLosses = new List<ConversionLoss>();
+        IReadOnlyList<WrittenAnimation> animations = GltfAnimationText.Write(file, package, options, animationLosses, refusals);
+        GltfAnimationText.RefuseUnboundMorphWeights(animations, options, refusals);
         var textures = new GltfTextureTable(file, baseDirectory, package, options);
         var materials = new Dictionary<string, (string Label, string Line)>(StringComparer.Ordinal);
         var meshMaterials = Enumerable.Range(0, file.Count("meshes")).Select(mesh => MaterialIds(file, mesh, materials, options, textures, refusals)).ToList();
@@ -55,6 +58,7 @@ public static class GltfPackageWriter
             throw new GltfPackageException(refusals);
         textures.AddImagesNoMaterialSamples();
         warnings.AddRange(textures.Findings);
+        warnings.AddRange(GltfAnimationText.Findings(file, animations));
 
         string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(gltfPath);
         var text = new StringBuilder();
@@ -65,20 +69,23 @@ public static class GltfPackageWriter
                 rig.JointSet.Add(joint);
         var scene = new StringBuilder();
         var placedRig = new SceneRig();
+        IReadOnlySet<int> animatedNodes = GltfAnimationText.AnimatedNodes(animations);
         foreach (int root in roots)
-            NodeText(file, root, 1, meshes, meshMaterials, options, scene, refusals, warnings, rig.JointSet, placedRig);
+            NodeText(file, root, 1, meshes, meshMaterials, options, scene, refusals, warnings, rig.JointSet, placedRig, animatedNodes);
         if (refusals.Count > 0)
             throw new GltfPackageException(refusals);
         RigText(text, placedRig);
+        if (animations.Count > 0)
+            text.AppendLine(GltfAnimationText.AnimatorLine(animations, rig.JointSet));
         text.Append(scene);
-        AssetsText(text, meshes, materials, textures);
+        AssetsText(text, meshes, materials, textures, animations);
         text.AppendLine("}");
 
         var outcome = ObjectSaver.Build(text.ToString(), catalog, profile);
         if (outcome.Check.HasErrors)
             throw new ObjectSaveException("the object written from the glTF file does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
         package.WriteMainObject(outcome.Tree!, objectName);
-        return new GltfPackageResult(text.ToString(), outcome.Check, losses, warnings);
+        return new GltfPackageResult(text.ToString(), outcome.Check, losses, warnings, animationLosses);
     }
 
     private sealed record WrittenMesh(string Label, string Url, int BlendShapes, IReadOnlyList<int> JointNodes);
@@ -136,8 +143,6 @@ public static class GltfPackageWriter
 
     private static void RefuseWhatTheSceneCannotCarry(GltfFile file, GltfPackageOptions options, List<string> refusals, List<string> warnings)
     {
-        if (file.Count("animations") > 0)
-            refusals.Add($"the file has {Count(file.Count("animations"), "animation")}, which the package writer does not write yet");
 
         int cameras = 0, lights = 0;
         for (int node = 0; node < file.Count("nodes"); node++)
@@ -232,12 +237,13 @@ public static class GltfPackageWriter
     private static string JointId(int node) => $"joint_{node.ToString(CultureInfo.InvariantCulture)}";
 
     private static void NodeText(GltfFile file, int nodeIndex, int depth, List<WrittenMesh> meshes, List<List<string>> meshMaterials, GltfPackageOptions options,
-        StringBuilder text, List<string> refusals, List<string> warnings, HashSet<int> jointNodes, SceneRig placed)
+        StringBuilder text, List<string> refusals, List<string> warnings, HashSet<int> jointNodes, SceneRig placed, IReadOnlySet<int> animatedNodes)
     {
         JsonElement node = file.Item("nodes", nodeIndex);
         string label = Label(node, "node", nodeIndex);
         string indent = new(' ', depth * 2);
-        text.AppendLine($"{indent}slot {String(label)}{(jointNodes.Contains(nodeIndex) ? $" as {JointId(nodeIndex)}" : "")} {{");
+        bool named = jointNodes.Contains(nodeIndex) || animatedNodes.Contains(nodeIndex);
+        text.AppendLine($"{indent}slot {String(label)}{(named ? $" as {GltfAnimationText.AnimatedNodeId(nodeIndex, jointNodes)}" : "")} {{");
         foreach (string line in GltfNodeTransform.Lines(node, label, refusals))
             text.AppendLine($"{indent}  {line}");
         if (node.TryGetProperty("mesh", out JsonElement meshElement))
@@ -256,7 +262,7 @@ public static class GltfPackageWriter
                 text.AppendLine($"{indent}  MeshRenderer {{ {members} }}");
         }
         foreach (int child in Indices(node, "children"))
-            NodeText(file, child, depth + 1, meshes, meshMaterials, options, text, refusals, warnings, jointNodes, placed);
+            NodeText(file, child, depth + 1, meshes, meshMaterials, options, text, refusals, warnings, jointNodes, placed, animatedNodes);
         text.AppendLine($"{indent}}}");
     }
 
@@ -275,7 +281,7 @@ public static class GltfPackageWriter
         return $"; BlendShapeWeights = [{string.Join(", ", written.Select(Float))}]";
     }
 
-    private static void AssetsText(StringBuilder text, List<WrittenMesh> meshes, Dictionary<string, (string Label, string Line)> materials, GltfTextureTable textures)
+    private static void AssetsText(StringBuilder text, List<WrittenMesh> meshes, Dictionary<string, (string Label, string Line)> materials, GltfTextureTable textures, IReadOnlyList<WrittenAnimation> animations)
     {
         text.AppendLine("  slot Assets {");
         text.AppendLine("    slot Meshes {");
@@ -290,6 +296,7 @@ public static class GltfPackageWriter
         foreach (var texture in textures.Written)
             text.AppendLine($"      slot {String(texture.Label)} {{ {texture.Line} }}");
         text.AppendLine("    }");
+        GltfAnimationText.AssetsText(text, animations);
         text.AppendLine("  }");
     }
 

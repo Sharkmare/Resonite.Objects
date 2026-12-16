@@ -38,6 +38,24 @@ A matrix is mirrored the same way and decomposed into position, rotation and sca
 
 The package holds the default scene (`scene`, else the first). A file with no scene holds every node without a parent. A second scene and a node in no scene are refused, since one object holds one tree. Every mesh of the file is a package asset, placed by a `MeshRenderer` (a `SkinnedMeshRenderer` for a mesh with blendshapes or a skin) on each node that names it. A skinned mesh's `Bones` list names the node slots of its skin's joints in the skin's joint order, which is the mesh's bone order, so every joint is kept. The root carries a `Rig` listing the joint slots and a `MeshRendererMaterialRelay` over the skinned renderers, as the engine's import writes them, and the renderer's bounds are `Static`. A mesh placed by nodes with different skins is refused, since it is written once with the bones of one skin. A mesh no node places is an asset with no renderer. An image no material samples gets a `StaticTexture2D` at the engine's defaults, so the object holds it. The assets sit under `Assets/Meshes`, `Assets/Materials` and `Assets/Textures`.
 
+## Animations
+
+Each animation of the file becomes an AnimX asset under `Assets/Animations`, converted by `GltfToAnimation` in Resonite.Assets with every key, time and interpolation kept. The root carries one `Animator` with `Clip` set to the first animation and a `Fields` entry for every track of that clip, in track order, so the Animator's pairing of `Fields[i]` with track `i` holds. A track is bound by the converter's target (node index and path), never by its node name, so two nodes with one name each get their own slot. A joint node keeps its `joint_N` id and any other animated node is written `animated_N`. The other animations are assets the Animator does not play.
+
+The converter's losses are refused by name until they are accepted: `AnimationLosses` in the options, `--allow-animation-loss` on the command line (`rotation-linear-nlerp`, `animation-pointer-channels`, `channels-without-node`). Morph weight tracks are refused until `morph-weight-tracks` is in `LeaveOut`: Resonite Code cannot reference a blendshape weight, so the clip keeps those tracks and the Animator's field for each is `null`.
+
+The engine's import of the same file differs, and each difference the file triggers is a line in the import report starting with its id:
+
+- `animator-saved-stopped`: the Animator is saved stopped at position 0 and not looping, since Resonite Code writes no playback state; the engine's import leaves it playing and looping.
+- `animation-step-kept`: STEP channels hold their value until the next key; the engine's import plays them Linear. A held value changes just after the key's time, because the engine reads a key only for times after it.
+- `animation-cubic-spline-kept`: CUBICSPLINE channels are cubic Bezier curves with their tangents; the engine's import plays the keys Linear and drops the tangents.
+- `animation-morph-weights-unbound`: morph weight tracks are in the clip and drive nothing; the engine's import makes no track for them.
+- `animation-no-padding-tracks`: the engine's import adds a one key track for each of Position, Rotation and Scale a node does not animate; the package writes only the tracks the file has.
+- `animation-zero-length-kept`: a zero length clip is written; the engine's import skips it.
+- `animation-only-first-plays`: the file has several animations and the Animator plays the first, as the engine's import does.
+
+`testing/engine_probes/gltf_package_animation_live.py` in the workspace imports a skinned strip with a linear rotation, a STEP translation and a linear scale both ways on a node client, sets both Animators to the same clip times and reads the joint slots back: the rotation and scale match the engine's import within 1e-4 at five clip times, the STEP translation holds where the engine's import interpolates, and an Animator whose fields are in the wrong order fails it. The engine tests (`GltfAnimationEngineTests`) bind each track to the slot and member it names and check a STEP track holds against the engine's own sampling.
+
 ## What rendering would still need
 
 The engine tests load each package in the offline engine, which has no renderer. They prove the slots, transforms, components, asset count and mesh data the engine holds. They do not prove:

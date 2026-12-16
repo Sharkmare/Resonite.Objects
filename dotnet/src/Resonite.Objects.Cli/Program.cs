@@ -23,7 +23,7 @@ public static class Program
                                 [--catalog CATALOG.json] [--object NAME]
           resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]]
-                                [--uncompressed-textures] [--text OUT.rcode]
+                                [--allow-animation-loss LOSS[,LOSS]] [--uncompressed-textures] [--text OUT.rcode]
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
@@ -45,7 +45,9 @@ public static class Program
                and image, and materials, textures and renderers that hold what the file's author wrote. --leave names
                import findings to write as if the file said nothing about them, which is also how a refused material
                is accepted with that part left out. --leave-out writes the scene without its cameras or lights, which
-               are refused otherwise. --uncompressed-textures marks every imported texture Uncompressed, keeping
+               are refused otherwise, and the morph weight tracks of its animations (morph-weight-tracks), which an Animator cannot be
+               bound to. Its animations are AnimX assets played by one Animator; --allow-animation-loss accepts the losses of
+               Resonite.Assets' converter (rotation-linear-nlerp, animation-pointer-channels, channels-without-node). --uncompressed-textures marks every imported texture Uncompressed, keeping
                what the file holds on the GPU instead of the engine's block compression. --text writes the object
                as Resonite Code too. Exit 0: written; 1: refused or does not check; 2: misuse.
         read   writes a saved object record as Resonite Code (to --out, or to the output), after saving the text
@@ -173,6 +175,7 @@ public static class Program
         string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
         var leave = new HashSet<string>(StringComparer.Ordinal);
         var leaveOut = new HashSet<string>(StringComparer.Ordinal);
+        var animationLosses = new HashSet<string>(StringComparer.Ordinal);
         bool uncompressedTextures = false;
         for (var index = 0; index < arguments.Length; index++)
         {
@@ -185,6 +188,7 @@ public static class Program
                 case "--leave": leave.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case "--uncompressed-textures": uncompressedTextures = true; break;
                 case "--leave-out": leaveOut.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                case "--allow-animation-loss": animationLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case var option when option.StartsWith("--", StringComparison.Ordinal):
                     throw new UsageException($"unknown option {option}");
                 default:
@@ -203,7 +207,7 @@ public static class Program
         if (string.IsNullOrEmpty(catalogPath))
             throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
 
-        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, LeaveOut = leaveOut, UncompressedTextures = uncompressedTextures };
+        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, LeaveOut = leaveOut, AnimationLosses = animationLosses, UncompressedTextures = uncompressedTextures };
         var result = GltfPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
         foreach (var warning in result.Warnings)
             output.WriteLine($"{source}: warning: {warning}");

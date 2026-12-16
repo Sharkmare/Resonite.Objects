@@ -144,11 +144,11 @@ public class GltfSceneWriterTests
     }
 
     [Fact]
-    public void An_animation_is_refused()
+    public void An_animation_with_no_channel_the_converter_can_hold_is_refused()
     {
         string variant = GltfFixtures.Variant("clean_triangle", file => file["animations"] = new JsonArray(new JsonObject { ["channels"] = new JsonArray(), ["samplers"] = new JsonArray() }));
         var refused = Assert.Throws<GltfPackageException>(() => Text(variant, new GltfPackageOptions()));
-        Assert.Contains("1 animation", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("animation animation 0:", refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public class GltfSceneWriterTests
     [Fact]
     public void Every_reason_is_reported_together()
     {
-        string variant = GltfFixtures.Variant(GltfSceneFixtures.SceneParts, file => file["animations"] = new JsonArray(new JsonObject()));
+        string variant = GltfFixtures.Variant(GltfSceneFixtures.SceneParts, file => file["nodes"]![0]!["extensions"] = new JsonObject { ["EXT_mesh_gpu_instancing"] = new JsonObject() });
         var refused = Assert.Throws<GltfPackageException>(() => Text(variant, new GltfPackageOptions()));
         Assert.Equal(2, refused.Reasons.Count);
     }

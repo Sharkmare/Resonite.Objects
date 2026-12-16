@@ -71,7 +71,7 @@ Textures keep the engine's default block compression on the GPU, which loses det
 
 `--leave` names findings to write as if the file had said nothing about them: each member involved keeps the value the engine gives a new component. That is also how a refused material is accepted. `--text` writes the object as Resonite Code too; the package is saved from that text through the checker. The catalog needs the components the writer uses; [fixtures/catalog/gltf-package-catalog.json](fixtures/catalog/gltf-package-catalog.json) holds them for the tested build.
 
-The writer refuses, never drops, what this version cannot carry: animations, a mesh placed with different skins, a second scene, a node in no scene, a matrix with shear, a node or texture extension. Cameras and `KHR_lights_punctual` lights are refused too, and `--leave-out cameras,lights` writes the rest of the scene without them. [docs/gltf-import.md](docs/gltf-import.md) gives the rules and what rendering would still need.
+The writer refuses, never drops, what this version cannot carry: a mesh placed with different skins, a second scene, a node in no scene, a matrix with shear, a node or texture extension. Cameras and `KHR_lights_punctual` lights are refused too, and `--leave-out cameras,lights` writes the rest of the scene without them. Every animation is an AnimX asset made by Resonite.Assets and the root `Animator` plays the first; [docs/gltf-import.md](docs/gltf-import.md) gives how, the losses `--allow-animation-loss` accepts and how the result differs from the engine's import. [docs/gltf-import.md](docs/gltf-import.md) gives the rules and what rendering would still need.
 
 ## Writing a layered animation
 

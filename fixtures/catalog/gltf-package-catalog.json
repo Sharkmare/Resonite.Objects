@@ -183,6 +183,20 @@
       "members": {
         "Renderers": {"kind": "referenceList", "target": "MeshRenderer"}
       }
+    },
+    "Animator": {
+      "encoded": "[FrooxEngine]FrooxEngine.Animator",
+      "members": {
+        "Clip": {"kind": "reference", "target": "IAssetProvider<Animation>"},
+        "Fields": {"kind": "referenceList", "target": "IField"}
+      }
+    },
+    "StaticAnimationProvider": {
+      "encoded": "[FrooxEngine]FrooxEngine.StaticAnimationProvider",
+      "implements": ["IAssetProvider<Animation>"],
+      "members": {
+        "URL": {"kind": "field", "type": "Uri"}
+      }
     }
   },
   "nodes": {}
