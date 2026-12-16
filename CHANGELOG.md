@@ -4,6 +4,8 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- glTF package writer: every animation is an AnimX asset and the root Animator plays the first (6eb05e9)
+- Pin Resonite.Assets to 152062a, which converts glTF animations (09ee1e7)
 - Nested ui blocks in an object text are written by the UIX writer on save (8f906fc)
 - Pin Resonite.Code to 5d675d3, which splices a nested ui into its object (8ba42f9)
 - Record reader: structures and lists of structures, so controls read back (6a96e42)
