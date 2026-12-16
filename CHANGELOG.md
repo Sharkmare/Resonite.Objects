@@ -4,6 +4,10 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- glTF import: --uncompressed-textures keeps what the file holds on the GPU (2b39122)
+- glTF metallic-roughness texture repacked into the metallic map (60e611a)
+- Resonite.Assets 7650394: PixelImage from float RGBA (744b22c)
+- glTF scene in a package: node tree, every mesh and image (2dbb703)
 - Resonite.Code dd463cd: tabs, dropdowns, radiant controls and stripe and tube points (3e32b16)
 - Resonite.Assets 281ebe3: package meshes in the engine's own LZ4 bytes (7431a04)
 - Tests: the bone corpus baseline reports as skipped without a corpus, instead of passing empty (7c8db5d)
