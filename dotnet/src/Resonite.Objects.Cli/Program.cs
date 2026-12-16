@@ -22,7 +22,7 @@ public static class Program
           resonite-objects save FILE.rcode --out OUT(.resonitepackage|.brson) --profile PROFILE.json
                                 [--catalog CATALOG.json] [--object NAME]
           resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
-                                [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--mesh INDEX] [--text OUT.rcode]
+                                [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]] [--text OUT.rcode]
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
@@ -39,10 +39,12 @@ public static class Program
                BRSON record. PROFILE.json is the engine version and feature flags the record is written for;
                the catalog is --catalog or the file RESONITE_CODE_CATALOG names. Exit 0: saved; 1: the file
                has errors or holds what version 1 cannot save; 2: misuse.
-        import-gltf  writes one mesh of a glTF file as a ResonitePackage whose materials, textures and
-               renderer hold what the file's author wrote. --leave names import findings to write as if the file
-               said nothing about them, which is also how a refused material is accepted with that part left out.
-               --text writes the object as Resonite Code too. Exit 0: written; 1: refused or does not check; 2: misuse.
+        import-gltf  writes the default scene of a static glTF file as a ResonitePackage: its node tree, every mesh
+               and image, and materials, textures and renderers that hold what the file's author wrote. --leave names
+               import findings to write as if the file said nothing about them, which is also how a refused material
+               is accepted with that part left out. --leave-out writes the scene without its cameras or lights, which
+               are refused otherwise. --text writes the object as Resonite Code too. Exit 0: written; 1: refused or
+               does not check; 2: misuse.
         read   writes a saved object record as Resonite Code (to --out, or to the output), after saving the text
                again with the record's own header and finding it the same record but for ids. Exit 0: read; 1: the
                record holds what the text cannot say, or the text does not save back the same; 2: misuse.
@@ -164,7 +166,7 @@ public static class Program
     {
         string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
         var leave = new HashSet<string>(StringComparer.Ordinal);
-        int? mesh = null;
+        var leaveOut = new HashSet<string>(StringComparer.Ordinal);
         for (var index = 0; index < arguments.Length; index++)
         {
             switch (arguments[index])
@@ -174,9 +176,7 @@ public static class Program
                 case "--catalog": catalogPath = Value(arguments, ref index); break;
                 case "--text": textPath = Value(arguments, ref index); break;
                 case "--leave": leave.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
-                case "--mesh":
-                    mesh = int.TryParse(Value(arguments, ref index), out int chosen) ? chosen : throw new UsageException("--mesh takes a mesh index");
-                    break;
+                case "--leave-out": leaveOut.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case var option when option.StartsWith("--", StringComparison.Ordinal):
                     throw new UsageException($"unknown option {option}");
                 default:
@@ -190,12 +190,12 @@ public static class Program
         if (source is null || outPath is null || profilePath is null)
             throw new UsageException("import-gltf needs a file, --out and --profile");
         if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
-            throw new UsageException("import-gltf writes a .resonitepackage, which carries the mesh and images");
+            throw new UsageException("import-gltf writes a .resonitepackage, which carries the meshes and images");
         catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
         if (string.IsNullOrEmpty(catalogPath))
             throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
 
-        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, Mesh = new Resonite.Assets.Gltf.GltfMeshOptions { MeshIndex = mesh } };
+        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, LeaveOut = leaveOut };
         var result = GltfPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
         foreach (var warning in result.Warnings)
             output.WriteLine($"{source}: warning: {warning}");

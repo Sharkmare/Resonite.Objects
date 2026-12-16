@@ -146,20 +146,6 @@ public class GltfPackageWriterTests
         Assert.Contains("BlendShapeWeights = [0.25, 0.75]", Text(variant, fromPath: true));
     }
 
-    [Fact]
-    public void The_warnings_name_what_the_package_leaves_out_and_not_the_materials_it_holds()
-    {
-        string variant = GltfFixtures.Variant("normal_scale", file =>
-        {
-            file["images"]!.AsArray().Add(new JsonObject { ["uri"] = "data:image/png;base64,AA==" });
-            file["nodes"]![0]!["translation"] = new JsonArray(1, 0, 0);
-        });
-        var (result, package) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile);
-        File.Delete(package);
-        Assert.DoesNotContain(result.Warnings, warning => warning.Contains("converted alone", StringComparison.Ordinal));
-        Assert.Contains(result.Warnings, warning => warning.Contains("1 node transforms, 1 images no written material samples", StringComparison.Ordinal));
-    }
-
     private static JsonObject Material(JsonObject file) => file["materials"]![0]!.AsObject();
 
     private static string Text(string fixture, params string[] leave) => Text(fixture, fromPath: false, leave);

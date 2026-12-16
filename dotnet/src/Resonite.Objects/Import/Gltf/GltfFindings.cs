@@ -24,3 +24,12 @@ public static class GltfFindings
         NormalScale, TextureTransform, TextureUvSet, EmissiveStrength, MaterialExtension, SamplerWrapMode, SamplerFilter,
     ];
 }
+
+/// <summary>Scene parts the writer has no component for yet, refused unless left out.</summary>
+public static class GltfLeaveOut
+{
+    public const string Cameras = "cameras";
+    public const string Lights = "lights";
+
+    public static IReadOnlyList<string> All { get; } = [Cameras, Lights];
+}

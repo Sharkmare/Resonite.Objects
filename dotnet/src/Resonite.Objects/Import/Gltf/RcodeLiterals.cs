@@ -16,6 +16,10 @@ internal static class RcodeLiterals
 
     public static string Float2(float x, float y) => $"float2({Float(x)}, {Float(y)})";
 
+    public static string Float3(float x, float y, float z) => $"float3({Float(x)}, {Float(y)}, {Float(z)})";
+
+    public static string FloatQ(float x, float y, float z, float w) => $"floatQ({Float(x)}, {Float(y)}, {Float(z)}, {Float(w)})";
+
     public static string LinearColor(float r, float g, float b, float a) => $"colorX({Float(r)}, {Float(g)}, {Float(b)}, {Float(a)}, Linear)";
 
     public static string String(string text) => Text.RcodeText.String(text);

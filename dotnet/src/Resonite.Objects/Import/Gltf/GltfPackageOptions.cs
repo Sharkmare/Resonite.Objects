@@ -7,19 +7,29 @@ public sealed class GltfPackageOptions
     /// <summary>Finding ids whose members keep the engine's new-component value instead of the file's.</summary>
     public IReadOnlySet<string> LeaveAtEngineDefault { get; init; } = new HashSet<string>();
 
-    /// <summary>Which mesh to write and which mesh losses to accept, passed to Resonite.Assets' conversion.</summary>
+    /// <summary>The mesh losses to accept and the vertex settings, passed to Resonite.Assets for every mesh.</summary>
     public GltfMeshOptions Mesh { get; init; } = new();
+
+    /// <summary>Parts of the scene to write without, each a <see cref="GltfLeaveOut"/> id, refused otherwise.</summary>
+    public IReadOnlySet<string> LeaveOut { get; init; } = new HashSet<string>();
 
     /// <summary>The object's name, the file name without its extension when left out.</summary>
     public string? ObjectName { get; init; }
 
     internal bool Follows(string finding) => !LeaveAtEngineDefault.Contains(finding);
 
+    internal bool Keeps(string part) => !LeaveOut.Contains(part);
+
     internal void Validate()
     {
         var unknown = LeaveAtEngineDefault.Where(id => !GltfFindings.All.Contains(id)).ToList();
         if (unknown.Count > 0)
             throw new GltfPackageException([$"{string.Join(", ", unknown)} is not a finding the glTF package writer handles; it handles {string.Join(", ", GltfFindings.All)}"]);
+        var unknownParts = LeaveOut.Where(id => !GltfLeaveOut.All.Contains(id)).ToList();
+        if (unknownParts.Count > 0)
+            throw new GltfPackageException([$"{string.Join(", ", unknownParts)} is not a part the glTF package writer can leave out; it can leave out {string.Join(", ", GltfLeaveOut.All)}"]);
+        if (Mesh.MeshIndex is not null || Mesh.MeshName is not null)
+            throw new GltfPackageException(["the package holds every mesh of the file, so a mesh is not chosen"]);
     }
 }
 

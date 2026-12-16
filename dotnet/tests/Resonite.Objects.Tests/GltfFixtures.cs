@@ -16,17 +16,21 @@ internal static class GltfFixtures
 
     public static string FindingsCatalog => Path.Combine(RepositoryPaths.Root, "external", "Resonite.Assets", "catalog", "import_findings.json");
 
-    public static string PathOf(string fixture) => Path.Combine(RepositoryPaths.Root, "external", "Resonite.Assets", "fixtures", "import_checks", fixture + ".glb");
+    // A bare name is an import check fixture, a name with a folder is another, as "gltf/scene_parts".
+    public static string PathOf(string fixture) =>
+        Path.Combine(RepositoryPaths.Root, "external", "Resonite.Assets", "fixtures", fixture.Contains('/') ? "" : "import_checks", fixture + ".glb");
 
     public static JsonObject Json(string fixture) => ReadJson(File.ReadAllBytes(PathOf(fixture)));
 
     public static (GltfPackageResult Result, string Path) Write(string fixture, Catalog catalog, SaveProfile profile, params string[] leaveAtEngineDefault) =>
         WriteFile(PathOf(fixture), catalog, profile, leaveAtEngineDefault);
 
-    public static (GltfPackageResult Result, string Path) WriteFile(string gltfPath, Catalog catalog, SaveProfile profile, params string[] leaveAtEngineDefault)
+    public static (GltfPackageResult Result, string Path) WriteFile(string gltfPath, Catalog catalog, SaveProfile profile, params string[] leaveAtEngineDefault) =>
+        WriteFile(gltfPath, catalog, profile, new GltfPackageOptions { LeaveAtEngineDefault = leaveAtEngineDefault.ToHashSet() });
+
+    public static (GltfPackageResult Result, string Path) WriteFile(string gltfPath, Catalog catalog, SaveProfile profile, GltfPackageOptions options)
     {
         string package = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"gltf_package_{Guid.NewGuid():N}{ObjectSaver.PackageExtension}");
-        var options = new GltfPackageOptions { LeaveAtEngineDefault = leaveAtEngineDefault.ToHashSet() };
         try
         {
             return (GltfPackageWriter.Write(gltfPath, package, catalog, profile, options), package);

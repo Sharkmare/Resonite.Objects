@@ -46,9 +46,16 @@ Exit codes: 0 saved, 1 the file has errors or holds something version 1 cannot s
 
 ## Writing a glTF file as a package
 
-`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--mesh INDEX] [--text OUT.rcode]`
+`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]] [--text OUT.rcode]`
 
-The engine's own model import loses part of what a glTF file says (Resonite.Assets catalogs each loss in `catalog/import_findings.json`). A package does not go through that import, so it can hold what the file's author wrote. `import-gltf` writes one mesh of a glTF file as a ResonitePackage: the mesh (converted by Resonite.Assets) and its images as package assets, and an object whose renderer, materials and textures follow the file:
+The engine's own model import loses part of what a glTF file says (Resonite.Assets catalogs each loss in `catalog/import_findings.json`). A package does not go through that import, so it can hold what the file's author wrote. `import-gltf` writes the default scene of a static glTF file as a ResonitePackage:
+
+- the node tree as slots, each node's translation, rotation and scale, or its matrix, mirrored into the engine's left-handed space as the import mirrors it;
+- every mesh (converted by Resonite.Assets) as a package asset, rendered on each node that places it, one material per primitive;
+- every image as a package asset, an image no material samples held by a texture of its own;
+- materials, textures and renderers that follow the file.
+
+What the materials follow:
 
 - metallic and roughness factors, the occlusion map, the normal scale, the emissive colour times `KHR_materials_emissive_strength`;
 - the alpha mode and cutoff (`BLEND` as blend mode Alpha, `MASK` as Cutout);
@@ -61,7 +68,7 @@ Where no component can hold what the file says, the writer refuses with the exac
 
 `--leave` names findings to write as if the file had said nothing about them: each member involved keeps the value the engine gives a new component. That is also how a refused material is accepted. `--text` writes the object as Resonite Code too; the package is saved from that text through the checker. The catalog needs the components the writer uses; [fixtures/catalog/gltf-package-catalog.json](fixtures/catalog/gltf-package-catalog.json) holds them for the tested build.
 
-This version writes one unskinned mesh at the object's root. A skinned mesh is refused, and the warnings name what the package leaves out: other meshes, animations, cameras, lights, node transforms, images no written material samples.
+The writer refuses, never drops, what this version cannot carry: skins, animations, a second scene, a node in no scene, a matrix with shear, a node or texture extension. Cameras and `KHR_lights_punctual` lights are refused too, and `--leave-out cameras,lights` writes the rest of the scene without them. [docs/gltf-import.md](docs/gltf-import.md) gives the rules and what rendering would still need.
 
 ## Writing a layered animation
 
