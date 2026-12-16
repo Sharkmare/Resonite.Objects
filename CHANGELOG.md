@@ -4,6 +4,7 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Pin Resonite.Assets to 4956ccc, which holds the glTF animation converter (07db248)
 - glTF package writer: every animation is an AnimX asset and the root Animator plays the first (6eb05e9)
 - Pin Resonite.Assets to 152062a, which converts glTF animations (09ee1e7)
 - Nested ui blocks in an object text are written by the UIX writer on save (8f906fc)
