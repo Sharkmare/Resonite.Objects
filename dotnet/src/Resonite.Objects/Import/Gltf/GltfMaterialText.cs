@@ -91,7 +91,10 @@ internal sealed class GltfMaterialText
         float[] baseColor = Numbers(pbr, "baseColorFactor") ?? [1, 1, 1, 1];
         Set("AlbedoColor", LinearColor(baseColor[0], baseColor[1], baseColor[2], baseColor[3]));
         // With a map, _METALLICGLOSSMAP reads metallic and smoothness from it and the shader ignores these.
-        if (_options.Follows(GltfFindings.MetallicRoughnessFactors) && !maps.Any(map => map.Slot == MetallicSlot))
+        bool hasMap = maps.Any(map => map.Slot == MetallicSlot);
+        // The import's map task waits on a texture nothing references, so OnAwake's 0 and 0.25 stay.
+        bool engineDropsTexture = Child(pbr, "metallicRoughnessTexture") is not null && !_options.Follows(GltfFindings.MetallicRoughnessTexture);
+        if (_options.Follows(GltfFindings.MetallicRoughnessFactors) && !hasMap && !engineDropsTexture)
         {
             float metallic = Number(pbr, "metallicFactor") ?? 1;
             // PBS_Metallic decodes _Metallic as sRGB, so it gets the encoding of glTF's linear value.

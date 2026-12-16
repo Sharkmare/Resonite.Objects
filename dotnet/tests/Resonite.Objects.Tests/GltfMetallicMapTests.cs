@@ -149,6 +149,22 @@ public class GltfMetallicMapTests
     }
 
     [Fact]
+    public void A_texture_left_at_the_engine_default_writes_no_factors_so_the_material_keeps_its_defaults()
+    {
+        string variant = GltfFixtures.Variant(Fixture, file =>
+        {
+            var pbr = file["materials"]![0]!["pbrMetallicRoughness"]!.AsObject();
+            pbr["metallicFactor"] = 0.4;
+            pbr["roughnessFactor"] = 0.3;
+        });
+        var (result, _) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile, GltfFindings.MetallicRoughnessTexture);
+        string material = Regex.Match(result.Text, @"PBS_Metallic as material_0 \{[^}]*\}").Value;
+        Assert.NotEmpty(material);
+        Assert.DoesNotContain("Metallic = ", material, StringComparison.Ordinal);
+        Assert.DoesNotContain("Smoothness = ", material, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Two_materials_with_different_factors_get_a_map_each()
     {
         string variant = GltfFixtures.Variant(Fixture, file =>

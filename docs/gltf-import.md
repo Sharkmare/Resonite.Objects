@@ -22,7 +22,7 @@ An 8-bit source with a factor also rounds at 16 bits, within half a 16-bit step,
 
 The engine reads a 16-bit PNG as half floats: `TextureDecoder.FromFreeImage` gives a 64-bit-per-pixel image the format `RGBAHalf`. `GltfPackageEngineTests` decodes a written map with the engine's `Bitmap2D.Load` and finds each sample held as the nearest half. A 16-bit map therefore reaches the engine with a worst error of 0.000244 (16 steps of 16 bits, on values near 1), eight times finer than 8-bit rounding (0.00196). An 8-bit map is held as its bytes.
 
-A source the repack cannot decode (a format other than PNG and JPEG) is refused with `metallic-roughness-texture-misread`, which writes the material without the map.
+A source the repack cannot decode (a format other than PNG and JPEG) is refused with `metallic-roughness-texture-misread`, which writes the material without the map. Leaving that finding writes what the engine's import builds from the same file: no map, and no `Metallic` or `Smoothness`, since the import's mapper waits on a texture nothing references and never writes them, so the material keeps `PBS_Metallic`'s defaults of 0 and 0.25. The render rig's model check (`testing/engine_probes/gltf_render`, `model_original_left_but_factors`) puts the crate with that finding left 1.71 levels from the engine's import, where it was 38.06 when the factors were written.
 
 ## Texture compression
 
