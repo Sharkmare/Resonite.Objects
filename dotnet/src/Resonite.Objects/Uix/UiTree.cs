@@ -80,26 +80,40 @@ internal static class UiTreeText
 {
     public static string Write(UiSlot root)
     {
+        NameReferenced(root, UixSpec.GeneratedIdPrefix);
+        var text = new StringBuilder();
+        text.AppendLine($"object {RcodeText.Name(root.Name)}{As(root.Id)} {{");
+        Body(text, root, "  ");
+        text.AppendLine("}");
+        return text.ToString();
+    }
+
+    public static string Fragment(UiSlot root, string generatedIdPrefix, string indent)
+    {
+        NameReferenced(root, generatedIdPrefix);
+        var text = new StringBuilder();
+        text.AppendLine($"{indent}slot {RcodeText.Name(root.Name)}{As(root.Id)} {{");
+        Body(text, root, indent + "  ");
+        text.Append($"{indent}}}");
+        return text.ToString();
+    }
+
+    private static void NameReferenced(UiSlot root, string generatedIdPrefix)
+    {
         var referenced = new HashSet<object>(ReferenceEqualityComparer.Instance);
         Collect(root, referenced);
         int next = 0;
         void Name(UiSlot slot)
         {
             if (referenced.Contains(slot) && slot.Id is null)
-                slot.Id = UixSpec.GeneratedIdPrefix + next++;
+                slot.Id = generatedIdPrefix + next++;
             foreach (var component in slot.Components)
                 if (referenced.Contains(component) && component.Id is null)
-                    component.Id = UixSpec.GeneratedIdPrefix + next++;
+                    component.Id = generatedIdPrefix + next++;
             foreach (var child in slot.Children)
                 Name(child);
         }
         Name(root);
-
-        var text = new StringBuilder();
-        text.AppendLine($"object {RcodeText.Name(root.Name)}{As(root.Id)} {{");
-        Body(text, root, "  ");
-        text.AppendLine("}");
-        return text.ToString();
     }
 
     private static void Body(StringBuilder text, UiSlot slot, string indent)

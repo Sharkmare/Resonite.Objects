@@ -58,9 +58,17 @@ public static class UixWriter
     private static readonly string[] BackstopKeys = ["color", "depth"];
     private static readonly string[] FitModes = ["vertical", "horizontal", "both", "none"];
 
-    public static string Write(UixDocument document, Catalog? catalog = null) => new Build(document, catalog).Text();
+    public static string Write(UixDocument document, Catalog? catalog = null) => new Build(document, catalog, null).Text();
 
-    private sealed class Build(UixDocument document, Catalog? catalog)
+    /// <summary>The canvas as one slot item for an object text, element ids naming main components.</summary>
+    public static string WriteFragment(UixDocument document, Catalog? catalog, string generatedIdPrefix, string indent)
+    {
+        if (!RcodeText.IsIdentifier(generatedIdPrefix))
+            throw new UixSpecException([$"the generated id prefix '{generatedIdPrefix}' must start an identifier"]);
+        return new Build(document, catalog, generatedIdPrefix).Text(indent);
+    }
+
+    private sealed class Build(UixDocument document, Catalog? catalog, string? fragmentPrefix)
     {
         private readonly Dictionary<string, UiComponent> _fonts = new(StringComparer.Ordinal);
         private readonly Dictionary<string, UiComponent> _sprites = new(StringComparer.Ordinal);
@@ -72,13 +80,42 @@ public static class UixWriter
         private UiComponent? _defaultTextMaterial;
         private UiSlot _canvas = null!;
 
-        public string Text()
+        public string Text(string indent = "")
         {
+            string prefix = fragmentPrefix ?? UixSpec.GeneratedIdPrefix;
+            CheckIds(document.Root, prefix);
             var ui = CreateCanvas(document.Root);
             foreach (var child in document.Root.Children)
                 Element(ui, child);
             AttachPresses(document.Root);
-            return UiTreeText.Write(_canvas);
+            if (fragmentPrefix is null)
+                return UiTreeText.Write(_canvas);
+            NameElementsForGraphs(document.Root);
+            return UiTreeText.Fragment(_canvas, prefix, indent);
+        }
+
+        // The generated ids are the writer's, so a spec id on that prefix would be written twice.
+        private static void CheckIds(UixElement element, string prefix)
+        {
+            if (element.Id is { } id && id.StartsWith(prefix, StringComparison.Ordinal))
+                throw new UixSpecException([$"element id '{id}' must not start with {prefix}, which the writer uses for the ids it generates"]);
+            foreach (var child in element.Children)
+                CheckIds(child, prefix);
+        }
+
+        // A graph in the object writes @id.Member for an element's main component and @id_slot for its slot.
+        private void NameElementsForGraphs(UixElement root)
+        {
+            foreach (var (id, (slot, main)) in _built)
+            {
+                slot.Id = id + UixSpec.SlotIdSuffix;
+                main.Id = id;
+            }
+            if (root.Id is { } canvasId)
+            {
+                _canvas.Id = canvasId + UixSpec.SlotIdSuffix;
+                (_canvas.Get("Canvas") ?? throw new UixSpecException(["the canvas has no Canvas component"])).Id = canvasId;
+            }
         }
 
         // A press may name an element declared after it, so the components attach once the tree is built.

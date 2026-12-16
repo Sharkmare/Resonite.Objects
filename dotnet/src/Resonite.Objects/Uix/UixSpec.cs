@@ -11,6 +11,7 @@ public static class UixSpec
 {
     public const string DefaultName = "UIX";
     public const string GeneratedIdPrefix = "ui_";
+    public const string SlotIdSuffix = "_slot";
 
     public static readonly string[] WrittenTypes =
         ["canvas", "panel", "vstack", "hstack", "grid", "scroll", "overlay", "spacer", "text", "image", "rawImage",
@@ -370,8 +371,8 @@ public static class UixSpec
         {
             if (id is null)
                 return;
-            if (!RcodeText.IsIdentifier(id) || id.StartsWith(GeneratedIdPrefix, StringComparison.Ordinal))
-                Problems.Add($"element id '{id}' must be a Resonite Code identifier (a letter or _, then letters, digits or _) not starting with {GeneratedIdPrefix}");
+            if (!RcodeText.IsIdentifier(id) || id.EndsWith(SlotIdSuffix, StringComparison.Ordinal))
+                Problems.Add($"element id '{id}' must be a Resonite Code identifier (a letter or _, then letters, digits or _) not ending in {SlotIdSuffix}");
             else if (!_ids.Add(id))
                 Problems.Add($"duplicate element id '{id}'; spec ids are unique within one UI");
         }
