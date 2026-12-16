@@ -24,14 +24,16 @@ public static class UixSpec
 
     private static readonly Dictionary<string, string> LaterTypes = new(StringComparer.Ordinal);
 
-    private static readonly string[] TopKeys = ["name", "stylePreset", "styles", "spec"];
+    internal static readonly string[] TopKeys = ["name", "stylePreset", "styles", "spec"];
     private static readonly string[] LiveOnlyKeys = ["parentId", "atomic", "dryRun", "verify", "verifyStrict", "verifyFrames"];
-    private static readonly string[] ElementKeys = ["type", "id", "props", "style", "children", "bind", "action"];
-    private static readonly string[] RepeatKeys = ["type", "props", "children"];
-    private static readonly string[] BindKeys = ["targetId", "member", "dynvar"];
-    private static readonly string[] CommonProps = ["name", "active", "anchorMin", "anchorMax", "offsetMin", "offsetMax", "pivot", "ignoreLayout", "fitContent"];
+    internal static readonly string[] ElementKeys = ["type", "id", "props", "style", "children", "bind", "action"];
+    internal static readonly string[] RepeatKeys = ["type", "props", "children"];
+    internal static readonly string[] RepeatProps = ["count", "start", "var"];
+    internal static readonly string[] StylePresets = ["radiant", "none"];
+    internal static readonly string[] BindKeys = ["targetId", "member", "dynvar"];
+    internal static readonly string[] CommonProps = ["name", "active", "anchorMin", "anchorMax", "offsetMin", "offsetMax", "pivot", "ignoreLayout", "fitContent"];
 
-    private static readonly Dictionary<string, string[]> TypeProps = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string[]> TypeProps = new(StringComparer.Ordinal)
     {
         ["canvas"] = ["size", "scale", "grabbable", "collider", "billboard", "title", "titleHeight", "backstop", "fallbackFonts"],
         ["panel"] = ["color", "sprite", "nineSlice"],
@@ -109,8 +111,8 @@ public static class UixSpec
             }
 
             string preset = root["stylePreset"] is { } presetNode ? Text(presetNode, "stylePreset") ?? "radiant" : "radiant";
-            if (preset is not ("radiant" or "none"))
-                Problems.Add($"unknown stylePreset '{preset}'; valid presets: radiant, none");
+            if (!StylePresets.Contains(preset))
+                Problems.Add($"unknown stylePreset '{preset}'; valid presets: {string.Join(", ", StylePresets)}");
             if (root["styles"] is { } styles)
             {
                 if (styles is not JsonObject sheets)
@@ -255,8 +257,8 @@ public static class UixSpec
                     Problems.Add($"element '{label}': unknown repeat key '{key}'; valid keys: {string.Join(", ", RepeatKeys)}");
             var props = child["props"] as JsonObject ?? [];
             foreach (var (key, _) in props)
-                if (key is not ("count" or "start" or "var"))
-                    Problems.Add($"element '{label}': unknown prop '{key}' for 'repeat'; valid props: count, start, var");
+                if (!RepeatProps.Contains(key))
+                    Problems.Add($"element '{label}': unknown prop '{key}' for 'repeat'; valid props: {string.Join(", ", RepeatProps)}");
             int? count = Integer(props["count"], $"element '{label}' props.count");
             if (count is null)
                 Problems.Add($"element '{label}': a repeat needs props.count, the number of copies");

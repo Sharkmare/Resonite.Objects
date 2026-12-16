@@ -29,6 +29,7 @@ public static class Program
                                 [--catalog CATALOG.json] [--text OUT.rcode]
           resonite-objects ui SPEC.json --out OUT(.resonitepackage|.brson) --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
+          resonite-objects uix-vocabulary --out FILE.json
           resonite-objects map-bones SKELETON.json [SKELETON.json ...] [--out FILE | --out-dir DIR]
                                 [--evidence both|names|structure] [--proportions FILE.json] [--trace]
         {FingerCommands.Usage}
@@ -58,6 +59,8 @@ public static class Program
                element made as UIBuilder makes it. An unknown key, prop or style key, or one not written yet, is
                refused by name. --text writes the object as Resonite Code too. Exit 0: written; 1: the spec is
                refused or does not check; 2: misuse.
+        uix-vocabulary  writes the names a UI spec may use (types, props per type, style keys, value types, colours) as
+               JSON, for tools that complete or check a spec. Exit 0: written; 2: misuse.
         map-bones  maps each skeleton onto the BipedRig bones from its structure and its names, and writes
                the mapping as JSON with a confidence and the evidence for every bone: to --out (one
                skeleton), into --out-dir as NAME.mapping.json, or to the output. --evidence limits what is
@@ -88,6 +91,7 @@ public static class Program
                 "read" => RunRead(arguments[1..], output),
                 "layers" => RunLayers(arguments[1..], output),
                 "ui" => RunUi(arguments[1..], output),
+                "uix-vocabulary" => RunUixVocabulary(arguments[1..], output),
                 "map-bones" => RunMapBones(arguments[1..], output),
                 "finger-curls" => FingerCommands.RunFingerCurls(arguments[1..], output),
                 "finger-crossings" => FingerCommands.RunFingerCrossings(arguments[1..], output),
@@ -276,6 +280,25 @@ public static class Program
         var result = UixObjectWriter.Write(UixSpec.Read(source), outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath));
         if (textPath is not null)
             File.WriteAllText(textPath, result.Text);
+        output.WriteLine($"wrote {outPath}");
+        return Saved;
+    }
+
+    private static int RunUixVocabulary(string[] arguments, TextWriter output)
+    {
+        string? outPath = null;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                default: throw new UsageException($"unknown argument {arguments[index]}");
+            }
+        }
+
+        if (outPath is null)
+            throw new UsageException("uix-vocabulary needs --out");
+        File.WriteAllText(outPath, UixVocabulary.Text(), new System.Text.UTF8Encoding(false));
         output.WriteLine($"wrote {outPath}");
         return Saved;
     }

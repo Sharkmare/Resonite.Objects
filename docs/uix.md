@@ -4,6 +4,10 @@
 
 A UIX spec is a JSON tree of elements under a canvas. `ui` writes it as Resonite Code, checks it and saves it as an object. It is ported from our internal EX0Link mod, whose `buildUIX` builds the same spec in a live world. The saved object is the UI the engine's own `UIBuilder` makes from that spec, held there by the engine tests.
 
+## The vocabulary file
+
+[fixtures/uix/uix-vocabulary.json](../fixtures/uix/uix-vocabulary.json) lists the names a spec may use: each type with its props (the common ones included) and whether it is a container, takes a bind or takes an action, the top, element, repeat, bind and style keys, the style presets, the value types of a slider, radio and dropdown, and the colour names and hex forms. It holds names only, no prop kinds or defaults. `resonite-objects uix-vocabulary --out FILE` writes it from the tables the reader checks against. `UixVocabularyTests` regenerates it and compares it with the committed file, so a prop added to the reader fails until the file is written again. They also feed every listed name to the reader and expect it accepted, and a made-up name refused.
+
 ## The spec
 
 `UixSpec.Parse` reads the spec from its text or from a `JsonObject` and gives the same record for both. A refused spec throws `UixSpecException`, whose `Problems` list every problem and whose `SpecSource` is the name the caller gave (a file's path for `Read`).

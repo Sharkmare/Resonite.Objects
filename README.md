@@ -196,7 +196,7 @@ The presets are `fire`, `smoke`, `sparks`, `magic`, `dust` and `trails`. Each dr
 | `fixtures/catalog/` | the catalogs of the components a glTF package, a layered animation and a particle effect use, held to the engine by the engine tests; the catalogs of the nodes the graph tests use and of the components the member kind and playback tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
 | `docs/` | module documentation: [layered animation](docs/animation-layers.md), [UIX](docs/uix.md), [hands](docs/hands.md), [glTF import](docs/gltf-import.md), [images](docs/images.md), [records](docs/records.md), [testing against the engine](docs/testing.md) |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
-| `fixtures/uix/` | UIX specs the UI tests write |
+| `fixtures/uix/` | UIX specs the UI tests write, and `uix-vocabulary.json`, the names a spec may use |
 | `fixtures/fonts/` | Poppins Medium, the engine's default main font, with its OFL license, for the UIX font test |
 | `examples/` | objects that must save |
 | `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed; `python checks/changelog.py --write` writes CHANGELOG.md; `mutate_finger_contacts.py` proves the hand tests catch a broken contact measure; `extract_finger_pose_presets.py` reads the finger pose presets from the decompile |

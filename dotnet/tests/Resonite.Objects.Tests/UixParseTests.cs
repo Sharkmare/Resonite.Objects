@@ -5,7 +5,7 @@ namespace Resonite.Objects.Tests;
 
 public class UixParseTests
 {
-    public static TheoryData<string> Fixtures => new(Directory.GetFiles(Path.Combine(RepositoryPaths.Root, "fixtures", "uix"), "*.json"));
+    public static TheoryData<string> Fixtures => new(Directory.GetFiles(Path.Combine(RepositoryPaths.Root, "fixtures", "uix"), "*.json").Where(path => Path.GetFileName(path) != UixVocabulary.FileName));
 
     [Theory]
     [MemberData(nameof(Fixtures))]
