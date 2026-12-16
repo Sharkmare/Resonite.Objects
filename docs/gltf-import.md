@@ -6,7 +6,9 @@ The rules of the glTF package writer that come from the formats on either side, 
 
 Resonite reads metallic from the red channel and smoothness from alpha, while glTF packs metal in blue and roughness in green. The writer decodes a `metallicRoughnessTexture` with Resonite.Assets (`ImageFile`), repacks it with `MetallicMap.FromGltfMetallicRoughness` (metallic in RGB, one minus roughness in alpha) and writes the map as a PNG through `PixelImage.FromRgbaImage`. The material's `MetallicMap` samples that map. The source image stays in the package as the file has it, since its other channels may hold more (an occlusion map in red, say).
 
-The material's metallic and roughness factors are multiplied into the map, as glTF multiplies them into the texture. The engine's own import builds the same map from the textures alone (`ModelImportSettings.PBS`), and `PBS_Metallic` turns on `_METALLICGLOSSMAP` when the map is set. How the shader combines the map with the `Metallic` and `Smoothness` members is not in the decompile.
+The material's metallic and roughness factors are multiplied into the map, as glTF multiplies them into the texture. The engine's own import builds the same map from the textures alone (`ModelImportSettings.PBS`), and `PBS_Metallic` turns on `_METALLICGLOSSMAP` when the map is set. With the keyword on, the shader (`PBSMetallic.shader`, Unity's `MetallicGloss`) reads metallic from the map's red and smoothness from its alpha times `_GlossMapScale`, and ignores `_Metallic` and `_Glossiness` (ROBJ-24). So a material with a map gets no `Metallic` or `Smoothness` member. `PBS_Metallic` has no member for `_GlossMapScale`, which stays at the shader's default of 1.
+
+The map's texture is marked with the colour profile that makes it draw as the member would draw the same value, measured by rendering a ramp of maps beside factor-only materials on a node client (`testing/engine_probes/gltf_render/gltf_render_proof.py`, check `storage`, in the workspace). `PBS_Metallic` decodes its `Metallic` member as sRGB (`[Gamma]` in the shader), so its map is `PreferredProfile = sRGB`; `PBS_MultiUV_Metallic` and `PBS_DualSidedMetallic` have no `[Gamma]`, so theirs is `Linear`. The wrong profile is about 13 levels out of 255 off at mid metallic; the right one is within 0.07. Smoothness in alpha draws the same under both. A texture that two material types sample gets one map per profile.
 
 The depth follows the factors (operator decision, 2026-12-16):
 
@@ -38,9 +40,8 @@ The package holds the default scene (`scene`, else the first). A file with no sc
 
 The engine tests load each package in the offline engine, which has no renderer. They prove the slots, transforms, components, asset count and mesh data the engine holds. They do not prove:
 
-- that a material looks as the file's author meant: the shader output of each PBS, dual-sided, multi-UV and unlit material, in a live client;
-- that a negative scale draws with the right faces: a mirrored transform turns its triangles' winding around, and only a renderer shows which faces it culls;
+- that a material looks as the file's author meant, beyond what the render rig below draws;
 - that each image decodes in the engine's texture pipeline: the tests check every texture names an asset the package holds, and decode only the metallic map with the engine's `Bitmap2D.Load`;
-- which colour profile the metallic map is sampled with: the engine's import builds it as a linear bitmap, `PBS_Metallic` asks for sRGB when the texture names none, the decoder tags a PNG sRGB, and the conversion between them happens outside the decompiled assemblies;
-- what the GPU shows of a texture: by default the engine block-compresses it, and with `--uncompressed-textures` it gets raw formats, neither drawn in a test;
 - that a large scene stays affordable: draw calls, texture memory and frame time.
+
+`testing/engine_probes/gltf_render/gltf_render_proof.py` in the workspace renders on a node client and compares against what the engine draws itself: the metallic map's profile per material type (above), one model imported by the engine beside our package with every finding left (they match within 1.7 levels), a 16-bit metallic map compressed and uncompressed against a factor-only reference (compressed is up to 3 levels off, uncompressed within 0.7), and a mirrored node against the same scene with its transforms baked into the vertices (our package matches; the engine's import of the mirrored file draws the mirrored faces elsewhere, finding `negative-scale-node`).

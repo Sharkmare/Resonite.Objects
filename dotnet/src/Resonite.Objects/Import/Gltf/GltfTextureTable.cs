@@ -51,7 +51,8 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
             _repacksOfTexture[use.Texture] = earlier + 1;
             id = $"texture_{use.Texture}_metallic{(earlier == 0 ? "" : $"_{earlier}")}";
             string label = GltfPackageWriter.Label(file.Item("images", image), "image", image);
-            Written.Add((label + " (metallic map)", Line(id, texture, MetallicMapUrl(image, label, repack), use.NormalMap)));
+            string profile = $"PreferredProfile = {(repack.Linear ? "Linear" : "sRGB")}";
+            Written.Add((label + " (metallic map)", Line(id, texture, MetallicMapUrl(image, label, repack), use.NormalMap, profile)));
         }
         else if (texture.TryGetProperty("source", out source))
         {
@@ -62,9 +63,14 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
         return id;
     }
 
-    private string Line(string id, JsonElement texture, string url, bool normalMap)
+    /// <summary>Whether a texture names an image the package can hold.</summary>
+    public bool HasImage(int texture) => file.Item("textures", texture).TryGetProperty("source", out _);
+
+    private string Line(string id, JsonElement texture, string url, bool normalMap, string? profile = null)
     {
         var members = new List<string> { $"URL = {String(url)}" };
+        if (profile is not null)
+            members.Add(profile);
         if (normalMap)
             members.Add("IsNormalMap = true");
         JsonElement? sampler = texture.TryGetProperty("sampler", out JsonElement samplerIndex) ? file.Item("samplers", samplerIndex.GetInt32()) : null;

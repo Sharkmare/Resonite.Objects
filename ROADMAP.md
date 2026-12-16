@@ -22,7 +22,7 @@
 - **Additive animation layers.** Layers that add their clip's change to the pose below by a weight, composed by ProtoFlux saved with the object.
 - **Externals.** Resolve an `external` at install time instead of refusing it.
 - **Import into a package.** Bring the rest of a model into the package: skins and their bone slots, animations, cameras and lights, and FBX and `.blend`.
-- **Negative scale.** A glTF package keeps a node's negative scale on its slot, which the engine's model import drops (Resonite.Assets finding RASSET-30). Left: a toggle that bakes the reflection into the MeshX instead, and a live render showing the engine draws the kept scale right.
+- **Negative scale.** A glTF package keeps a node's negative scale on its slot, which the engine's model import drops (Resonite.Assets finding RASSET-30). A node render shows the kept scale drawing the faces the same scene draws with its transforms baked into the vertices (`testing/engine_probes/gltf_render`, check `mirror`). Left: a toggle that bakes the reflection into the MeshX instead.
 - **Read back graphs.** Write the ProtoFlux nodes of a record as graphs instead of refusing them. This needs the catalog's node encodings (Resonite.Code's generated catalog), and it reads records the engine saved with that catalog.
 - **UIX actions.** What a press does, written by Resonite.Code at the seam each control leaves (RCODE-18), tabs and dropdowns included; the spec read from Code's `ui` syntax as well as JSON.
 - **UIX, match the in-game save.** An opt-in mode that puts the default font and text material in the record's top-level Assets, as an in-game save does, once Resonite.Code writes top-level record assets. A text with no font stays a refusal.

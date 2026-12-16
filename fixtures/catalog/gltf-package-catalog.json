@@ -53,7 +53,8 @@
         "WrapModeU": {"kind": "field", "type": "TextureWrapMode"},
         "WrapModeV": {"kind": "field", "type": "TextureWrapMode"},
         "MipMaps": {"kind": "field", "type": "bool"},
-        "Uncompressed": {"kind": "field", "type": "bool"}
+        "Uncompressed": {"kind": "field", "type": "bool"},
+        "PreferredProfile": {"kind": "field", "type": "ColorProfile?"}
       }
     },
     "PBS_Metallic": {

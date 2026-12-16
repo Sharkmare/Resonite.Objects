@@ -69,6 +69,8 @@ public class GltfMetallicMapTests
     {
         var (result, _) = Written(Variant(null, null, Source(8)));
         Assert.Contains($"MetallicMap = @{MapId}", result.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Metallic = ", result.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Smoothness = ", result.Text, StringComparison.Ordinal);
         Assert.Contains("StaticTexture2D as image_0 { URL = ", result.Text, StringComparison.Ordinal);
         Assert.Contains("(kept as the file has it, a repacked copy is sampled)", result.Text, StringComparison.Ordinal);
     }
@@ -82,6 +84,42 @@ public class GltfMetallicMapTests
         PixelImage map = Map(result.Text, package, MapId);
         Assert.Equal(8, map.BitDepth);
         Assert.Equal(source.MaxSample - source.Sample(1, 0, 1), map.Sample(1, 0, 3));
+    }
+
+    [Theory]
+    [InlineData(false, false, "PBS_Metallic", "sRGB")]
+    [InlineData(true, false, "PBS_DualSidedMetallic", "Linear")]
+    [InlineData(false, true, "PBS_MultiUV_Metallic", "Linear")]
+    public void The_map_is_marked_with_the_profile_its_material_type_matches(bool doubleSided, bool secondUvSet, string type, string profile)
+    {
+        string variant = GltfFixtures.Variant(Fixture, file =>
+        {
+            var material = file["materials"]![0]!.AsObject();
+            material["doubleSided"] = doubleSided;
+            if (secondUvSet)
+                material["pbrMetallicRoughness"]!["metallicRoughnessTexture"]!["texCoord"] = 1;
+        });
+        var (result, _) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile);
+        Assert.Contains($"{type} as ", result.Text, StringComparison.Ordinal);
+        Assert.Matches($"StaticTexture2D as {MapId} {{ URL = \"[^\"]+\"; PreferredProfile = {profile}[; ]", result.Text);
+    }
+
+    [Fact]
+    public void One_texture_under_two_material_types_gets_a_map_in_each_profile()
+    {
+        string variant = GltfFixtures.Variant(Fixture, file =>
+        {
+            var second = file["materials"]![0]!.DeepClone().AsObject();
+            second["doubleSided"] = true;
+            file["materials"]!.AsArray().Add(second);
+            var primitive = file["meshes"]![0]!["primitives"]![0]!.DeepClone().AsObject();
+            primitive["material"] = 1;
+            file["meshes"]![0]!["primitives"]!.AsArray().Add(primitive);
+        });
+        var (result, _) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile);
+        Assert.Contains($"StaticTexture2D as {MapId} {{ URL = ", result.Text, StringComparison.Ordinal);
+        Assert.Matches("PreferredProfile = sRGB", result.Text);
+        Assert.Matches($"StaticTexture2D as {MapId}_1 {{ URL = \"[^\"]+\"; PreferredProfile = Linear[; ]", result.Text);
     }
 
     [Fact]

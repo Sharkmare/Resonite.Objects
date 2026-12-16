@@ -114,6 +114,19 @@ public class GltfPackageEngineTests(OfflineEngineFixture fixture)
         WithLoaded(left, root => Assert.Null(root.GetComponentInChildren<PBS_Metallic>().MetallicMap.Target));
     }
 
+    // EnsureColorSpace asks for sRGB only where the texture names no profile, so ours must survive it.
+    [Fact]
+    public void A_double_sided_material_keeps_its_map_linear_after_frames_run()
+    {
+        string variant = GltfFixtures.Variant(GltfMetallicMapFixtures.Fixture, file => file["materials"]![0]!["doubleSided"] = true);
+        var (_, path) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile);
+        WithLoaded(path, root =>
+        {
+            var map = Assert.IsType<StaticTexture2D>(root.GetComponentInChildren<PBS_DualSidedMetallic>().MetallicMap.Target);
+            Assert.Equal(ColorProfile.Linear, map.PreferredProfile.Value);
+        });
+    }
+
     [Theory]
     [InlineData("normal_map", false)]
     [InlineData("normal_map", true)]

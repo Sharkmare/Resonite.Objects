@@ -6,8 +6,8 @@ namespace Resonite.Objects.Import.Gltf;
 /// <summary>One StaticTexture2D per glTF texture and use, because a normal map is flagged.</summary>
 internal readonly record struct TextureUse(int Texture, bool NormalMap, MetallicRepack? Repack = null);
 
-/// <summary>The factors a metallic-roughness texture is repacked with, both 1 when left to the engine.</summary>
-internal readonly record struct MetallicRepack(float MetallicFactor, float RoughnessFactor)
+/// <summary>The factors a metallic-roughness texture is repacked with, and its sampling profile.</summary>
+internal readonly record struct MetallicRepack(float MetallicFactor, float RoughnessFactor, bool Linear = false)
 {
     public bool Exact => MetallicFactor == 1 && RoughnessFactor == 1;
 }
@@ -25,27 +25,29 @@ internal sealed class GltfMaterialText
         public string Offset => Float2(OffsetX, 1 - OffsetY - ScaleY);
     }
 
-    private sealed record MapRead(string Slot, string Id, int UvSet, MapTransform Transform);
+    private sealed record MapRead(string Slot, string? Id, int UvSet, MapTransform Transform, int Texture, MetallicRepack? Repack = null);
 
     private readonly JsonElement? _material;
     private readonly string _label;
     private readonly GltfPackageOptions _options;
     private readonly Func<TextureUse, string?> _textureId;
+    private readonly Func<int, bool> _hasImage;
     private readonly List<string> _refusals;
     private readonly List<string> _members = [];
 
-    private GltfMaterialText(JsonElement? material, string label, GltfPackageOptions options, Func<TextureUse, string?> textureId, List<string> refusals)
+    private GltfMaterialText(JsonElement? material, string label, GltfPackageOptions options, Func<TextureUse, string?> textureId, Func<int, bool> hasImage, List<string> refusals)
     {
         _material = material;
         _label = label;
         _options = options;
         _textureId = textureId;
+        _hasImage = hasImage;
         _refusals = refusals;
     }
 
     /// <summary>The component line `Type as id { ... }`, glTF's default material when the file has none.</summary>
-    public static string Write(JsonElement? material, string label, string id, GltfPackageOptions options, Func<TextureUse, string?> textureId, List<string> refusals) =>
-        new GltfMaterialText(material, label, options, textureId, refusals).Write(id);
+    public static string Write(JsonElement? material, string label, string id, GltfPackageOptions options, Func<TextureUse, string?> textureId, Func<int, bool> hasImage, List<string> refusals) =>
+        new GltfMaterialText(material, label, options, textureId, hasImage, refusals).Write(id);
 
     private string Write(string id)
     {
@@ -76,6 +78,7 @@ internal sealed class GltfMaterialText
                 $"it blends (alphaMode BLEND), and {(doubleSided ? "PBS_DualSidedMetallic" : "PBS_MultiUV_Metallic")} blends only as BlendMode Transparent (its IPBS_Material.BlendMode reads AlphaBlend back as Transparent), not as the Alpha blend PBS_Metallic gives BLEND");
 
         string type = doubleSided ? "PBS_DualSidedMetallic" : multiUv ? "PBS_MultiUV_Metallic" : "PBS_Metallic";
+        ResolveMetallicMap(maps, type);
         return Component(type, id, () => WriteLit(type, pbr, maps, alphaMode, alphaCutoff));
     }
 
@@ -89,7 +92,8 @@ internal sealed class GltfMaterialText
     {
         float[] baseColor = Numbers(pbr, "baseColorFactor") ?? [1, 1, 1, 1];
         Set("AlbedoColor", LinearColor(baseColor[0], baseColor[1], baseColor[2], baseColor[3]));
-        if (_options.Follows(GltfFindings.MetallicRoughnessFactors))
+        // With a map, _METALLICGLOSSMAP reads metallic and smoothness from it and the shader ignores these.
+        if (_options.Follows(GltfFindings.MetallicRoughnessFactors) && !maps.Any(map => map.Slot == MetallicSlot))
         {
             Set("Metallic", Float(Number(pbr, "metallicFactor") ?? 1));
             // Resonite's smoothness is one minus glTF's perceptual roughness, as in Unity's Standard shader.
@@ -169,7 +173,8 @@ internal sealed class GltfMaterialText
         if (info is not { } textureInfo || !follows)
             return;
         int texture = textureInfo.GetProperty("index").GetInt32();
-        if (_textureId(new TextureUse(texture, normalMap, repack)) is not { } id)
+        string? id = null;
+        if (repack is null ? (id = _textureId(new TextureUse(texture, normalMap))) is null : !_hasImage(texture))
             return;
         if (slot == OcclusionSlot && Number(textureInfo, "strength") is { } occlusionStrength && occlusionStrength != 1)
             Refuse(GltfFindings.OcclusionTexture, null, $"its occlusion strength is {Float(occlusionStrength)}, and the engine's materials have no occlusion strength");
@@ -188,7 +193,18 @@ internal sealed class GltfMaterialText
         }
         if (!_options.Follows(GltfFindings.TextureUvSet))
             uvSet = 0;
-        maps.Add(new MapRead(slot, id, uvSet, transform));
+        maps.Add(new MapRead(slot, id, uvSet, transform, texture, repack));
+    }
+
+    // Only PBS_Metallic decodes Metallic as sRGB, so a render matched its map only in that profile.
+    private void ResolveMetallicMap(List<MapRead> maps, string type)
+    {
+        int index = maps.FindIndex(map => map.Repack is not null);
+        if (index < 0)
+            return;
+        MapRead map = maps[index];
+        var repack = map.Repack!.Value with { Linear = type != "PBS_Metallic" };
+        maps[index] = map with { Id = _textureId(new TextureUse(map.Texture, false, repack)) };
     }
 
     // The factors go into the repacked map, since the engine's own import builds the map alone.
