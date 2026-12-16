@@ -10,9 +10,9 @@ The material's metallic and roughness factors are multiplied into the map, as gl
 
 Every type draws the glTF metallic value m. `PBS_Metallic` decodes its `Metallic` member as sRGB (`[Gamma] _Metallic` in `PBSMetallic.shader`) and the dual-sided and multi-UV shaders do not, so a factor-only `PBS_Metallic` gets `Metallic = linear_to_srgb(m)` and the other two get m. The metallic map is marked `PreferredProfile = Linear` under every type, since each reads metallic from the map's red as it is sampled. Measured on a node client against `PBS_DualSidedMetallic` at m (`testing/engine_probes/gltf_render/gltf_render_proof.py`, check `gamma`, in the workspace): the corrected factor is within 0.02 levels out of 255 and the Linear map within 0.04, while the uncorrected factor and an sRGB map are both 13.27 off at mid metallic. `PBS_MultiUV_Metallic` agrees with the dual-sided type within 0.01. Smoothness in alpha draws the same under both profiles.
 
-An `occlusionTexture` gets its own texture, marked `PreferredProfile = Linear`: rendered against the occlusion-free sphere scaled in linear light, Linear is within 0.48 levels and sRGB 20.84 off, on all three PBS types (same rig, check `storage`).
+An `occlusionTexture` is marked `PreferredProfile = Linear`: rendered against the occlusion-free sphere scaled in linear light, Linear is within 0.48 levels and sRGB 20.84 off, on all three PBS types (rig check `storage`). glTF keeps occlusion in red; `PBS_Metallic` reads it from green and the dual-sided and multi-UV types from red (measured, same check). So `PBS_Metallic` gets a repacked copy with red copied into green, blue and alpha as they are, at the source's bit depth through the Assets pixel path, and the source image stays in the package as the file has it. The other two types sample the image as it is. A quad whose ORM image has red occlusion unlike its green roughness, drawn on a node (check `occlusion`, `PBS_Metallic`), is within 1.0 level of an occlusion-only oracle, and the same quad sampling the source image is 20 to 38 levels off.
 
-The depth follows the factors (operator decision, 2026-12-16):
+The depth follows the factors:
 
 - with both factors at 1 the map is written at the source's depth, and each sample is exact: metallic is the source's blue, smoothness its maximum minus green;
 - with any other factor the repack is a float, so the map is written at 16 bits, each sample the float rounded to nearest;
@@ -26,7 +26,7 @@ A source the repack cannot decode (a format other than PNG and JPEG) is refused 
 
 ## Texture compression
 
-By default every texture the import writes keeps the engine's default, which block-compresses it on the GPU (`StaticTextureProvider`: on Windows and Linux BC1 or BC3, BC3nm for a normal map and BC6H for a half-float image, on Android ETC2). That compression loses detail, and the operator chose it as the default (2026-12-16). `--uncompressed-textures` (`GltfPackageOptions.UncompressedTextures`) marks every imported texture `Uncompressed`, the metallic map and images no material samples included, so the GPU gets what the file holds as raw RGBA, or raw half RGBA for a 16-bit map. The flag changes no other component.
+By default every texture the import writes keeps the engine's default, which block-compresses it on the GPU (`StaticTextureProvider`: on Windows and Linux BC1 or BC3, BC3nm for a normal map and BC6H for a half-float image, on Android ETC2). That compression loses detail. `--uncompressed-textures` (`GltfPackageOptions.UncompressedTextures`) marks every imported texture `Uncompressed`, the metallic map and images no material samples included, so the GPU gets what the file holds as raw RGBA, or raw half RGBA for a 16-bit map. The flag changes no other component.
 
 ## Node transforms
 

@@ -164,7 +164,7 @@ public static class GltfPackageWriter
             {
                 JsonElement? description = material is int found ? file.Item("materials", found) : null;
                 string label = material is int named ? Label(description!.Value, "material", named) : "default (the file names none)";
-                materials[id] = (label, GltfMaterialText.Write(description, label, id, options, textures.IdOf, refusals));
+                materials[id] = (label, GltfMaterialText.Write(description, label, id, options, textures.IdOf, textures.HasImage, refusals));
             }
             ids.Add(id);
         }

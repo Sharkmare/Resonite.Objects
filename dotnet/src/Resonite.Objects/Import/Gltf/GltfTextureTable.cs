@@ -56,15 +56,41 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
         }
         else if (texture.TryGetProperty("source", out source))
         {
-            id = $"texture_{use.Texture}{(use.NormalMap ? "_normal" : "")}{(use.Occlusion ? "_occlusion" : "")}";
-            string useLabel = use.NormalMap ? " (normal map)" : use.Occlusion ? " (occlusion map)" : "";
+            id = $"texture_{use.Texture}{(use.NormalMap ? "_normal" : "")}{(use.Occlusion ? "_occlusion" : "")}{(use.OcclusionToGreen ? "_green" : "")}";
+            string label = GltfPackageWriter.Label(file.Item("images", source.GetInt32()), "image", source.GetInt32());
+            string useLabel = use.NormalMap ? " (normal map)" : use.OcclusionToGreen ? " (occlusion map, red copied to green)" : use.Occlusion ? " (occlusion map)" : "";
             // On all three PBS types a render matched occlusion to its baseline only as Linear.
             string? profile = use.Occlusion ? "PreferredProfile = Linear" : null;
-            Written.Add((GltfPackageWriter.Label(file.Item("images", source.GetInt32()), "image", source.GetInt32()) + useLabel, Line(id, texture, ImageUrl(source.GetInt32()), use.NormalMap, profile)));
+            string url = use.OcclusionToGreen ? OcclusionInGreenUrl(source.GetInt32(), label) : ImageUrl(source.GetInt32());
+            Written.Add((label + useLabel, Line(id, texture, url, use.NormalMap, profile)));
         }
         _ids[use] = id;
         return id;
     }
+
+    // PBS_Metallic reads occlusion from green, so red is copied there and the rest stays.
+    private string OcclusionInGreenUrl(int image, string label)
+    {
+        _repackedImages.Add(image);
+        PixelImage source;
+        try
+        {
+            source = ImageFile.Read(ImageBytes(file.Item("images", image))).Pixels.ToRgba();
+        }
+        catch (Exception unreadable) when (unreadable is NotSupportedException or InvalidDataException or ArgumentOutOfRangeException)
+        {
+            throw new GltfPackageException([$"image {label}: its occlusion map cannot be repacked: {unreadable.Message} Accept the loss with {GltfFindings.OcclusionTexture} in LeaveAtEngineDefault."]);
+        }
+        var samples = (byte[])source.Samples.Clone();
+        int bytesPerSample = source.BytesPerSample;
+        for (int pixel = 0; pixel < source.Width * source.Height; pixel++)
+            Array.Copy(source.Samples, pixel * 4 * bytesPerSample, samples, (pixel * 4 + 1) * bytesPerSample, bytesPerSample);
+        var repacked = new PixelImage(source.Width, source.Height, PixelLayout.Rgba, source.BitDepth, samples);
+        return PackageLayout.AssetUrl(package.WriteAsset(PngFormat.Write(repacked)));
+    }
+
+    /// <summary>Whether a texture names an image the package can hold.</summary>
+    public bool HasImage(int texture) => file.Item("textures", texture).TryGetProperty("source", out _);
 
     private string Line(string id, JsonElement texture, string url, bool normalMap, string? profile = null)
     {
@@ -130,7 +156,7 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
         return (nearest ? "Point" : mipLinear ? "Trilinear" : "Bilinear", mipMaps);
     }
 
-    // Exact factors keep the source depth, any other factor writes 16 bits (operator, 2026-12-16).
+    // Exact factors keep the source depth, any other factor writes 16 bits.
     private string MetallicMapUrl(int image, string label, MetallicRepack repack)
     {
         _repackedImages.Add(image);

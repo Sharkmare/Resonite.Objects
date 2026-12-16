@@ -5,7 +5,7 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 namespace Resonite.Objects.Import.Gltf;
 
 /// <summary>One StaticTexture2D per glTF texture and use, because a normal map is flagged.</summary>
-internal readonly record struct TextureUse(int Texture, bool NormalMap, MetallicRepack? Repack = null, bool Occlusion = false);
+internal readonly record struct TextureUse(int Texture, bool NormalMap, MetallicRepack? Repack = null, bool Occlusion = false, bool OcclusionToGreen = false);
 
 /// <summary>The factors a metallic-roughness texture is repacked with.</summary>
 internal readonly record struct MetallicRepack(float MetallicFactor, float RoughnessFactor)
@@ -32,21 +32,23 @@ internal sealed class GltfMaterialText
     private readonly string _label;
     private readonly GltfPackageOptions _options;
     private readonly Func<TextureUse, string?> _textureId;
+    private readonly Func<int, bool> _hasImage;
     private readonly List<string> _refusals;
     private readonly List<string> _members = [];
 
-    private GltfMaterialText(JsonElement? material, string label, GltfPackageOptions options, Func<TextureUse, string?> textureId, List<string> refusals)
+    private GltfMaterialText(JsonElement? material, string label, GltfPackageOptions options, Func<TextureUse, string?> textureId, Func<int, bool> hasImage, List<string> refusals)
     {
         _material = material;
         _label = label;
         _options = options;
         _textureId = textureId;
+        _hasImage = hasImage;
         _refusals = refusals;
     }
 
     /// <summary>The component line `Type as id { ... }`, glTF's default material when the file has none.</summary>
-    public static string Write(JsonElement? material, string label, string id, GltfPackageOptions options, Func<TextureUse, string?> textureId, List<string> refusals) =>
-        new GltfMaterialText(material, label, options, textureId, refusals).Write(id);
+    public static string Write(JsonElement? material, string label, string id, GltfPackageOptions options, Func<TextureUse, string?> textureId, Func<int, bool> hasImage, List<string> refusals) =>
+        new GltfMaterialText(material, label, options, textureId, hasImage, refusals).Write(id);
 
     private string Write(string id)
     {
@@ -77,6 +79,7 @@ internal sealed class GltfMaterialText
                 $"it blends (alphaMode BLEND), and {(doubleSided ? "PBS_DualSidedMetallic" : "PBS_MultiUV_Metallic")} blends only as BlendMode Transparent (its IPBS_Material.BlendMode reads AlphaBlend back as Transparent), not as the Alpha blend PBS_Metallic gives BLEND");
 
         string type = doubleSided ? "PBS_DualSidedMetallic" : multiUv ? "PBS_MultiUV_Metallic" : "PBS_Metallic";
+        ResolveOcclusionMap(maps, type);
         return Component(type, id, () => WriteLit(type, pbr, maps, alphaMode, alphaCutoff));
     }
 
@@ -176,8 +179,9 @@ internal sealed class GltfMaterialText
         if (info is not { } textureInfo || !follows)
             return;
         int texture = textureInfo.GetProperty("index").GetInt32();
-        string? id = _textureId(new TextureUse(texture, normalMap, repack, slot == OcclusionSlot));
-        if (id is null)
+        // An occlusion map's texture waits for the material type, which decides the channel it is read from.
+        string? id = null;
+        if (slot == OcclusionSlot ? !_hasImage(texture) : (id = _textureId(new TextureUse(texture, normalMap, repack))) is null)
             return;
         if (slot == OcclusionSlot && Number(textureInfo, "strength") is { } occlusionStrength && occlusionStrength != 1)
             Refuse(GltfFindings.OcclusionTexture, null, $"its occlusion strength is {Float(occlusionStrength)}, and the engine's materials have no occlusion strength");
@@ -197,6 +201,14 @@ internal sealed class GltfMaterialText
         if (!_options.Follows(GltfFindings.TextureUvSet))
             uvSet = 0;
         maps.Add(new MapRead(slot, id, uvSet, transform, texture, repack));
+    }
+
+    // PBS_Metallic reads occlusion from green and the other types from red, where glTF keeps it.
+    private void ResolveOcclusionMap(List<MapRead> maps, string type)
+    {
+        int index = maps.FindIndex(map => map.Slot == OcclusionSlot);
+        if (index >= 0)
+            maps[index] = maps[index] with { Id = _textureId(new TextureUse(maps[index].Texture, false, null, true, type == "PBS_Metallic")) };
     }
 
     // The factors go into the repacked map, since the engine's own import builds the map alone.
