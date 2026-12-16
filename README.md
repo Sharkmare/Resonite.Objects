@@ -99,9 +99,9 @@ A dynamic variable space or variable holding exactly what `space` or `var` write
 Whatever the text cannot say stops the read, listed together:
 - a component or member the catalog does not have;
 - a type saved at another version than the catalog's;
-- a reference to an element outside the record, or to an item of a list;
+- a reference to an element outside the record, or to an item of a list of plain values;
 - a value with no literal (NaN, a URL saved as a plain string);
-- a member kind the reader does not read yet: a type, an array, a dictionary, a structure or a delegate.
+- a member kind the reader does not read yet: a type, an array, a dictionary or a delegate. A structure and a list of structures are read, with a reference to one of their members written as `@id.ColorDrivers[0].NormalColor`.
 
 A record the engine saved holds every member of every component, so reading one needs a catalog that lists them all. That is the catalog Resonite.Code generates from an install, not the test catalog.
 

@@ -70,12 +70,25 @@ public class UixFragmentTests
     }
 
     [Fact]
-    public void A_fragment_with_controls_and_a_press_spliced_into_an_object_builds()
+    public void A_fragment_with_controls_and_a_press_spliced_into_an_object_builds_and_reads_back_to_its_record()
     {
         string text = Host(Fragment(Document(), "panel_a_"));
         var outcome = Save(text);
         Assert.False(outcome.Check.HasErrors, string.Join("\n", outcome.Check.Findings) + "\n" + text);
-        Assert.NotNull(outcome.Tree);
+        var readBack = RecordEquality.ReadAndSaveAgain(outcome.Tree!, UixFixtures.Catalog);
+        Assert.True(readBack.Differences.Count == 0, string.Join("\n", readBack.Differences) + "\n" + readBack.Text);
+        Assert.Contains("ColorDrivers = [{ ColorDrive = @", readBack.Text, StringComparison.Ordinal);
+    }
+
+    public static TheoryData<string> Fixtures() => [.. Directory.GetFiles(UixFixtures.Directory, "*.json").Select(Path.GetFileNameWithoutExtension).Where(name => name + ".json" != UixVocabulary.FileName).Select(name => name!)];
+
+    [Theory]
+    [MemberData(nameof(Fixtures))]
+    public void Every_fixture_UI_saved_as_an_object_reads_back_to_its_record(string name)
+    {
+        var record = UixFixtures.Save(UixSpec.Read(Path.Combine(UixFixtures.Directory, name + ".json"))).Tree;
+        var readBack = RecordEquality.ReadAndSaveAgain(record, UixFixtures.Catalog);
+        Assert.True(readBack.Differences.Count == 0, string.Join("\n", readBack.Differences.Take(6)) + "\n" + readBack.Text[..Math.Min(readBack.Text.Length, 1500)]);
     }
 
     [Fact]

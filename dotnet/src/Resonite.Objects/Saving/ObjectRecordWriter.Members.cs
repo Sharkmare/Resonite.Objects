@@ -55,6 +55,8 @@ public sealed partial class ObjectRecordWriter
         for (var index = 0; index < items.Count; index++)
         {
             string? elementPath = path is null ? null : $"{path}[{index}]";
+            if (owner is not null && elementPath is not null)
+                _writtenMembers.Add((owner, elementPath));
             list.Add(SaveMember(member.Value!, items[index], IdAt(owner, elementPath), owner, elementPath));
         }
 

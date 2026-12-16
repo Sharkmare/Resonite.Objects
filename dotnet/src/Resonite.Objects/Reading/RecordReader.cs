@@ -49,6 +49,7 @@ public sealed partial class RecordReader
     private readonly Dictionary<string, Owner> _owners = new(StringComparer.Ordinal);
     private readonly Dictionary<object, string> _aliases = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<string> _usedAliases = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _declaredVariablePaths = new(StringComparer.Ordinal);
     private readonly Dictionary<(string Encoded, int Arguments), CatalogComponent> _componentsByEncoding = [];
     private readonly Dictionary<string, string> _typesByEncoding = new(StringComparer.Ordinal);
     private List<string> _types = [];
@@ -209,13 +210,46 @@ public sealed partial class RecordReader
             else if (value is DataTreeDictionary field)
             {
                 Claim(field[IdKey], new Owner(component, key, false), $"{component.Where} {key}");
-                if (field[DataKey] is DataTreeList items && items.Children.All(item => item is DataTreeDictionary listItem && listItem.TryGet(IdKey, out _)))
-                    foreach (var item in items.Children.Cast<DataTreeDictionary>())
-                        Claim(item[IdKey], new Owner(component, key, true), $"{component.Where} {key} item");
+                if (!field.TryGet(DataKey, out var fieldData))
+                    ClaimStructure(component, key, field);
+                else if (fieldData is DataTreeList items && items.Children.All(item => item is DataTreeDictionary listItem && listItem.TryGet(IdKey, out _)))
+                    for (int index = 0; index < items.Children.Count; index++)
+                    {
+                        var item = (DataTreeDictionary)items.Children[index];
+                        if (IsStructure(item))
+                        {
+                            Claim(item[IdKey], new Owner(component, $"{key}[{index}]", false), $"{component.Where} {key}[{index}]");
+                            ClaimStructure(component, $"{key}[{index}]", item);
+                        }
+                        else
+                        {
+                            Claim(item[IdKey], new Owner(component, key, true), $"{component.Where} {key} item");
+                        }
+                    }
             }
         }
 
         return component;
+    }
+
+    // A list item with more than an id and data is a structure.
+    private static bool IsStructure(DataTreeDictionary item) => item.Children.Keys.Any(key => key is not (IdKey or DataKey));
+
+    private void ClaimStructure(ComponentEntry component, string path, DataTreeDictionary structure)
+    {
+        foreach (var (key, value) in structure.Children)
+        {
+            if (key == IdKey)
+                continue;
+            if (key.EndsWith(IdOnlySuffix, StringComparison.Ordinal) && value is DataTreeValue)
+                Claim(value, new Owner(component, $"{path}.{key[..^IdOnlySuffix.Length]}", false), $"{component.Where} {path}.{key}");
+            else if (value is DataTreeDictionary member)
+            {
+                Claim(member[IdKey], new Owner(component, $"{path}.{key}", false), $"{component.Where} {path}.{key}");
+                if (!member.TryGet(DataKey, out _))
+                    ClaimStructure(component, $"{path}.{key}", member);
+            }
+        }
     }
 
     // TypeManager.EncodeType gives "[Assembly]Namespace.Type<argument,argument?>", "?" for nullable.
@@ -316,6 +350,8 @@ public sealed partial class RecordReader
                 Refuse($"{where} is not a member of the catalog's {component.TypeText}");
             else if (!RcodeText.IsIdentifier(key))
                 Refuse($"{where} is named with a keyword of the language, which a member line cannot hold");
+            else if (member.Kind == MemberKind.Struct && value is DataTreeDictionary structure)
+                component.Members.Add((key, Structure(member, structure, where)));
             else if (value is not DataTreeDictionary field || !field.TryGet(DataKey, out var data))
                 Refuse($"{where} is saved without its data");
             else
@@ -373,7 +409,8 @@ public sealed partial class RecordReader
             return null;
         string typeText = Resonite.Code.Catalogs.TypeText.Format(binding.Arguments[0]);
         string? path = StringMember(component, "VariableName");
-        if (path is null || Resonite.Code.Checking.Checker.VariablePathProblem(path) is not null)
+        // The checker allows one "var" line per path, so a later one stays a component.
+        if (path is null || Resonite.Code.Checking.Checker.VariablePathProblem(path) is not null || !_declaredVariablePaths.Add(path))
             return null;
         return keys.Count == 1
             ? $"var {PathText(path)}: {typeText}"
@@ -393,8 +430,38 @@ public sealed partial class RecordReader
         MemberKind.Reference or MemberKind.Drive => Reference(data, where),
         MemberKind.List => List(data, item => Value(item, member.Type!, where), where),
         MemberKind.ReferenceList => List(data, item => Reference(item, where), where),
+        MemberKind.StructList when member.Value is { Kind: MemberKind.Struct } element => List(data, item => Structure(element, item, where), where, structures: true),
         _ => RefuseValue($"{where} is a {member.Kind} member, which the language cannot write yet"),
     };
+
+    // A structure as { Name = value }, read from the saver's layout.
+    private string Structure(CatalogMember member, DataTreeNode node, string where)
+    {
+        if (node is not DataTreeDictionary structure)
+            return RefuseValue($"{where} is a structure and holds no members");
+        var members = _catalog.SyncObjectMembers(member.Type ?? "");
+        if (members is null)
+            return RefuseValue($"{where} is a {member.Type} structure, which the catalog does not describe");
+        var written = new List<string>();
+        foreach (var (key, value) in structure.Children)
+        {
+            if (key == IdKey || key.EndsWith(IdOnlySuffix, StringComparison.Ordinal) && value is DataTreeValue)
+                continue;
+            string memberWhere = $"{where}.{key}";
+            if (!members.TryGetValue(key, out var inner))
+                Refuse($"{memberWhere} is not a member of the catalog's {member.Type}");
+            else if (!RcodeText.IsIdentifier(key))
+                Refuse($"{memberWhere} is named with a keyword of the language, which a member line cannot hold");
+            else if (inner.Kind == MemberKind.Struct)
+                written.Add($"{key} = {Structure(inner, value, memberWhere)}");
+            else if (value is DataTreeDictionary field && field.TryGet(DataKey, out var data))
+                written.Add($"{key} = {MemberValue(inner, data, memberWhere)}");
+            else
+                Refuse($"{memberWhere} is saved without its data");
+        }
+
+        return written.Count == 0 ? "{ }" : $"{{ {string.Join("; ", written)} }}";
+    }
 
     private string RefuseValue(string reason)
     {
@@ -402,11 +469,12 @@ public sealed partial class RecordReader
         return Unreadable;
     }
 
-    private string List(DataTreeNode data, Func<DataTreeNode, string> item, string where)
+    private string List(DataTreeNode data, Func<DataTreeNode, string> item, string where, bool structures = false)
     {
         if (data is not DataTreeList list)
             return RefuseValue($"{where} is a list member and holds no list");
-        return "[" + string.Join(", ", list.Children.Select(entry => entry is DataTreeDictionary field && field.TryGet(DataKey, out var value) ? item(value) : RefuseValue($"{where} holds a list item with no data"))) + "]";
+        return "[" + string.Join(", ", list.Children.Select(entry => structures ? item(entry)
+            : entry is DataTreeDictionary field && field.TryGet(DataKey, out var value) ? item(value) : RefuseValue($"{where} holds a list item with no data"))) + "]";
     }
 
     private string Reference(DataTreeNode data, string where)
@@ -425,8 +493,15 @@ public sealed partial class RecordReader
         if (owner.Member is null)
             return "@" + alias;
         // The writer resolves "@alias.Name" of a slot to the slot's name field, as any other slot field.
-        return RcodeText.IsIdentifier(owner.Member) ? $"@{alias}.{owner.Member}" : RefuseValue($"{where} points at the member {owner.Member}, whose name a reference cannot hold");
+        return IsMemberPath(owner.Member) ? $"@{alias}.{owner.Member}" : RefuseValue($"{where} points at the member {owner.Member}, whose name a reference cannot hold");
     }
+
+    // A member, or a path into structures such as ColorDrivers[0].NormalColor.
+    private static bool IsMemberPath(string path) => path.Split('.').All(part =>
+    {
+        int bracket = part.IndexOf('[');
+        return RcodeText.IsIdentifier(bracket < 0 ? part : part[..bracket]) && (bracket < 0 || part[bracket..].All(character => char.IsDigit(character) || character is '[' or ']'));
+    });
 
     private string AliasText(object element) => _aliases.TryGetValue(element, out string? alias) ? $" as {alias}" : "";
 
