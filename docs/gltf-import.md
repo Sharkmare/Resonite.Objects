@@ -10,6 +10,8 @@ The material's metallic and roughness factors are multiplied into the map, as gl
 
 The map's texture is marked with the colour profile that makes it draw as the member would draw the same value, measured by rendering a ramp of maps beside factor-only materials on a node client (`testing/engine_probes/gltf_render/gltf_render_proof.py`, check `storage`, in the workspace). `PBS_Metallic` decodes its `Metallic` member as sRGB (`[Gamma]` in the shader), so its map is `PreferredProfile = sRGB`; `PBS_MultiUV_Metallic` and `PBS_DualSidedMetallic` have no `[Gamma]`, so theirs is `Linear`. The wrong profile is about 13 levels out of 255 off at mid metallic; the right one is within 0.07. Smoothness in alpha draws the same under both. A texture that two material types sample gets one map per profile.
 
+An `occlusionTexture` gets its own texture, marked `PreferredProfile = Linear`: rendered against the occlusion-free sphere scaled in linear light, Linear is within 0.48 levels and sRGB 20.84 off, on all three PBS types (same rig, check `storage`).
+
 The depth follows the factors (operator decision, 2026-12-16):
 
 - with both factors at 1 the map is written at the source's depth, and each sample is exact: metallic is the source's blue, smoothness its maximum minus green;

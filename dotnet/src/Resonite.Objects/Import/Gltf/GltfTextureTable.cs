@@ -56,8 +56,11 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
         }
         else if (texture.TryGetProperty("source", out source))
         {
-            id = $"texture_{use.Texture}{(use.NormalMap ? "_normal" : "")}";
-            Written.Add((GltfPackageWriter.Label(file.Item("images", source.GetInt32()), "image", source.GetInt32()) + (use.NormalMap ? " (normal map)" : ""), Line(id, texture, ImageUrl(source.GetInt32()), use.NormalMap)));
+            id = $"texture_{use.Texture}{(use.NormalMap ? "_normal" : "")}{(use.Occlusion ? "_occlusion" : "")}";
+            string useLabel = use.NormalMap ? " (normal map)" : use.Occlusion ? " (occlusion map)" : "";
+            // On all three PBS types a render matched occlusion to its baseline only as Linear.
+            string? profile = use.Occlusion ? "PreferredProfile = Linear" : null;
+            Written.Add((GltfPackageWriter.Label(file.Item("images", source.GetInt32()), "image", source.GetInt32()) + useLabel, Line(id, texture, ImageUrl(source.GetInt32()), use.NormalMap, profile)));
         }
         _ids[use] = id;
         return id;

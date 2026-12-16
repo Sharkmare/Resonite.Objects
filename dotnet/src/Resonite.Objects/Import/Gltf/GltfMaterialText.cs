@@ -4,7 +4,7 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 namespace Resonite.Objects.Import.Gltf;
 
 /// <summary>One StaticTexture2D per glTF texture and use, because a normal map is flagged.</summary>
-internal readonly record struct TextureUse(int Texture, bool NormalMap, MetallicRepack? Repack = null);
+internal readonly record struct TextureUse(int Texture, bool NormalMap, MetallicRepack? Repack = null, bool Occlusion = false);
 
 /// <summary>The factors a metallic-roughness texture is repacked with, and its sampling profile.</summary>
 internal readonly record struct MetallicRepack(float MetallicFactor, float RoughnessFactor, bool Linear = false)
@@ -174,7 +174,7 @@ internal sealed class GltfMaterialText
             return;
         int texture = textureInfo.GetProperty("index").GetInt32();
         string? id = null;
-        if (repack is null ? (id = _textureId(new TextureUse(texture, normalMap))) is null : !_hasImage(texture))
+        if (repack is null ? (id = _textureId(new TextureUse(texture, normalMap, Occlusion: slot == OcclusionSlot))) is null : !_hasImage(texture))
             return;
         if (slot == OcclusionSlot && Number(textureInfo, "strength") is { } occlusionStrength && occlusionStrength != 1)
             Refuse(GltfFindings.OcclusionTexture, null, $"its occlusion strength is {Float(occlusionStrength)}, and the engine's materials have no occlusion strength");

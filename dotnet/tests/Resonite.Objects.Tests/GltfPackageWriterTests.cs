@@ -89,6 +89,19 @@ public class GltfPackageWriterTests
         Assert.Contains("UnlitMaterial as material_0 { TintColor = colorX(1, 1, 1, 1, Linear); BlendMode = Opaque; Sidedness = Front }", text);
     }
 
+    [Theory]
+    [InlineData(false, "PBS_Metallic")]
+    [InlineData(true, "PBS_DualSidedMetallic")]
+    public void An_occlusion_map_is_marked_linear(bool doubleSided, string type)
+    {
+        string variant = GltfFixtures.Variant("occlusion_texture", file => Material(file)["doubleSided"] = doubleSided);
+        string text = Text(variant, fromPath: true);
+        Assert.Contains($"{type} as ", text, StringComparison.Ordinal);
+        var occlusion = System.Text.RegularExpressions.Regex.Match(text, @"OcclusionMap = @(\w+)");
+        Assert.True(occlusion.Success, "the material has no OcclusionMap");
+        Assert.Matches($"StaticTexture2D as {occlusion.Groups[1].Value} {{ URL = \"[^\"]+\"; PreferredProfile = Linear[; ]", text);
+    }
+
     [Fact]
     public void An_occlusion_strength_is_refused()
     {
