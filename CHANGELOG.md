@@ -4,6 +4,11 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Nested ui blocks in an object text are written by the UIX writer on save (8f906fc)
+- Pin Resonite.Code to 5d675d3, which splices a nested ui into its object (8ba42f9)
+- Record reader: structures and lists of structures, so controls read back (6a96e42)
+- UixWriter.WriteFragment: a canvas as one slot item for an object text (108f7af)
+- glTF skins: joint slots, bone lists, a Rig and a material relay, matching the engine's import (01d2f94)
 - UIX text twins: each fixture's ui block reads to the record its JSON reads to (c56998f)
 - Resonite.Code d71cf03: ui blocks (676385b)
 - UIX vocabulary: the names a spec may use, written from the reader's tables (1c42890)
