@@ -4,6 +4,12 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- UIX text twins: each fixture's ui block reads to the record its JSON reads to (c56998f)
+- Resonite.Code d71cf03: ui blocks (676385b)
+- UIX vocabulary: the names a spec may use, written from the reader's tables (1c42890)
+- UixSpec.Parse reads a JsonObject, and a refused spec names its source (0aeec41)
+- UIX: a button or checkbox press action is written through Resonite.Code's PressActions (f73042d)
+- Resonite.Code 72cb371: UIX press actions (20242e9)
 - glTF occlusion map: PBS_Metallic gets glTF's red in the channel it reads (ad7358c)
 - glTF: leaving metallic-roughness-texture-misread writes what the engine's import builds (2839661)
 - glTF metallic: PBS_Metallic draws the file's value, map Linear on every type (89d044f)
