@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Resonite.Code.Catalogs;
+using Resonite.Code.Ui;
 using static Resonite.Objects.Uix.UixValues;
 using RcodeText = Resonite.Objects.Text.RcodeText;
 
@@ -56,13 +58,14 @@ public static class UixWriter
     private static readonly string[] BackstopKeys = ["color", "depth"];
     private static readonly string[] FitModes = ["vertical", "horizontal", "both", "none"];
 
-    public static string Write(UixDocument document) => new Build(document).Text();
+    public static string Write(UixDocument document, Catalog? catalog = null) => new Build(document, catalog).Text();
 
-    private sealed class Build(UixDocument document)
+    private sealed class Build(UixDocument document, Catalog? catalog)
     {
         private readonly Dictionary<string, UiComponent> _fonts = new(StringComparer.Ordinal);
         private readonly Dictionary<string, UiComponent> _sprites = new(StringComparer.Ordinal);
         private readonly Dictionary<string, (UiSlot Slot, UiComponent Main)> _built = new(StringComparer.Ordinal);
+        private readonly Dictionary<UixElement, UiSlot> _slots = new(ReferenceEqualityComparer.Instance);
         private UiSlot? _holder;
         private UiComponent? _defaultFont;
         private bool _fallbackFonts = true;
@@ -74,7 +77,34 @@ public static class UixWriter
             var ui = CreateCanvas(document.Root);
             foreach (var child in document.Root.Children)
                 Element(ui, child);
+            AttachPresses(document.Root);
             return UiTreeText.Write(_canvas);
+        }
+
+        // A press may name an element declared after it, so the components attach once the tree is built.
+        private void AttachPresses(UixElement element)
+        {
+            if (element.Actions is { } actions)
+            {
+                if (catalog is null)
+                    throw new UixSpecException([$"element '{element.Label}' has a press action, which is written against a catalog; pass one"]);
+                try
+                {
+                    var slot = _slots[element];
+                    foreach (var press in PressActions.Write(actions, new UixPressTargets(_built, catalog), catalog, element.Label))
+                    {
+                        var component = slot.Attach(press.Type);
+                        foreach (var (member, value) in press.Members)
+                            component.Set(member, value);
+                    }
+                }
+                catch (PressActionException failure)
+                {
+                    throw new UixSpecException(failure.Problems);
+                }
+            }
+            foreach (var child in element.Children)
+                AttachPresses(child);
         }
 
         private UiBuilder CreateCanvas(UixElement spec)
@@ -378,6 +408,7 @@ public static class UixWriter
 
         private void Register(UixElement element, UiSlot slot, UiComponent main)
         {
+            _slots[element] = slot;
             if (element.Id is not null)
                 _built[element.Id] = (slot, main);
         }

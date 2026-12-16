@@ -83,7 +83,7 @@ The engine's `Animator` plays one clip into a list of fields, with no layers. `l
 
 `resonite-objects ui SPEC.json --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--text OUT.rcode]`
 
-`ui` writes a UIX canvas from a JSON spec of panels, stacks, grids, scroll areas, spacers, texts, images and the controls with their binds (buttons, sliders, checkboxes, text fields, progress bars, radios, repeats), ported from our internal EX0Link mod. Each element is made the way the engine's `UIBuilder` makes it, and a key the writer does not follow is refused by name. [fixtures/catalog/uix-catalog.json](fixtures/catalog/uix-catalog.json) holds the components it uses. [docs/uix.md](docs/uix.md) describes the spec, what is written and the proof.
+`ui` writes a UIX canvas from a JSON spec of panels, stacks, grids, scroll areas, spacers, texts, images and the controls with their binds and press actions (buttons, sliders, checkboxes, text fields, progress bars, radios, repeats), ported from our internal EX0Link mod. Each element is made the way the engine's `UIBuilder` makes it, and a key the writer does not follow is refused by name. [fixtures/catalog/uix-catalog.json](fixtures/catalog/uix-catalog.json) holds the components it uses. [docs/uix.md](docs/uix.md) describes the spec, what is written and the proof.
 
 ## Reading a record back as text
 

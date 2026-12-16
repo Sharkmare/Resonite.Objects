@@ -83,6 +83,46 @@ public class UixEngineTests(OfflineEngineFixture fixture)
         Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
     }
 
+    // Button.RunPressed is what an accepted press runs, as the press itself needs a user's pointer.
+    private static void Press(FrooxEngine.UIX.Button button)
+    {
+        var run = typeof(FrooxEngine.UIX.Button).GetMethod("RunPressed", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("Button has no RunPressed");
+        var point = float3.Zero;
+        run.Invoke(button, [new ButtonEventData(button, in point, float2.Zero, float2.Zero)]);
+    }
+
+    [Fact]
+    public void Pressing_a_saved_button_changes_the_field_its_press_action_names()
+    {
+        var document = UixFixtures.Parse("""
+            { "stylePreset": "none", "spec": { "type": "canvas", "children": [
+              { "type": "panel", "id": "section" },
+              { "type": "slider", "id": "gain" },
+              { "type": "button", "id": "hide", "action": { "kind": "toggleField", "targetId": "#section:slot", "member": "ActiveSelf" } },
+              { "type": "button", "id": "loud", "action": { "kind": "setValue", "targetId": "#gain", "member": "Value", "value": 0.75 } } ] } }
+            """);
+        Loaded(UixFixtures.Save(document), LayoutFrames, root =>
+        {
+            var section = root.GetComponentsInChildren<FrooxEngine.UIX.Image>().Select(image => image.Slot).First(slot => slot.GetComponent<ButtonToggle>() is null && slot.GetComponent<Slider<float>>() is null);
+            var gain = root.GetComponentInChildren<Slider<float>>();
+            var buttons = root.GetComponentsInChildren<FrooxEngine.UIX.Button>().ToList();
+            var hide = buttons.Single(button => button.Slot.GetComponent<ButtonToggle>() is not null);
+            var loud = buttons.Single(button => button.Slot.GetComponent<ButtonValueSet<float>>() is not null);
+            Assert.True(section.ActiveSelf);
+            Assert.NotEqual(0.75f, gain.Value.Value);
+            _engine.Modify(() => Press(hide));
+            _engine.Modify(() => Press(loud));
+            _engine.Frames(LayoutFrames);
+            Assert.False(section.ActiveSelf);
+            Assert.Equal(0.75f, gain.Value.Value);
+            _engine.Modify(() => Press(hide));
+            _engine.Frames(LayoutFrames);
+            Assert.True(section.ActiveSelf);
+            return true;
+        });
+    }
+
     // The tabs open on page 1, and choosing tab 0 shows page 0 alone and colours only tab 0 chosen.
     [Fact]
     public void Selecting_a_tab_on_the_loaded_object_shows_its_page_and_colours_its_button()

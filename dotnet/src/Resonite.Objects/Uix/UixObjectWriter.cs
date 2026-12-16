@@ -13,7 +13,7 @@ public static class UixObjectWriter
 {
     public static UixResult Build(UixDocument document, Catalog catalog, SaveProfile profile)
     {
-        string text = UixWriter.Write(document);
+        string text = UixWriter.Write(document, catalog);
         var outcome = ObjectSaver.Build(text, catalog, profile);
         if (outcome.Check.HasErrors)
             throw new ObjectSaveException("the object written from the UI spec does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);

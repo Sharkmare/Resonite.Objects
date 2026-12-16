@@ -16,6 +16,7 @@ public static class UixSpec
         ["canvas", "panel", "vstack", "hstack", "grid", "scroll", "overlay", "spacer", "text", "image", "rawImage",
          "button", "slider", "checkbox", "textField", "progressBar", "radio", "repeat", "tabs", "dropdown"];
     public static readonly string[] ContainerTypes = ["panel", "vstack", "hstack", "grid", "scroll", "overlay"];
+    public static readonly string[] ActionTypes = ["button", "checkbox"];
     public static readonly string[] BindTypes = ["slider", "checkbox", "textField", "progressBar", "radio", "dropdown"];
     public static readonly string[] SliderValueTypes = ["float", "double", "int", "long"];
     public static readonly string[] RadioValueTypes = ["bool", "int", "long", "float", "double", "string"];
@@ -25,7 +26,7 @@ public static class UixSpec
 
     private static readonly string[] TopKeys = ["name", "stylePreset", "styles", "spec"];
     private static readonly string[] LiveOnlyKeys = ["parentId", "atomic", "dryRun", "verify", "verifyStrict", "verifyFrames"];
-    private static readonly string[] ElementKeys = ["type", "id", "props", "style", "children", "bind"];
+    private static readonly string[] ElementKeys = ["type", "id", "props", "style", "children", "bind", "action"];
     private static readonly string[] RepeatKeys = ["type", "props", "children"];
     private static readonly string[] BindKeys = ["targetId", "member", "dynvar"];
     private static readonly string[] CommonProps = ["name", "active", "anchorMin", "anchorMax", "offsetMin", "offsetMax", "pivot", "ignoreLayout", "fitContent"];
@@ -140,9 +141,7 @@ public static class UixSpec
 
             foreach (var (key, value) in node)
             {
-                if (key == "action")
-                    Problems.Add($"element '{label}': {Actions(value)} is a press action, which Resonite.Code writes (RCODE-18) and cannot yet; without it the control is written inert");
-                else if (!ElementKeys.Contains(key))
+                if (!ElementKeys.Contains(key))
                     Problems.Add($"element '{label}': unknown element key '{key}'; valid keys: {string.Join(", ", ElementKeys)}");
             }
 
@@ -172,6 +171,7 @@ public static class UixSpec
 
             JsonObject? style = node["style"] is { } styleNode ? Style(styleNode, label) : null;
             JsonObject? bind = node["bind"] is { } bindNode ? Bind(bindNode, type, label) : null;
+            JsonNode? actions = node["action"] is { } actionNode ? Actions(actionNode, type, label) : null;
             if (type == "radio")
             {
                 if (bind is null)
@@ -202,7 +202,7 @@ public static class UixSpec
 
             if (type == "tabs")
                 CheckTabs(props, children.Count, label);
-            return new UixElement(type ?? "", id, label, props, style, children, bind);
+            return new UixElement(type ?? "", id, label, props, style, children, bind, actions);
         }
 
         private void CheckTabs(JsonObject props, int pages, string label)
@@ -337,12 +337,18 @@ public static class UixSpec
                 Problems.Add($"element '{label}': props.valueType '{valueType}' is not a {type} type; valid: {string.Join(", ", valid)}");
         }
 
-        private static string Actions(JsonNode? action)
+        // Only the shape is read here, since PressActions owns the kinds and their keys.
+        private JsonNode? Actions(JsonNode action, string? type, string label)
         {
-            var kinds = (action as JsonArray ?? [action?.DeepClone()])
-                .Select(entry => entry is JsonObject entryObject && entryObject["kind"] is JsonValue kind && kind.GetValueKind() == JsonValueKind.String ? kind.GetValue<string>() : "?")
-                .ToList();
-            return $"action ({string.Join(", ", kinds.Select(kind => $"kind '{kind}'"))})";
+            if (type is not null && !ActionTypes.Contains(type))
+            {
+                Problems.Add($"element '{label}': a {type} takes no action; press actions go on {string.Join(", ", ActionTypes)}");
+                return null;
+            }
+            if (action is JsonObject || action is JsonArray { Count: > 0 } list && list.All(entry => entry is JsonObject))
+                return action.DeepClone();
+            Problems.Add($"element '{label}': 'action' is an object {{ kind, ... }} or a non-empty array of them");
+            return null;
         }
 
         private int? Integer(JsonNode? node, string what)

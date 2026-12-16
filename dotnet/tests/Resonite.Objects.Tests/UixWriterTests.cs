@@ -21,8 +21,6 @@ public class UixWriterTests
     [InlineData("""{ "type": "dropdown", "props": { "options": [{ "value": 1 }] } }""", "options[0] needs 'label'")]
     [InlineData("""{ "type": "dropdown", "props": { "options": [{ "label": "a", "colour": 1 }] } }""", "options[0] has unknown key 'colour'")]
     [InlineData("""{ "type": "dropdown", "props": { "options": ["a"], "valueType": "colorX" } }""", "props.valueType 'colorX' is not a dropdown type")]
-    [InlineData("""{ "type": "button", "action": { "kind": "toggleField" } }""", "action (kind 'toggleField') is a press action, which Resonite.Code writes (RCODE-18)")]
-    [InlineData("""{ "type": "button", "action": [{ "kind": "setValue" }, { "kind": "dynamicImpulse" }] }""", "action (kind 'setValue', kind 'dynamicImpulse')")]
     [InlineData("""{ "type": "text", "bind": { "dynvar": "A/B" } }""", "a text takes no bind")]
     [InlineData("""{ "type": "slider", "bind": { "targetId": "ID1A2B00", "member": "Value" } }""", "names a field by RefID in a live world")]
     [InlineData("""{ "type": "slider", "bind": { "dynvar": "A/B/C" } }""", "bind.dynvar 'A/B/C' is not Space/Name")]
@@ -67,7 +65,7 @@ public class UixWriterTests
     [Fact]
     public void Every_problem_in_a_spec_is_reported_at_once()
     {
-        var refused = Refused(Spec("""{ "type": "text", "props": { "size": 1 } }, { "type": "button", "action": { "kind": "toggleField" } }, { "type": "panel", "style": { "colour": 1 } }"""));
+        var refused = Refused(Spec("""{ "type": "text", "props": { "size": 1 } }, { "type": "text", "action": { "kind": "toggleField" } }, { "type": "panel", "style": { "colour": 1 } }"""));
         Assert.Equal(3, refused.Problems.Count);
     }
 

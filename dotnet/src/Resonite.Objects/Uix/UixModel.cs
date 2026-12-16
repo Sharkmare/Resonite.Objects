@@ -12,7 +12,7 @@ public sealed class UixSpecException(IReadOnlyList<string> problems)
 public sealed record UixDocument(string Name, bool RadiantStyle, UixElement Root);
 
 /// <summary>One element, labelled by its id or as UIXSpec labels it, the label naming it in every problem.</summary>
-public sealed record UixElement(string Type, string? Id, string Label, JsonObject Props, JsonObject? Style, IReadOnlyList<UixElement> Children, JsonObject? Bind = null)
+public sealed record UixElement(string Type, string? Id, string Label, JsonObject Props, JsonObject? Style, IReadOnlyList<UixElement> Children, JsonObject? Bind = null, JsonNode? Actions = null)
 {
     public JsonNode? Prop(string key) => Props[key];
 
