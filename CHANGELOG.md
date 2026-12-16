@@ -4,6 +4,8 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- glTF occlusion map: PBS_Metallic gets glTF's red in the channel it reads (ad7358c)
+- glTF: leaving metallic-roughness-texture-misread writes what the engine's import builds (2839661)
 - glTF metallic: PBS_Metallic draws the file's value, map Linear on every type (89d044f)
 - glTF occlusion map: its own texture, marked Linear (3b5a551)
 - glTF metallic map: profile per material type, no dead factors beside a map (f88d4e0)
