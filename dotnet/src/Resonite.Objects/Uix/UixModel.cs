@@ -2,10 +2,13 @@ using System.Text.Json.Nodes;
 
 namespace Resonite.Objects.Uix;
 
-public sealed class UixSpecException(IReadOnlyList<string> problems)
+public sealed class UixSpecException(IReadOnlyList<string> problems, string? source = null)
     : Exception("the UI spec cannot be written:\n" + string.Join("\n", problems))
 {
     public IReadOnlyList<string> Problems { get; } = problems;
+
+    /// <summary>Where the spec came from, as the caller named it, or null when a writer found the problem.</summary>
+    public string? SpecSource { get; } = source;
 }
 
 /// <summary>A UI read from a spec: the object's name, whether RadiantUI's style is set up, and the canvas.</summary>

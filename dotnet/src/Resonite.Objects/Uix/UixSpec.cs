@@ -74,13 +74,16 @@ public static class UixSpec
 
     public static UixDocument Read(string path) => Parse(File.ReadAllText(path), path);
 
-    public static UixDocument Parse(string json, string source = "the spec")
+    public static UixDocument Parse(string json, string source = "the spec") =>
+        Parse(JsonNode.Parse(json) as JsonObject ?? throw new UixSpecException([$"{source} is not a JSON object"], source), source);
+
+    // A spec held as a tree reads to the record its text reads to.
+    public static UixDocument Parse(JsonObject root, string source = "the spec")
     {
-        var root = JsonNode.Parse(json) as JsonObject ?? throw new UixSpecException([$"{source} is not a JSON object"]);
         var reader = new Reader(root);
         var document = reader.Document();
         if (reader.Problems.Count > 0)
-            throw new UixSpecException(reader.Problems);
+            throw new UixSpecException(reader.Problems, source);
         return document;
     }
 

@@ -6,6 +6,8 @@ A UIX spec is a JSON tree of elements under a canvas. `ui` writes it as Resonite
 
 ## The spec
 
+`UixSpec.Parse` reads the spec from its text or from a `JsonObject` and gives the same record for both. A refused spec throws `UixSpecException`, whose `Problems` list every problem and whose `SpecSource` is the name the caller gave (a file's path for `Read`).
+
 ```json
 {
   "name": "Panel",
