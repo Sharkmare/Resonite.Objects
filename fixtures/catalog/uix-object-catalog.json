@@ -1,0 +1,3403 @@
+{
+ "format": "resonite-code-catalog",
+ "formatVersion": 1,
+ "engineVersion": "2026.12.15.39",
+ "componentBase": {
+  "members": {
+   "persistent": {
+    "kind": "field",
+    "type": "bool",
+    "nonPersistent": true
+   },
+   "UpdateOrder": {
+    "kind": "field",
+    "type": "int"
+   },
+   "Enabled": {
+    "kind": "field",
+    "type": "bool"
+   }
+  }
+ },
+ "components": {
+  "AspectRatioFitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.AspectRatioFitter",
+   "implements": [
+    "IUIComputeComponent",
+    "UIComponent",
+    "UIComputeComponent",
+    "UIController"
+   ],
+   "members": {
+    "AspectRatio": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "BooleanValueDriver<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.BooleanValueDriver",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "members": {
+    "State": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "TargetField": {
+     "kind": "drive",
+     "type": "T"
+    },
+    "FalseValue": {
+     "kind": "field",
+     "type": "T"
+    },
+    "TrueValue": {
+     "kind": "field",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "BoxCollider": {
+   "encoded": "[FrooxEngine]FrooxEngine.BoxCollider",
+   "version": 1,
+   "implements": [
+    "Collider",
+    "Collider<Box>",
+    "IBounded",
+    "ICollidable",
+    "ICollider",
+    "ICustomInspector",
+    "IHighlightable",
+    "ISweepableCollider",
+    "PrimitiveShapeCollider<Box>"
+   ],
+   "members": {
+    "Offset": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Type": {
+     "kind": "field",
+     "type": "ColliderType"
+    },
+    "Mass": {
+     "kind": "field",
+     "type": "float"
+    },
+    "CharacterCollider": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "IgnoreRaycasts": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Size": {
+     "kind": "field",
+     "type": "float3"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "SetFromGlobalBounds": [
+     "()",
+     "(IButton,ButtonEventData)"
+    ],
+    "SetFromGlobalBoundsPrecise": [
+     "()"
+    ],
+    "SetFromLocalBounds": [
+     "()",
+     "(IButton,ButtonEventData)"
+    ],
+    "SetFromLocalBoundsPrecise": [
+     "()"
+    ],
+    "VisualizeCollider": [
+     "(IButton,ButtonEventData)"
+    ]
+   }
+  },
+  "BoxMesh": {
+   "encoded": "[FrooxEngine]FrooxEngine.BoxMesh",
+   "implements": [
+    "AssetProvider<Mesh>",
+    "DynamicAssetProvider<Mesh>",
+    "IAssetProvider",
+    "IAssetProvider<Mesh>",
+    "ICustomInspector",
+    "ProceduralAssetProvider<Mesh>",
+    "ProceduralMesh"
+   ],
+   "members": {
+    "HighPriorityIntegration": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "OverrideBoundingBox": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "OverridenBoundingBox": {
+     "kind": "field",
+     "type": "BoundingBox"
+    },
+    "Profile": {
+     "kind": "field",
+     "type": "ColorProfile"
+    },
+    "Size": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "UVScale": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "ScaleUVWithSize": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "BakeMesh": [
+     "()"
+    ],
+    "OnBakeMesh": [
+     "(IButton,ButtonEventData)"
+    ],
+    "OnSetupRenderer": [
+     "(IButton,ButtonEventData)"
+    ]
+   }
+  },
+  "Button": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Button",
+   "implements": [
+    "IButton",
+    "IUIComputeComponent",
+    "IUIInteractable",
+    "InteractionElement",
+    "UIComponent",
+    "UIComputeComponent",
+    "UIController"
+   ],
+   "members": {
+    "BaseColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "ColorDrivers": {
+     "kind": "structList",
+     "value": {
+      "kind": "struct",
+      "type": "InteractionElement.ColorDriver"
+     }
+    },
+    "__legacy_NormalColor": {
+     "kind": "field",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "__legacy_HighlightColor": {
+     "kind": "field",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "__legacy_PressColor": {
+     "kind": "field",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "__legacy_DisabledColor": {
+     "kind": "field",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "__legacy_TintColorMode": {
+     "kind": "field",
+     "type": "InteractionElement.ColorMode",
+     "nonPersistent": true
+    },
+    "__legacy_ColorDrive": {
+     "kind": "drive",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "IsPressed": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "IsHovering": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "HoverVibrate": {
+     "kind": "field",
+     "type": "VibratePreset"
+    },
+    "PressVibrate": {
+     "kind": "field",
+     "type": "VibratePreset"
+    },
+    "ClearFocusOnPress": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PassThroughHorizontalMovement": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PassThroughVerticalMovement": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "RequireLockInToPress": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "RequireInitialPress": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PressPoint": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "SendSlotEvents": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Pressed": {
+     "kind": "delegate",
+     "type": "ButtonEventHandler",
+     "signature": "(IButton,ButtonEventData)"
+    },
+    "Pressing": {
+     "kind": "delegate",
+     "type": "ButtonEventHandler",
+     "signature": "(IButton,ButtonEventData)"
+    },
+    "Released": {
+     "kind": "delegate",
+     "type": "ButtonEventHandler",
+     "signature": "(IButton,ButtonEventData)"
+    },
+    "HoverEnter": {
+     "kind": "delegate",
+     "type": "ButtonEventHandler",
+     "signature": "(IButton,ButtonEventData)"
+    },
+    "HoverStay": {
+     "kind": "delegate",
+     "type": "ButtonEventHandler",
+     "signature": "(IButton,ButtonEventData)"
+    },
+    "HoverLeave": {
+     "kind": "delegate",
+     "type": "ButtonEventHandler",
+     "signature": "(IButton,ButtonEventData)"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "ButtonDynamicImpulseTrigger": {
+   "encoded": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+   "implements": [
+    "IButtonHoverReceiver",
+    "IButtonPressReceiver"
+   ],
+   "members": {
+    "Target": {
+     "kind": "reference",
+     "target": "Slot"
+    },
+    "ExcludeDisabled": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PressedTag": {
+     "kind": "field",
+     "type": "string"
+    },
+    "PressingTag": {
+     "kind": "field",
+     "type": "string"
+    },
+    "ReleasedTag": {
+     "kind": "field",
+     "type": "string"
+    },
+    "HoverEnterTag": {
+     "kind": "field",
+     "type": "string"
+    },
+    "HoverStayTag": {
+     "kind": "field",
+     "type": "string"
+    },
+    "HoverLeaveTag": {
+     "kind": "field",
+     "type": "string"
+    }
+   },
+   "complete": true
+  },
+  "ButtonEditColorX": {
+   "encoded": "[FrooxEngine]FrooxEngine.ButtonEditColorX",
+   "implements": [
+    "IButtonPressReceiver"
+   ],
+   "members": {
+    "Target": {
+     "kind": "reference",
+     "target": "IField<colorX>"
+    },
+    "_colorPicker": {
+     "kind": "reference",
+     "target": "ColorDialogInterface"
+    },
+    "Continuous": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Alpha": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "HDR": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true
+  },
+  "ButtonToggle": {
+   "encoded": "[FrooxEngine]FrooxEngine.ButtonToggle",
+   "implements": [
+    "IButtonPressReceiver"
+   ],
+   "members": {
+    "TargetValue": {
+     "kind": "reference",
+     "target": "IField<bool>"
+    }
+   },
+   "complete": true
+  },
+  "ButtonValueCycle<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ButtonValueCycle",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "implements": [
+    "IButtonPressReceiver"
+   ],
+   "members": {
+    "TargetValue": {
+     "kind": "reference",
+     "target": "IField<T>"
+    },
+    "Values": {
+     "kind": "list",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "ButtonValueSet<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ButtonValueSet",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "implements": [
+    "IButtonPressReceiver"
+   ],
+   "members": {
+    "TargetValue": {
+     "kind": "reference",
+     "target": "IField<T>"
+    },
+    "SetValue": {
+     "kind": "field",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "Canvas": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Canvas",
+   "version": 2,
+   "implements": [
+    "IAxisActionReceiver",
+    "IBounded",
+    "IContextMenuActionReceiver",
+    "IInteractionTarget",
+    "ILaserInteractionModifier",
+    "IRenderable",
+    "ISecondaryActionReceiver",
+    "ITouchGrabbable",
+    "ITouchable",
+    "IUIInterface"
+   ],
+   "members": {
+    "Size": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "EditModeOnly": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "AcceptRemoteTouch": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "AcceptPhysicalTouch": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "AcceptExistingTouch": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "HighPriorityIntegration": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "IgnoreTouchesFromBehind": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "BlockAllInteractions": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "LaserPassThrough": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PixelScale": {
+     "kind": "field",
+     "type": "float"
+    },
+    "UnitScale": {
+     "kind": "field",
+     "type": "float"
+    },
+    "_rootRect": {
+     "kind": "reference",
+     "target": "RectTransform"
+    },
+    "Collider": {
+     "kind": "reference",
+     "target": "BoxCollider"
+    },
+    "DefaultCulling": {
+     "kind": "field",
+     "type": "Culling"
+    },
+    "_colliderSize": {
+     "kind": "drive",
+     "type": "float3"
+    },
+    "_colliderOffset": {
+     "kind": "drive",
+     "type": "float3"
+    },
+    "StartingOffset": {
+     "kind": "field",
+     "type": "int"
+    },
+    "StartingMaskDepth": {
+     "kind": "field",
+     "type": "int"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    },
+    {
+     "component": "BoxCollider",
+     "when": "always"
+    }
+   ]
+  },
+  "Checkbox": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Checkbox",
+   "implements": [
+    "IButtonPressReceiver",
+    "UIComponent"
+   ],
+   "members": {
+    "State": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "TargetState": {
+     "kind": "reference",
+     "target": "IField<bool>"
+    },
+    "CheckVisual": {
+     "kind": "drive",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "ContentSizeFitter": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.ContentSizeFitter",
+   "implements": [
+    "ILayoutElement",
+    "IUIComputeComponent",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "HorizontalFit": {
+     "kind": "field",
+     "type": "SizeFit"
+    },
+    "VerticalFit": {
+     "kind": "field",
+     "type": "SizeFit"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "DynamicValueVariable<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.DynamicValueVariable",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "implements": [
+    "DynamicVariableBase<T>",
+    "IDynamicVariable",
+    "IDynamicVariable<T>"
+   ],
+   "members": {
+    "VariableName": {
+     "kind": "field",
+     "type": "string"
+    },
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    },
+    "OverrideOnLink": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true
+  },
+  "FieldDriveBase.Proxy<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.FieldDriveBase+Proxy",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "ProtoFluxEngineProxy"
+   ],
+   "members": {
+    "Node": {
+     "kind": "reference",
+     "target": "IProtoFluxNode"
+    },
+    "Path": {
+     "kind": "referenceList",
+     "target": "IProtoFluxNode"
+    },
+    "Drive": {
+     "kind": "drive",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "FontChain": {
+   "encoded": "[FrooxEngine]FrooxEngine.FontChain",
+   "implements": [
+    "AssetProvider<FontSet>",
+    "DynamicAssetProvider<FontSet>",
+    "IAssetProvider",
+    "IAssetProvider<FontSet>",
+    "ICustomInspector"
+   ],
+   "members": {
+    "HighPriorityIntegration": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MainFont": {
+     "kind": "reference",
+     "target": "IAssetProvider<Font>"
+    },
+    "FallbackFonts": {
+     "kind": "referenceList",
+     "target": "IAssetProvider<Font>"
+    }
+   },
+   "complete": true
+  },
+  "GlobalReference<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalReference",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "class"
+   },
+   "implements": [
+    "IGlobalValue",
+    "IGlobalValue<T>",
+    "IGlobalValueProxy",
+    "IGlobalValueProxy<T>"
+   ],
+   "members": {
+    "Reference": {
+     "kind": "reference",
+     "target": "T"
+    }
+   },
+   "complete": true
+  },
+  "GlobalValue<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalValue",
+   "typeParameters": [
+    "T"
+   ],
+   "implements": [
+    "IGlobalValue",
+    "IGlobalValue<T>",
+    "IGlobalValueProxy",
+    "IGlobalValueProxy<T>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "Grabbable": {
+   "encoded": "[FrooxEngine]FrooxEngine.Grabbable",
+   "version": 2,
+   "implements": [
+    "IGrabbable",
+    "IInteractionTarget",
+    "IObjectRoot"
+   ],
+   "members": {
+    "ReparentOnRelease": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PreserveUserSpace": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DestroyOnRelease": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "GrabPriority": {
+     "kind": "field",
+     "type": "int"
+    },
+    "GrabPriorityWhenGrabbed": {
+     "kind": "field",
+     "type": "int?"
+    },
+    "CustomCanGrabCheck": {
+     "kind": "delegate",
+     "type": "GrabCheck",
+     "signature": "(IGrabbable,Grabber)->bool"
+    },
+    "EditModeOnly": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "AllowSteal": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DropOnDisable": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ActiveUserFilter": {
+     "kind": "field",
+     "type": "ActiveUserHandling"
+    },
+    "OnlyUsers": {
+     "kind": "structList",
+     "value": {
+      "kind": "struct",
+      "type": "UserRef"
+     }
+    },
+    "Scalable": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Receivable": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "AllowOnlyPhysicalGrab": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "_grabber": {
+     "kind": "reference",
+     "target": "Grabber"
+    },
+    "_lastParent": {
+     "kind": "reference",
+     "target": "Slot"
+    },
+    "_lastParentIsUserSpace": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "__legacyActiveUserRootOnly": {
+     "kind": "field",
+     "type": "bool",
+     "nonPersistent": true
+    }
+   },
+   "complete": true
+  },
+  "GridLayout": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.GridLayout",
+   "implements": [
+    "ILayoutElement",
+    "IUIComputeComponent",
+    "LayoutController",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "PaddingTop": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingRight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingBottom": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingLeft": {
+     "kind": "field",
+     "type": "float"
+    },
+    "CellSize": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "Spacing": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "HorizontalAlign": {
+     "kind": "field",
+     "type": "LayoutHorizontalAlignment"
+    },
+    "VerticalAlign": {
+     "kind": "field",
+     "type": "LayoutVerticalAlignment"
+    },
+    "ExpandWidthToFit": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PreserveAspectOnExpand": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "AlignLastRowIndividually": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "HorizontalLayout": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.HorizontalLayout",
+   "implements": [
+    "DirectionalLayout",
+    "ILayoutElement",
+    "IUIComputeComponent",
+    "LayoutController",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "PaddingTop": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingRight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingBottom": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingLeft": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Spacing": {
+     "kind": "field",
+     "type": "float"
+    },
+    "HorizontalAlign": {
+     "kind": "field",
+     "type": "LayoutHorizontalAlignment"
+    },
+    "VerticalAlign": {
+     "kind": "field",
+     "type": "LayoutVerticalAlignment"
+    },
+    "ForceExpandWidth": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ForceExpandHeight": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "IgnoreLayout": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.IgnoreLayout",
+   "implements": [
+    "IUIComputeComponent",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {},
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "Image": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Image",
+   "version": 1,
+   "implements": [
+    "Graphic",
+    "IUIComputeComponent",
+    "ImageBase",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "Sprite": {
+     "kind": "reference",
+     "target": "IAssetProvider<Sprite>"
+    },
+    "Material": {
+     "kind": "reference",
+     "target": "IAssetProvider<Material>"
+    },
+    "PreserveAspect": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "NineSliceSizing": {
+     "kind": "field",
+     "type": "NineSliceSizing"
+    },
+    "FlipHorizontally": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "FlipVertically": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "InteractionTarget": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "FillRect": {
+     "kind": "field",
+     "type": "Rect"
+    },
+    "__legacyZWrite": {
+     "kind": "field",
+     "type": "bool",
+     "nonPersistent": true
+    },
+    "Tint": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "LayoutElement": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.LayoutElement",
+   "implements": [
+    "ILayoutElement",
+    "IUIComputeComponent",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "MinWidth": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PreferredWidth": {
+     "kind": "field",
+     "type": "float"
+    },
+    "FlexibleWidth": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MinHeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PreferredHeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "FlexibleHeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Area": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Priority": {
+     "kind": "field",
+     "type": "int"
+    },
+    "UseZeroMetrics": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "LookAtUser": {
+   "encoded": "[FrooxEngine]FrooxEngine.LookAtUser",
+   "version": 1,
+   "members": {
+    "TargetUser": {
+     "kind": "reference",
+     "target": "User"
+    },
+    "TargetAtLocalUser": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "SourcePositionOffset": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "Invert": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "RotationOffset": {
+     "kind": "field",
+     "type": "floatQ"
+    },
+    "PositionSource": {
+     "kind": "field",
+     "type": "LookAtUser.UserNode"
+    },
+    "AroundAxis": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Axis": {
+     "kind": "field",
+     "type": "float3"
+    },
+    "_rotationDrive": {
+     "kind": "drive",
+     "type": "floatQ"
+    }
+   },
+   "complete": true
+  },
+  "Mask": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Mask",
+   "implements": [
+    "IUIComputeComponent",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "ShowMaskGraphic": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    },
+    {
+     "component": "Image",
+     "when": "conditional"
+    }
+   ]
+  },
+  "MeshRenderer": {
+   "encoded": "[FrooxEngine]FrooxEngine.MeshRenderer",
+   "implements": [
+    "IBounded",
+    "ICustomInspector",
+    "IHighlightable",
+    "IRenderable",
+    "RenderableComponent"
+   ],
+   "members": {
+    "Mesh": {
+     "kind": "reference",
+     "target": "IAssetProvider<Mesh>"
+    },
+    "Materials": {
+     "kind": "referenceList",
+     "target": "IAssetProvider<Material>"
+    },
+    "MaterialPropertyBlocks": {
+     "kind": "referenceList",
+     "target": "IAssetProvider<MaterialPropertyBlock>"
+    },
+    "ShadowCastMode": {
+     "kind": "field",
+     "type": "ShadowCastMode"
+    },
+    "MotionVectorMode": {
+     "kind": "field",
+     "type": "MotionVectorMode"
+    },
+    "SortingOrder": {
+     "kind": "field",
+     "type": "int"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "AutoRig": [
+     "(Rig)"
+    ],
+    "MergeByMaterial": [
+     "()",
+     "(IButton,ButtonEventData)"
+    ],
+    "SplitSubmeshes": [
+     "()",
+     "(IButton,ButtonEventData)"
+    ]
+   }
+  },
+  "OverlappingLayout": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.OverlappingLayout",
+   "implements": [
+    "ILayoutElement",
+    "IUIComputeComponent",
+    "LayoutController",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "PaddingTop": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingRight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingBottom": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingLeft": {
+     "kind": "field",
+     "type": "float"
+    },
+    "HorizontalAlign": {
+     "kind": "field",
+     "type": "LayoutHorizontalAlignment"
+    },
+    "VerticalAlign": {
+     "kind": "field",
+     "type": "LayoutVerticalAlignment"
+    },
+    "ForceExpandWidth": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ForceExpandHeight": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "PBS_Metallic": {
+   "encoded": "[FrooxEngine]FrooxEngine.PBS_Metallic",
+   "implements": [
+    "AssetProvider<Material>",
+    "DynamicAssetProvider<Material>",
+    "IAssetProvider",
+    "IAssetProvider<Material>",
+    "ICommonMaterial",
+    "ICustomInspector",
+    "IMaterialProviderBase",
+    "IPBS_Material",
+    "IPBS_Metallic",
+    "MaterialProvider",
+    "MaterialProviderBase<Material>",
+    "PBS_Material",
+    "SingleShaderMaterialProvider"
+   ],
+   "members": {
+    "HighPriorityIntegration": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "_shader": {
+     "kind": "reference",
+     "target": "IAssetProvider<Shader>",
+     "nonPersistent": true
+    },
+    "TextureScale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "TextureOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "DetailTextureScale": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "DetailTextureOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "AlbedoColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "AlbedoTexture": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "EmissiveColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "EmissiveMap": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "NormalScale": {
+     "kind": "field",
+     "type": "float"
+    },
+    "NormalMap": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "HeightMap": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "HeightScale": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OcclusionMap": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "DetailAlbedoTexture": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "DetailNormalMap": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "DetailNormalScale": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BlendMode": {
+     "kind": "field",
+     "type": "BlendMode"
+    },
+    "AlphaCutoff": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OffsetFactor": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OffsetUnits": {
+     "kind": "field",
+     "type": "float"
+    },
+    "RenderQueue": {
+     "kind": "field",
+     "type": "int"
+    },
+    "Metallic": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Smoothness": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MetallicMap": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    }
+   },
+   "complete": true
+  },
+  "ProgressBar": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.ProgressBar",
+   "members": {
+    "Progress": {
+     "kind": "field",
+     "type": "float"
+    },
+    "AnchorMinOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "AnchorMaxOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "AnchorMin": {
+     "kind": "drive",
+     "type": "float2"
+    },
+    "AnchorMax": {
+     "kind": "drive",
+     "type": "float2"
+    },
+    "Power": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "RawImage": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.RawImage",
+   "implements": [
+    "Graphic",
+    "IUIComputeComponent",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "Texture": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "Material": {
+     "kind": "reference",
+     "target": "IAssetProvider<Material>"
+    },
+    "Tint": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "UVRect": {
+     "kind": "field",
+     "type": "Rect"
+    },
+    "Orientation": {
+     "kind": "field",
+     "type": "RectOrientation"
+    },
+    "PreserveAspect": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "InteractionTarget": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "RectTransform": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+   "version": 1,
+   "implements": [
+    "ICustomInspector"
+   ],
+   "members": {
+    "AnchorMin": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "AnchorMax": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "OffsetMin": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "OffsetMax": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "Pivot": {
+     "kind": "field",
+     "type": "float2"
+    }
+   },
+   "complete": true
+  },
+  "ReferenceDrive.Proxy<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive+Proxy",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "class"
+   },
+   "implements": [
+    "ProtoFluxEngineProxy"
+   ],
+   "members": {
+    "Node": {
+     "kind": "reference",
+     "target": "IProtoFluxNode"
+    },
+    "Path": {
+     "kind": "referenceList",
+     "target": "IProtoFluxNode"
+    },
+    "Drive": {
+     "kind": "reference",
+     "target": "SyncRef<T>"
+    }
+   },
+   "complete": true
+  },
+  "ReferenceField<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ReferenceField",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "class"
+   },
+   "implements": [
+    "IReferenceSource",
+    "IReferenceSource<T>"
+   ],
+   "members": {
+    "Reference": {
+     "kind": "reference",
+     "target": "T"
+    }
+   },
+   "complete": true
+  },
+  "ScrollRect": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.ScrollRect",
+   "version": 1,
+   "implements": [
+    "IUIAxisActionReceiver",
+    "IUIComputeComponent",
+    "IUIInteractable",
+    "UIComponent",
+    "UIComputeComponent",
+    "UIController"
+   ],
+   "members": {
+    "NormalizedPosition": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "HorizontalAlign": {
+     "kind": "field",
+     "type": "LayoutHorizontalAlignment"
+    },
+    "VerticalAlign": {
+     "kind": "field",
+     "type": "LayoutVerticalAlignment"
+    },
+    "ViewportOverride": {
+     "kind": "reference",
+     "target": "RectTransform"
+    },
+    "__legacyContent": {
+     "kind": "reference",
+     "target": "RectTransform",
+     "nonPersistent": true
+    }
+   },
+   "complete": true,
+   "methods": {
+    "MoveToBottom": [
+     "()"
+    ],
+    "MoveToLeft": [
+     "()"
+    ],
+    "MoveToRight": [
+     "()"
+    ],
+    "MoveToTop": [
+     "()"
+    ]
+   },
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "Slider<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Slider",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "version": 1,
+   "implements": [
+    "IUIComputeComponent",
+    "IUIInteractable",
+    "IUIInteractionTarget",
+    "InteractionElement",
+    "UIComponent",
+    "UIComputeComponent",
+    "UIController"
+   ],
+   "members": {
+    "BaseColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "ColorDrivers": {
+     "kind": "structList",
+     "value": {
+      "kind": "struct",
+      "type": "InteractionElement.ColorDriver"
+     }
+    },
+    "__legacy_NormalColor": {
+     "kind": "field",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "__legacy_HighlightColor": {
+     "kind": "field",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "__legacy_PressColor": {
+     "kind": "field",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "__legacy_DisabledColor": {
+     "kind": "field",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "__legacy_TintColorMode": {
+     "kind": "field",
+     "type": "InteractionElement.ColorMode",
+     "nonPersistent": true
+    },
+    "__legacy_ColorDrive": {
+     "kind": "drive",
+     "type": "colorX",
+     "nonPersistent": true
+    },
+    "IsPressed": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "IsHovering": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    },
+    "Min": {
+     "kind": "field",
+     "type": "T"
+    },
+    "Max": {
+     "kind": "field",
+     "type": "T"
+    },
+    "Integers": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MaxIsExclusive": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Power": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Clamp": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "VibrationThreshold": {
+     "kind": "field",
+     "type": "T"
+    },
+    "SlideDirection": {
+     "kind": "field",
+     "type": "Slider.Direction<T>"
+    },
+    "AnchorOffset": {
+     "kind": "field",
+     "type": "float2"
+    },
+    "HandleAnchorMinDrive": {
+     "kind": "drive",
+     "type": "float2"
+    },
+    "HandleAnchorMaxDrive": {
+     "kind": "drive",
+     "type": "float2"
+    },
+    "FillLineDrive": {
+     "kind": "drive",
+     "type": "float2"
+    },
+    "RequireLockInToInteract": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "RequireInitialPress": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "SpriteProvider": {
+   "encoded": "[FrooxEngine]FrooxEngine.SpriteProvider",
+   "implements": [
+    "AssetProvider<Sprite>",
+    "DynamicAssetProvider<Sprite>",
+    "IAssetProvider",
+    "IAssetProvider<Sprite>",
+    "ICustomInspector"
+   ],
+   "members": {
+    "HighPriorityIntegration": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "Texture": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "Rect": {
+     "kind": "field",
+     "type": "Rect"
+    },
+    "Borders": {
+     "kind": "field",
+     "type": "float4"
+    },
+    "Scale": {
+     "kind": "field",
+     "type": "float"
+    },
+    "FixedSize": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "StaticFont": {
+   "encoded": "[FrooxEngine]FrooxEngine.StaticFont",
+   "implements": [
+    "AssetProvider<Font>",
+    "IAssetProvider",
+    "IAssetProvider<Font>",
+    "IAssetProvider<FontSet>",
+    "IAssetRequester",
+    "ICustomInspector",
+    "IStaticAssetProvider",
+    "StaticAssetProvider<Font,DummyMetadata,FontVariantDescriptor>"
+   ],
+   "members": {
+    "URL": {
+     "kind": "field",
+     "type": "Uri"
+    },
+    "Padding": {
+     "kind": "field",
+     "type": "int"
+    },
+    "PixelRange": {
+     "kind": "field",
+     "type": "int"
+    },
+    "GlyphEmSize": {
+     "kind": "field",
+     "type": "int"
+    },
+    "MipMaps": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MipMapFiltering": {
+     "kind": "field",
+     "type": "Filtering"
+    },
+    "LODBias": {
+     "kind": "field",
+     "type": "float"
+    }
+   },
+   "complete": true
+  },
+  "StaticTexture2D": {
+   "encoded": "[FrooxEngine]FrooxEngine.StaticTexture2D",
+   "implements": [
+    "AssetProvider<Texture2D>",
+    "IAssetProvider",
+    "IAssetProvider<ITexture2D>",
+    "IAssetProvider<ITexture>",
+    "IAssetProvider<Texture2D>",
+    "IAssetRequester",
+    "ICustomInspector",
+    "IStaticAssetProvider",
+    "ITexture2DProvider",
+    "ITextureProvider",
+    "StaticAssetProvider<Texture2D,BitmapMetadata,Texture2DVariantDescriptor>",
+    "StaticTextureProvider<Texture2D,Bitmap2D,BitmapMetadata,Texture2DVariantDescriptor>"
+   ],
+   "members": {
+    "URL": {
+     "kind": "field",
+     "type": "Uri"
+    },
+    "FilterMode": {
+     "kind": "field",
+     "type": "TextureFilterMode?"
+    },
+    "AnisotropicLevel": {
+     "kind": "field",
+     "type": "int?"
+    },
+    "Uncompressed": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "DirectLoad": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ForceExactVariant": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "PreferredFormat": {
+     "kind": "field",
+     "type": "TextureCompression?"
+    },
+    "PreferredProfile": {
+     "kind": "field",
+     "type": "ColorProfile?"
+    },
+    "MipMapBias": {
+     "kind": "field",
+     "type": "float"
+    },
+    "IsNormalMap": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "WrapModeU": {
+     "kind": "field",
+     "type": "TextureWrapMode"
+    },
+    "WrapModeV": {
+     "kind": "field",
+     "type": "TextureWrapMode"
+    },
+    "PowerOfTwoAlignThreshold": {
+     "kind": "field",
+     "type": "float"
+    },
+    "CrunchCompressed": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MinSize": {
+     "kind": "field",
+     "type": "int?"
+    },
+    "MaxSize": {
+     "kind": "field",
+     "type": "int?"
+    },
+    "MipMaps": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "KeepOriginalMipMaps": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "MipMapFilter": {
+     "kind": "field",
+     "type": "Filtering"
+    },
+    "Readable": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "methods": {
+    "AddAlpha": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)"
+    ],
+    "AddBackground": [
+     "(colorX)->Task<bool>"
+    ],
+    "AddBlackBackground": [
+     "(IButton,ButtonEventData)"
+    ],
+    "AddWhiteBackground": [
+     "(IButton,ButtonEventData)"
+    ],
+    "AdjustAlphaGamma": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float)->Task<bool>"
+    ],
+    "AdjustGamma": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float)->Task<bool>"
+    ],
+    "AdjustSaturation": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)"
+    ],
+    "AdjustValue": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)"
+    ],
+    "AlphaFromIntensity": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "AlphaToMask": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "BleedColorToAlpha": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "ColorToAlpha": [
+     "(colorX)->Task<bool>"
+    ],
+    "ColorToAlphaBlack": [
+     "(IButton,ButtonEventData)"
+    ],
+    "ColorToAlphaWhite": [
+     "(IButton,ButtonEventData)"
+    ],
+    "Crop": [
+     "(int2,int2)->Task<bool>"
+    ],
+    "FlipHorizontal": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "FlipVertical": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "GenerateBitmapMetadata": [
+     "(IButton,ButtonEventData)"
+    ],
+    "GrayscaleAverage": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "GrayscaleLuminance": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvalidFloats": [
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertG": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertR": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "InvertRGB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "IsolateA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "IsolateB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "IsolateG": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "IsolateR": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "KMeansCluster": [
+     "(int,float,int,float)->Task<bool>"
+    ],
+    "LocalizedLuminanceThreshold": [
+     "(float,int)->Task<bool>",
+     "(float,int,color,color)->Task<bool>"
+    ],
+    "LuminanceThreshold": [
+     "(float)->Task<bool>",
+     "(float,color,color)->Task<bool>"
+    ],
+    "MakeSquare": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "MulSaturation": [
+     "(float)->Task<bool>"
+    ],
+    "MulValue": [
+     "(float)->Task<bool>"
+    ],
+    "Multiply": [
+     "(colorX)->Task<bool>"
+    ],
+    "Normalize": [
+     "(bool,bool,bool)->Task<bool>"
+    ],
+    "NormalizeIndependent": [
+     "(IButton,ButtonEventData)"
+    ],
+    "NormalizeMaxOnly": [
+     "(IButton,ButtonEventData)"
+    ],
+    "NormalizeMinMax": [
+     "(IButton,ButtonEventData)"
+    ],
+    "OffsetAlpha": [
+     "(float)->Task<bool>"
+    ],
+    "OffsetSaturation": [
+     "(float)->Task<bool>"
+    ],
+    "OffsetValue": [
+     "(float)->Task<bool>"
+    ],
+    "RemoveAlpha": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "ReplaceFromClipboard": [
+     "(IButton,ButtonEventData)"
+    ],
+    "Rescale": [
+     "(int,Filtering)->Task<bool>",
+     "(int2,Filtering)->Task<bool>"
+    ],
+    "Resize": [
+     "(IButton,ButtonEventData,IntTextEditorParser)"
+    ],
+    "Rotate180": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "Rotate90CCW": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "Rotate90CW": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SetHue": [
+     "(float)->Task<bool>"
+    ],
+    "SetSaturation": [
+     "(float)->Task<bool>"
+    ],
+    "SetValue": [
+     "(float)->Task<bool>"
+    ],
+    "ShiftHue": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float)->Task<bool>"
+    ],
+    "SwapBA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapGA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapGB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapRA": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapRB": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "SwapRG": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "TileLoop": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float2)->Task<bool>"
+    ],
+    "TileMirror": [
+     "(IButton,ButtonEventData,FloatTextEditorParser)",
+     "(float2)->Task<bool>"
+    ],
+    "ToNearestPOT": [
+     "(IButton,ButtonEventData)"
+    ],
+    "Trim": [
+     "(color)->Task<bool>",
+     "(color32)->Task<bool>"
+    ],
+    "TrimByCornerColor": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ],
+    "TrimTransparent": [
+     "()->Task<bool>",
+     "(IButton,ButtonEventData)"
+    ]
+   }
+  },
+  "Text": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Text",
+   "version": 1,
+   "implements": [
+    "Graphic",
+    "ILayoutElement",
+    "IText",
+    "IUIComputeComponent",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "Font": {
+     "kind": "reference",
+     "target": "IAssetProvider<FontSet>"
+    },
+    "Content": {
+     "kind": "field",
+     "type": "string"
+    },
+    "ParseRichText": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "NullContent": {
+     "kind": "field",
+     "type": "string"
+    },
+    "Size": {
+     "kind": "field",
+     "type": "float"
+    },
+    "HorizontalAlign": {
+     "kind": "field",
+     "type": "TextHorizontalAlignment"
+    },
+    "VerticalAlign": {
+     "kind": "field",
+     "type": "TextVerticalAlignment"
+    },
+    "AlignmentMode": {
+     "kind": "field",
+     "type": "AlignmentMode"
+    },
+    "Color": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Materials": {
+     "kind": "referenceList",
+     "target": "IAssetProvider<Material>"
+    },
+    "LineHeight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "MaskPattern": {
+     "kind": "field",
+     "type": "string"
+    },
+    "HorizontalAutoSize": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "VerticalAutoSize": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "AutoSizeMin": {
+     "kind": "field",
+     "type": "float"
+    },
+    "AutoSizeMax": {
+     "kind": "field",
+     "type": "float"
+    },
+    "CaretPosition": {
+     "kind": "field",
+     "type": "int"
+    },
+    "SelectionStart": {
+     "kind": "field",
+     "type": "int"
+    },
+    "CaretColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "SelectionColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "InteractionTarget": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "_legacyFontMaterial": {
+     "kind": "reference",
+     "target": "FontMaterial",
+     "nonPersistent": true
+    },
+    "_legacyAlign": {
+     "kind": "field",
+     "type": "Alignment",
+     "nonPersistent": true
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "TextEditor": {
+   "encoded": "[FrooxEngine]FrooxEngine.TextEditor",
+   "implements": [
+    "IFocusable"
+   ],
+   "members": {
+    "Text": {
+     "kind": "reference",
+     "target": "IText"
+    },
+    "Undo": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UndoDescription": {
+     "kind": "field",
+     "type": "string"
+    },
+    "FinishHandling": {
+     "kind": "field",
+     "type": "TextEditor.FinishAction"
+    },
+    "AutoCaretColorField": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "CaretColorField": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "SelectionColorField": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "EditingStarted": {
+     "kind": "delegate",
+     "type": "Action<TextEditor>",
+     "signature": "(TextEditor)"
+    },
+    "EditingChanged": {
+     "kind": "delegate",
+     "type": "Action<TextEditor>",
+     "signature": "(TextEditor)"
+    },
+    "EditingFinished": {
+     "kind": "delegate",
+     "type": "Action<TextEditor>",
+     "signature": "(TextEditor)"
+    },
+    "SubmitPressed": {
+     "kind": "delegate",
+     "type": "Action<TextEditor>",
+     "signature": "(TextEditor)"
+    }
+   },
+   "complete": true
+  },
+  "TextField": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.TextField",
+   "version": 1,
+   "implements": [
+    "IButtonPressReceiver",
+    "IUIGrabReceiver",
+    "IUIGrabbable",
+    "IUIInteractionTarget",
+    "UIComponent"
+   ],
+   "members": {
+    "Editor": {
+     "kind": "reference",
+     "target": "TextEditor"
+    },
+    "__text": {
+     "kind": "reference",
+     "target": "Text",
+     "nonPersistent": true
+    },
+    "EditingStarted": {
+     "kind": "delegate",
+     "type": "Action<TextEditor>",
+     "signature": "(TextEditor)",
+     "nonPersistent": true
+    },
+    "EditingChanged": {
+     "kind": "delegate",
+     "type": "Action<TextEditor>",
+     "signature": "(TextEditor)",
+     "nonPersistent": true
+    },
+    "EditingFinished": {
+     "kind": "delegate",
+     "type": "Action<TextEditor>",
+     "signature": "(TextEditor)",
+     "nonPersistent": true
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "TextEditor",
+     "when": "always"
+    },
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  },
+  "UI_TextUnlitMaterial": {
+   "encoded": "[FrooxEngine]FrooxEngine.UI_TextUnlitMaterial",
+   "implements": [
+    "AssetProvider<Material>",
+    "DynamicAssetProvider<Material>",
+    "IAssetProvider",
+    "IAssetProvider<Material>",
+    "ICustomInspector",
+    "IMaterialProviderBase",
+    "ITextMaterial",
+    "IUIX_Material",
+    "MaterialProvider",
+    "MaterialProviderBase<Material>",
+    "SingleShaderMaterialProvider",
+    "TextUnlitMaterial"
+   ],
+   "members": {
+    "HighPriorityIntegration": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "_shader": {
+     "kind": "reference",
+     "target": "IAssetProvider<Shader>",
+     "nonPersistent": true
+    },
+    "FontAtlas": {
+     "kind": "reference",
+     "target": "IAssetProvider<ITexture2D>"
+    },
+    "TintColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "OutlineColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "BackgroundColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "AutoBackgroundColor": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "GlyphRenderMethod": {
+     "kind": "field",
+     "type": "GlyphRenderMethod"
+    },
+    "PixelRange": {
+     "kind": "field",
+     "type": "float"
+    },
+    "FaceDilate": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OutlineThickness": {
+     "kind": "field",
+     "type": "float"
+    },
+    "FaceSoftness": {
+     "kind": "field",
+     "type": "float"
+    },
+    "BlendMode": {
+     "kind": "field",
+     "type": "BlendMode"
+    },
+    "Sidedness": {
+     "kind": "field",
+     "type": "Sidedness"
+    },
+    "ZWrite": {
+     "kind": "field",
+     "type": "ZWrite"
+    },
+    "ZTest": {
+     "kind": "field",
+     "type": "ZTest"
+    },
+    "OffsetFactor": {
+     "kind": "field",
+     "type": "float"
+    },
+    "OffsetUnits": {
+     "kind": "field",
+     "type": "float"
+    },
+    "RenderQueue": {
+     "kind": "field",
+     "type": "int"
+    },
+    "Overlay": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "OverlayTint": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "Rect": {
+     "kind": "field",
+     "type": "Rect"
+    },
+    "RectClip": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ColorMask": {
+     "kind": "field",
+     "type": "ColorMask"
+    },
+    "StencilComparison": {
+     "kind": "field",
+     "type": "StencilComparison"
+    },
+    "StencilOperation": {
+     "kind": "field",
+     "type": "StencilOperation"
+    },
+    "StencilID": {
+     "kind": "field",
+     "type": "byte"
+    },
+    "StencilWriteMask": {
+     "kind": "field",
+     "type": "byte"
+    },
+    "StencilReadMask": {
+     "kind": "field",
+     "type": "byte"
+    }
+   },
+   "complete": true
+  },
+  "ValueCopy<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ValueCopy",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "members": {
+    "Source": {
+     "kind": "reference",
+     "target": "IField<T>"
+    },
+    "Target": {
+     "kind": "drive",
+     "type": "T"
+    },
+    "WriteBack": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true
+  },
+  "ValueEqualityDriver<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ValueEqualityDriver",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "members": {
+    "TargetValue": {
+     "kind": "reference",
+     "target": "IField<T>"
+    },
+    "Reference": {
+     "kind": "field",
+     "type": "T"
+    },
+    "Target": {
+     "kind": "drive",
+     "type": "bool"
+    },
+    "Invert": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "UseApproximateComparison": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true
+  },
+  "ValueField<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.ValueField",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "implements": [
+    "IValueSource",
+    "IValueSource<T>"
+   ],
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    }
+   },
+   "complete": true
+  },
+  "ValueRadio<T>": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.ValueRadio",
+   "typeParameters": [
+    "T"
+   ],
+   "validWhen": "IsEnginePrimitive",
+   "implements": [
+    "IButtonPressReceiver",
+    "Radio"
+   ],
+   "members": {
+    "CheckVisual": {
+     "kind": "drive",
+     "type": "bool"
+    },
+    "OptionValue": {
+     "kind": "field",
+     "type": "T"
+    },
+    "TargetValue": {
+     "kind": "reference",
+     "target": "IField<T>"
+    }
+   },
+   "complete": true
+  },
+  "VerticalLayout": {
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.VerticalLayout",
+   "implements": [
+    "DirectionalLayout",
+    "ILayoutElement",
+    "IUIComputeComponent",
+    "LayoutController",
+    "UIComponent",
+    "UIComputeComponent"
+   ],
+   "members": {
+    "PaddingTop": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingRight": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingBottom": {
+     "kind": "field",
+     "type": "float"
+    },
+    "PaddingLeft": {
+     "kind": "field",
+     "type": "float"
+    },
+    "Spacing": {
+     "kind": "field",
+     "type": "float"
+    },
+    "HorizontalAlign": {
+     "kind": "field",
+     "type": "LayoutHorizontalAlignment"
+    },
+    "VerticalAlign": {
+     "kind": "field",
+     "type": "LayoutVerticalAlignment"
+    },
+    "ForceExpandWidth": {
+     "kind": "field",
+     "type": "bool"
+    },
+    "ForceExpandHeight": {
+     "kind": "field",
+     "type": "bool"
+    }
+   },
+   "complete": true,
+   "attaches": [
+    {
+     "component": "RectTransform",
+     "when": "missing"
+    }
+   ]
+  }
+ },
+ "nodes": {
+  "ColorXToHSV": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Color.ColorXToHSV",
+   "inputs": {
+    "C": "colorX"
+   },
+   "outputs": {
+    "H": "float",
+    "S": "float",
+    "V": "float"
+   }
+  },
+  "DataModelBooleanToggle": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.DataModelBooleanToggle",
+   "overload": "Engine.DataModelBooleanToggle",
+   "outputs": {
+    "*": "bool"
+   },
+   "operations": [
+    "Set",
+    "Reset",
+    "Toggle"
+   ],
+   "impulseOutputs": [
+    "OnSet",
+    "OnReset"
+   ],
+   "variable": true
+  },
+  "ElementSource<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ElementSource",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "class"
+   },
+   "references": {
+    "Source": "T"
+   },
+   "globals": [
+    "Source"
+   ],
+   "outputs": {
+    "*": "T"
+   }
+  },
+  "FireOnTrue": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions.FireOnTrue",
+   "inputs": {
+    "OnlyForUser": "User",
+    "Condition": "bool"
+   },
+   "impulseOutputs": [
+    "OnChanged"
+   ],
+   "fires": {
+    "by": "change",
+    "runner": "OnlyForUser"
+   }
+  },
+  "GetActiveUserSelf": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Slots.GetActiveUserSelf",
+   "outputs": {
+    "*": "User"
+   }
+  },
+  "If": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.If",
+   "inputs": {
+    "Condition": "bool"
+   },
+   "operations": [
+    "*"
+   ],
+   "impulseOutputs": [
+    "OnTrue",
+    "OnFalse"
+   ]
+  },
+  "ReferenceDrive<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "class"
+   },
+   "inputs": {
+    "Target": "T"
+   }
+  },
+  "Update": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions.Update",
+   "references": {
+    "UpdatingUser": "User",
+    "SkipIfNull": "bool"
+   },
+   "globals": [
+    "UpdatingUser",
+    "SkipIfNull"
+   ],
+   "impulseOutputs": [
+    "OnUpdate"
+   ],
+   "fires": {
+    "by": "update",
+    "runner": "UpdatingUser"
+   }
+  },
+  "ValueAdd<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.ValueAdd",
+   "typeParameters": [
+    "T"
+   ],
+   "overload": "Core.Operators.Add",
+   "typeConstraints": {
+    "T": "unmanaged"
+   },
+   "validTypes": [
+    "byte",
+    "ushort",
+    "uint",
+    "ulong",
+    "sbyte",
+    "short",
+    "int",
+    "long",
+    "float",
+    "double",
+    "decimal",
+    "uint2",
+    "ulong2",
+    "int2",
+    "long2",
+    "float2",
+    "double2",
+    "uint3",
+    "ulong3",
+    "int3",
+    "long3",
+    "float3",
+    "double3",
+    "uint4",
+    "ulong4",
+    "int4",
+    "long4",
+    "float4",
+    "double4",
+    "float2x2",
+    "double2x2",
+    "float3x3",
+    "double3x3",
+    "float4x4",
+    "double4x4",
+    "floatQ",
+    "doubleQ",
+    "TimeSpan",
+    "color",
+    "colorX",
+    "color32"
+   ],
+   "inputs": {
+    "A": "T",
+    "B": "T"
+   },
+   "outputs": {
+    "*": "T"
+   }
+  },
+  "ValueFieldDrive<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ValueFieldDrive",
+   "typeParameters": [
+    "T"
+   ],
+   "typeConstraints": {
+    "T": "unmanaged"
+   },
+   "inputs": {
+    "Value": "T"
+   }
+  },
+  "ValueInput<T>": {
+   "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueInput",
+   "typeParameters": [
+    "T"
+   ],
+   "overload": "Core.Input",
+   "outputs": {
+    "*": "T"
+   },
+   "members": {
+    "Value": {
+     "kind": "field",
+     "type": "T"
+    }
+   }
+  }
+ },
+ "syncObjects": {
+  "InteractionElement.ColorDriver": {
+   "members": {
+    "ColorDrive": {
+     "kind": "drive",
+     "type": "colorX"
+    },
+    "TintColorMode": {
+     "kind": "field",
+     "type": "InteractionElement.ColorMode"
+    },
+    "NormalColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "HighlightColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "PressColor": {
+     "kind": "field",
+     "type": "colorX"
+    },
+    "DisabledColor": {
+     "kind": "field",
+     "type": "colorX"
+    }
+   }
+  },
+  "UserRef": {
+   "members": {
+    "User": {
+     "kind": "reference",
+     "target": "User"
+    },
+    "_machineId": {
+     "kind": "field",
+     "type": "string"
+    },
+    "_userId": {
+     "kind": "field",
+     "type": "string"
+    }
+   }
+  }
+ },
+ "types": {
+  "Action": {
+   "kind": "reference",
+   "encoded": "Action"
+  },
+  "ActiveUserHandling": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.ActiveUserHandling",
+   "values": [
+    "Disabled",
+    "OnlyActiveUser",
+    "ActiveUserWhenPresent",
+    "ExcludeActiveUser"
+   ]
+  },
+  "Alignment": {
+   "kind": "enum",
+   "encoded": "[Elements.Core]Elements.Core.Alignment",
+   "values": [
+    "TopLeft",
+    "TopCenter",
+    "TopRight",
+    "MiddleLeft",
+    "MiddleCenter",
+    "MiddleRight",
+    "BottomLeft",
+    "BottomCenter",
+    "BottomRight"
+   ]
+  },
+  "AlignmentMode": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.AlignmentMode",
+   "values": [
+    "Geometric",
+    "LineBased"
+   ]
+  },
+  "BlendMode": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.BlendMode",
+   "values": [
+    "Opaque",
+    "Cutout",
+    "Alpha",
+    "Transparent",
+    "Additive",
+    "Multiply"
+   ]
+  },
+  "BoundingBox": {
+   "kind": "value",
+   "encoded": "BoundingBox"
+  },
+  "BoxCollider": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.BoxCollider"
+  },
+  "ButtonEventData": {
+   "kind": "value",
+   "encoded": "[FrooxEngine]FrooxEngine.ButtonEventData"
+  },
+  "ButtonEventHandler": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.ButtonEventHandler"
+  },
+  "ColliderType": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.ColliderType",
+   "values": [
+    "NoCollision",
+    "Static",
+    "Trigger",
+    "StaticTrigger",
+    "StaticTriggerAuto",
+    "Active",
+    "CharacterController",
+    "HapticTrigger",
+    "HapticStaticTrigger",
+    "HapticStaticTriggerAuto",
+    "HapticSampler"
+   ]
+  },
+  "ColorDialogInterface": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.ColorDialogInterface"
+  },
+  "ColorMask": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.ColorMask",
+   "values": [
+    "None",
+    "A",
+    "B",
+    "G",
+    "R",
+    "RGB",
+    "RGBA"
+   ],
+   "flags": true
+  },
+  "ColorProfile": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.ColorProfile",
+   "values": [
+    "Linear",
+    "sRGB",
+    "sRGBAlpha"
+   ]
+  },
+  "Culling": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.Culling",
+   "values": [
+    "Off",
+    "Front",
+    "Back"
+   ]
+  },
+  "Filtering": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.Filtering",
+   "values": [
+    "Bilinear",
+    "Box",
+    "Lanczos3"
+   ]
+  },
+  "Font": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Font"
+  },
+  "FontMaterial": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.FontMaterial"
+  },
+  "FontSet": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.FontSet"
+  },
+  "GlyphRenderMethod": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.GlyphRenderMethod",
+   "values": [
+    "Raster",
+    "MSDF"
+   ]
+  },
+  "GrabCheck": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.GrabCheck"
+  },
+  "Grabber": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Grabber"
+  },
+  "IButton": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.IButton"
+  },
+  "IField": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.IField"
+  },
+  "IGrabbable": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.IGrabbable"
+  },
+  "IProtoFluxNode": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.IProtoFluxNode"
+  },
+  "IText": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.IText"
+  },
+  "ITexture2D": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.ITexture2D"
+  },
+  "InteractionElement.ColorMode": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.InteractionElement+ColorMode",
+   "values": [
+    "Explicit",
+    "Multiply",
+    "Additive",
+    "Direct"
+   ]
+  },
+  "LayoutHorizontalAlignment": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.LayoutHorizontalAlignment",
+   "values": [
+    "Left",
+    "Center",
+    "Right",
+    "Justify"
+   ]
+  },
+  "LayoutVerticalAlignment": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.LayoutVerticalAlignment",
+   "values": [
+    "Top",
+    "Middle",
+    "Bottom",
+    "Justify"
+   ]
+  },
+  "LookAtUser.UserNode": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.LookAtUser+UserNode",
+   "values": [
+    "Root",
+    "Head",
+    "View"
+   ]
+  },
+  "Material": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Material"
+  },
+  "MaterialPropertyBlock": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.MaterialPropertyBlock"
+  },
+  "Mesh": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Mesh"
+  },
+  "MotionVectorMode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.MotionVectorMode",
+   "values": [
+    "Camera",
+    "Object",
+    "NoMotion"
+   ]
+  },
+  "NineSliceSizing": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.NineSliceSizing",
+   "values": [
+    "FixedSize",
+    "TextureSize",
+    "RectWidth",
+    "RectHeight"
+   ]
+  },
+  "Rect": {
+   "kind": "value",
+   "encoded": "Rect"
+  },
+  "RectOrientation": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.RectOrientation",
+   "values": [
+    "Default",
+    "Clockwise90",
+    "UpsideDown180",
+    "CounterClockwise90"
+   ]
+  },
+  "RectTransform": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.RectTransform"
+  },
+  "Shader": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Shader"
+  },
+  "ShadowCastMode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.ShadowCastMode",
+   "values": [
+    "Off",
+    "On",
+    "ShadowOnly",
+    "DoubleSided"
+   ]
+  },
+  "Sidedness": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.Sidedness",
+   "values": [
+    "Auto",
+    "Front",
+    "Back",
+    "Double"
+   ]
+  },
+  "SizeFit": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.SizeFit",
+   "values": [
+    "Disabled",
+    "MinSize",
+    "PreferredSize"
+   ]
+  },
+  "Slider.Direction<T>": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Slider+Direction",
+   "typeParameters": [],
+   "values": [
+    "Horizontal",
+    "Vertical"
+   ]
+  },
+  "Slot": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Slot"
+  },
+  "Sprite": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.Sprite"
+  },
+  "StencilComparison": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.StencilComparison",
+   "values": [
+    "Disabled",
+    "Never",
+    "Less",
+    "Equal",
+    "LessOrEqual",
+    "Greater",
+    "NotEqual",
+    "GreaterOrEqual",
+    "Always"
+   ]
+  },
+  "StencilOperation": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.StencilOperation",
+   "values": [
+    "Keep",
+    "Zero",
+    "Replace",
+    "IncrementSaturate",
+    "DecrementSaturate",
+    "Invert",
+    "IncrementWrap",
+    "DecrementWrap"
+   ]
+  },
+  "Text": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.UIX.Text"
+  },
+  "TextEditor": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.TextEditor"
+  },
+  "TextEditor.FinishAction": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.TextEditor+FinishAction",
+   "values": [
+    "LeaveAsIs",
+    "NullOnEmpty",
+    "NullOnWhitespace"
+   ]
+  },
+  "TextHorizontalAlignment": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.TextHorizontalAlignment",
+   "values": [
+    "Left",
+    "Center",
+    "Right",
+    "Justify"
+   ]
+  },
+  "TextVerticalAlignment": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.TextVerticalAlignment",
+   "values": [
+    "Top",
+    "Middle",
+    "Bottom"
+   ]
+  },
+  "TextureCompression": {
+   "kind": "enum",
+   "encoded": "[Elements.Assets]Elements.Assets.TextureCompression",
+   "values": [
+    "RawRGBA",
+    "RawRGBAHalf",
+    "BC1_Crunched",
+    "BC3_Crunched",
+    "BC3nm_Crunched",
+    "BC1_Crunched_Non_Perceptual",
+    "BC3_Crunched_Non_Perceptual",
+    "BC1_LZMA",
+    "BC3_LZMA",
+    "BC3nm_LZMA",
+    "BC4_LZMA",
+    "BC6H_LZMA",
+    "BC7_LZMA",
+    "ETC2_RGB_Crunched",
+    "ETC2_RGBA8_Crunched",
+    "ETC2_RGB_LZMA",
+    "ETC2_RGBA8_LZMA",
+    "ASTC_4x4_LZMA",
+    "ASTC_5x5_LZMA",
+    "ASTC_6x6_LZMA",
+    "ASTC_8x8_LZMA",
+    "ASTC_10x10_LZMA",
+    "ASTC_12x12_LZMA"
+   ]
+  },
+  "TextureFilterMode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.TextureFilterMode",
+   "values": [
+    "Point",
+    "Bilinear",
+    "Trilinear",
+    "Anisotropic"
+   ]
+  },
+  "TextureWrapMode": {
+   "kind": "enum",
+   "encoded": "[Renderite.Shared]Renderite.Shared.TextureWrapMode",
+   "values": [
+    "Repeat",
+    "Clamp",
+    "Mirror",
+    "MirrorOnce"
+   ]
+  },
+  "Uri": {
+   "kind": "value",
+   "encoded": "Uri"
+  },
+  "User": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.User"
+  },
+  "UserRef": {
+   "kind": "reference",
+   "encoded": "[FrooxEngine]FrooxEngine.UserRef"
+  },
+  "VibratePreset": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.VibratePreset",
+   "values": [
+    "None",
+    "Short",
+    "Medium",
+    "Long"
+   ]
+  },
+  "ZTest": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.ZTest",
+   "values": [
+    "Less",
+    "Greater",
+    "LessOrEqual",
+    "GreaterOrEqual",
+    "Equal",
+    "NotEqual",
+    "Always"
+   ]
+  },
+  "ZWrite": {
+   "kind": "enum",
+   "encoded": "[FrooxEngine]FrooxEngine.ZWrite",
+   "values": [
+    "Auto",
+    "Off",
+    "On"
+   ]
+  },
+  "bool": {
+   "kind": "value",
+   "encoded": "bool"
+  },
+  "byte": {
+   "kind": "value",
+   "encoded": "byte"
+  },
+  "colorX": {
+   "kind": "value",
+   "encoded": "colorX"
+  },
+  "double": {
+   "kind": "value",
+   "encoded": "double"
+  },
+  "float": {
+   "kind": "value",
+   "encoded": "float"
+  },
+  "float2": {
+   "kind": "value",
+   "encoded": "float2"
+  },
+  "float3": {
+   "kind": "value",
+   "encoded": "float3"
+  },
+  "float4": {
+   "kind": "value",
+   "encoded": "float4"
+  },
+  "floatQ": {
+   "kind": "value",
+   "encoded": "floatQ"
+  },
+  "int": {
+   "kind": "value",
+   "encoded": "int"
+  },
+  "long": {
+   "kind": "value",
+   "encoded": "long"
+  },
+  "string": {
+   "kind": "value",
+   "encoded": "string"
+  }
+ }
+}

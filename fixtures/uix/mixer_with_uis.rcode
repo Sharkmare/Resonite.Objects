@@ -1,0 +1,27 @@
+object Mixer {
+  slot Left {
+    ui "Gain Strip" preset none {
+      canvas {
+        slider as gain
+        slider as level
+        panel as note
+        button as loud {
+          label = "Loud"
+          press set @level.Value = 0.75
+          press toggle @note.slot.ActiveSelf
+        }
+      }
+    }
+  }
+  slot Right {
+    ui Card preset none {
+      canvas {
+        panel as card
+      }
+    }
+  }
+  graph Follow {
+    drive @gain.Value = 0.5
+    drive @card_slot.Active = false
+  }
+}

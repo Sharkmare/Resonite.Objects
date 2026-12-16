@@ -32,7 +32,7 @@ public static class ObjectSaver
     public static SaveOutcome Build(string source, Catalog catalog, SaveProfile profile, string? objectName = null,
         Func<ObjectModel, IReadOnlyDictionary<GraphDeclaration, LayoutResult>>? lowerGraphs = null)
     {
-        var check = Checker.Check(source, catalog);
+        var check = Checker.Check(Uix.UixSplice.Expand(source, catalog), catalog);
         if (check.HasErrors)
             return new SaveOutcome(check, null);
         var model = PickObject(check, objectName);
