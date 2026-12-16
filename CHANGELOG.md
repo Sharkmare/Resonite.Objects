@@ -4,6 +4,9 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- glTF metallic: PBS_Metallic draws the file's value, map Linear on every type (89d044f)
+- glTF occlusion map: its own texture, marked Linear (3b5a551)
+- glTF metallic map: profile per material type, no dead factors beside a map (f88d4e0)
 - glTF import: --uncompressed-textures keeps what the file holds on the GPU (2b39122)
 - glTF metallic-roughness texture repacked into the metallic map (60e611a)
 - Resonite.Assets 7650394: PixelImage from float RGBA (744b22c)
