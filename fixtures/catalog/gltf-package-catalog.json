@@ -24,6 +24,8 @@
     "AlphaHandling": {"kind": "enum", "encoded": "[FrooxEngine]FrooxEngine.AlphaHandling", "values": ["Opaque", "AlphaClip", "AlphaBlend"]},
     "Slot": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Slot"},
     "Mesh": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Mesh"},
+    "MeshRenderer": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.MeshRenderer"},
+    "SkinnedBounds": {"kind": "enum", "encoded": "[FrooxEngine]FrooxEngine.SkinnedBounds", "values": ["Static", "Explicit", "Proxy", "FastDisjointRootApproximate", "MediumPerBoneApproximate", "SlowRealtimeAccurate"]},
     "Material": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Material"},
     "ITexture2D": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.ITexture2D"}
   },
@@ -157,13 +159,29 @@
     },
     "SkinnedMeshRenderer": {
       "encoded": "[FrooxEngine]FrooxEngine.SkinnedMeshRenderer",
+      "implements": ["MeshRenderer"],
       "members": {
         "Mesh": {"kind": "reference", "target": "IAssetProvider<Mesh>"},
         "Materials": {"kind": "referenceList", "target": "IAssetProvider<Material>"},
         "ShadowCastMode": {"kind": "field", "type": "ShadowCastMode"},
         "SortingOrder": {"kind": "field", "type": "int"},
         "Bones": {"kind": "referenceList", "target": "Slot"},
+        "BoundsComputeMethod": {"kind": "field", "type": "SkinnedBounds"},
         "BlendShapeWeights": {"kind": "list", "type": "float"}
+      }
+    },
+    "Rig": {
+      "encoded": "[FrooxEngine]FrooxEngine.Rig",
+      "version": 1,
+      "members": {
+        "Bones": {"kind": "referenceList", "target": "Slot"}
+      }
+    },
+    "MeshRendererMaterialRelay": {
+      "encoded": "[FrooxEngine]FrooxEngine.MeshRendererMaterialRelay",
+      "version": 1,
+      "members": {
+        "Renderers": {"kind": "referenceList", "target": "MeshRenderer"}
       }
     }
   },

@@ -36,7 +36,7 @@ A matrix is mirrored the same way and decomposed into position, rotation and sca
 
 ## Scene
 
-The package holds the default scene (`scene`, else the first). A file with no scene holds every node without a parent. A second scene and a node in no scene are refused, since one object holds one tree. Every mesh of the file is a package asset, placed by a `MeshRenderer` (a `SkinnedMeshRenderer` for a mesh with blendshapes) on each node that names it. A mesh no node places is an asset with no renderer. An image no material samples gets a `StaticTexture2D` at the engine's defaults, so the object holds it. The assets sit under `Assets/Meshes`, `Assets/Materials` and `Assets/Textures`.
+The package holds the default scene (`scene`, else the first). A file with no scene holds every node without a parent. A second scene and a node in no scene are refused, since one object holds one tree. Every mesh of the file is a package asset, placed by a `MeshRenderer` (a `SkinnedMeshRenderer` for a mesh with blendshapes or a skin) on each node that names it. A skinned mesh's `Bones` list names the node slots of its skin's joints in the skin's joint order, which is the mesh's bone order, so every joint is kept. The root carries a `Rig` listing the joint slots and a `MeshRendererMaterialRelay` over the skinned renderers, as the engine's import writes them, and the renderer's bounds are `Static`. A mesh placed by nodes with different skins is refused, since it is written once with the bones of one skin. A mesh no node places is an asset with no renderer. An image no material samples gets a `StaticTexture2D` at the engine's defaults, so the object holds it. The assets sit under `Assets/Meshes`, `Assets/Materials` and `Assets/Textures`.
 
 ## What rendering would still need
 

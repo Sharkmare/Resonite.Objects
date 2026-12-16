@@ -146,10 +146,37 @@ public class GltfPackageWriterTests
     }
 
     [Fact]
-    public void A_skinned_mesh_is_refused()
+    public void A_skinned_mesh_lists_its_joint_slots_in_skin_order_and_the_root_carries_the_rig()
     {
-        var refused = Assert.Throws<GltfPackageException>(() => Text("influences_over_four"));
-        Assert.Contains("skinned", refused.Message, StringComparison.Ordinal);
+        string text = Text("gltf/skinned");
+        Assert.Contains("slot \"Hips\" as joint_0 {", text, StringComparison.Ordinal);
+        Assert.Contains("slot \"Spine\" as joint_1 {", text, StringComparison.Ordinal);
+        Assert.Contains("as joint_2 {", text, StringComparison.Ordinal);
+        Assert.Contains("SkinnedMeshRenderer as skinned_3 {", text, StringComparison.Ordinal);
+        Assert.Contains("BoundsComputeMethod = Static; Bones = [@joint_0, @joint_1, @joint_2]", text, StringComparison.Ordinal);
+        Assert.Contains("  Rig { Bones = [@joint_0, @joint_1, @joint_2] }", text, StringComparison.Ordinal);
+        Assert.Contains("  MeshRendererMaterialRelay { Renderers = [@skinned_3] }", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_scene_without_skins_has_no_rig()
+    {
+        string text = Text("gltf/primitives");
+        Assert.DoesNotContain("Rig {", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("MeshRendererMaterialRelay", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void One_mesh_placed_with_two_skins_is_refused()
+    {
+        string variant = GltfFixtures.Variant("gltf/skinned", file =>
+        {
+            file["skins"]!.AsArray().Add(new JsonObject { ["joints"] = new JsonArray(0, 1, 2), ["inverseBindMatrices"] = file["skins"]![0]!["inverseBindMatrices"]!.DeepClone() });
+            file["nodes"]!.AsArray().Add(new JsonObject { ["name"] = "Second Body", ["mesh"] = 0, ["skin"] = 1 });
+            file["scenes"]![0]!["nodes"]!.AsArray().Add(4);
+        });
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
+        Assert.Contains("different skins", refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]

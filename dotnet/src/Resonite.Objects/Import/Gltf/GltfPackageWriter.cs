@@ -42,7 +42,7 @@ public static class GltfPackageWriter
         {
             GltfMeshConversion conversion = GltfToMesh.Convert(file, WithMesh(options.Mesh, mesh));
             string url = PackageLayout.AssetUrl(package.WriteAsset(MeshXFormat.ToArray(conversion.Mesh)));
-            meshes.Add(new WrittenMesh(Label(file.Item("meshes", mesh), "mesh", mesh), url, conversion.Mesh.BlendShapes.Count));
+            meshes.Add(new WrittenMesh(Label(file.Item("meshes", mesh), "mesh", mesh), url, conversion.Mesh.BlendShapes.Count, JointNodes(file, mesh, conversion.Mesh.Bones.Count, refusals)));
             losses.AddRange(conversion.Losses);
             // The package carries the materials and nodes a lone MeshX drops, so that warning is replaced.
             warnings.AddRange(conversion.Warnings.Where(warning => !warning.Contains(" is converted alone;", StringComparison.Ordinal)));
@@ -59,10 +59,18 @@ public static class GltfPackageWriter
         string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(gltfPath);
         var text = new StringBuilder();
         text.AppendLine($"object {String(objectName)} {{");
+        var rig = new SceneRig();
+        foreach (var mesh in meshes)
+            foreach (int joint in mesh.JointNodes)
+                rig.JointSet.Add(joint);
+        var scene = new StringBuilder();
+        var placedRig = new SceneRig();
         foreach (int root in roots)
-            NodeText(file, root, 1, meshes, meshMaterials, options, text, refusals, warnings);
+            NodeText(file, root, 1, meshes, meshMaterials, options, scene, refusals, warnings, rig.JointSet, placedRig);
         if (refusals.Count > 0)
             throw new GltfPackageException(refusals);
+        RigText(text, placedRig);
+        text.Append(scene);
         AssetsText(text, meshes, materials, textures);
         text.AppendLine("}");
 
@@ -73,7 +81,50 @@ public static class GltfPackageWriter
         return new GltfPackageResult(text.ToString(), outcome.Check, losses, warnings);
     }
 
-    private sealed record WrittenMesh(string Label, string Url, int BlendShapes);
+    private sealed record WrittenMesh(string Label, string Url, int BlendShapes, IReadOnlyList<int> JointNodes);
+
+    // The joint nodes of the mesh's skin, in joint order, which is the mesh's bone order.
+    private static IReadOnlyList<int> JointNodes(GltfFile file, int meshIndex, int boneCount, List<string> refusals)
+    {
+        var skins = new SortedSet<int>();
+        bool placedWithoutSkin = false;
+        for (int node = 0; node < file.Count("nodes"); node++)
+        {
+            JsonElement description = file.Item("nodes", node);
+            if (!description.TryGetProperty("mesh", out JsonElement placed) || placed.GetInt32() != meshIndex)
+                continue;
+            if (description.TryGetProperty("skin", out JsonElement skin))
+                skins.Add(skin.GetInt32());
+            else
+                placedWithoutSkin = true;
+        }
+
+        string label = Label(file.Item("meshes", meshIndex), "mesh", meshIndex);
+        if (boneCount == 0)
+            return [];
+        if (skins.Count > 1 || placedWithoutSkin && skins.Count == 1)
+        {
+            refusals.Add($"mesh {label} is placed by nodes with different skins ({(placedWithoutSkin ? "one with none" : string.Join(", ", skins))}); a mesh is written once, with the bones of one skin");
+            return [];
+        }
+        return skins.Count == 0 ? [] : [.. file.Item("skins", skins.Single()).GetProperty("joints").EnumerateArray().Select(joint => joint.GetInt32())];
+    }
+
+    /// <summary>The skinned renderers of the scene and the joint nodes they list.</summary>
+    private sealed class SceneRig
+    {
+        public List<string> Renderers { get; } = [];
+        public List<int> Joints { get; } = [];
+        public HashSet<int> JointSet { get; } = [];
+
+        public void AddRenderer(string id, IEnumerable<int> joints)
+        {
+            Renderers.Add(id);
+            foreach (int joint in joints)
+                if (JointSet.Add(joint))
+                    Joints.Add(joint);
+        }
+    }
 
     private static GltfMeshOptions WithMesh(GltfMeshOptions chosen, int mesh) => new()
     {
@@ -85,8 +136,6 @@ public static class GltfPackageWriter
 
     private static void RefuseWhatTheSceneCannotCarry(GltfFile file, GltfPackageOptions options, List<string> refusals, List<string> warnings)
     {
-        if (file.Count("skins") > 0)
-            refusals.Add($"the file has {Count(file.Count("skins"), "skin")}, and the package writer does not build the bone slots a skinned mesh needs yet");
         if (file.Count("animations") > 0)
             refusals.Add($"the file has {Count(file.Count("animations"), "animation")}, which the package writer does not write yet");
 
@@ -171,13 +220,24 @@ public static class GltfPackageWriter
         return ids;
     }
 
+    // The engine's import puts one Rig and one material relay on the root.
+    private static void RigText(StringBuilder text, SceneRig rig)
+    {
+        if (rig.Renderers.Count == 0)
+            return;
+        text.AppendLine($"  Rig {{ Bones = [{string.Join(", ", rig.Joints.Select(JointId).Select(id => "@" + id))}] }}");
+        text.AppendLine($"  MeshRendererMaterialRelay {{ Renderers = [{string.Join(", ", rig.Renderers.Select(id => "@" + id))}] }}");
+    }
+
+    private static string JointId(int node) => $"joint_{node.ToString(CultureInfo.InvariantCulture)}";
+
     private static void NodeText(GltfFile file, int nodeIndex, int depth, List<WrittenMesh> meshes, List<List<string>> meshMaterials, GltfPackageOptions options,
-        StringBuilder text, List<string> refusals, List<string> warnings)
+        StringBuilder text, List<string> refusals, List<string> warnings, HashSet<int> jointNodes, SceneRig placed)
     {
         JsonElement node = file.Item("nodes", nodeIndex);
         string label = Label(node, "node", nodeIndex);
         string indent = new(' ', depth * 2);
-        text.AppendLine($"{indent}slot {String(label)} {{");
+        text.AppendLine($"{indent}slot {String(label)}{(jointNodes.Contains(nodeIndex) ? $" as {JointId(nodeIndex)}" : "")} {{");
         foreach (string line in GltfNodeTransform.Lines(node, label, refusals))
             text.AppendLine($"{indent}  {line}");
         if (node.TryGetProperty("mesh", out JsonElement meshElement))
@@ -185,13 +245,18 @@ public static class GltfPackageWriter
             int meshIndex = meshElement.GetInt32();
             WrittenMesh mesh = meshes[meshIndex];
             string members = $"Mesh = @mesh_{meshIndex}; Materials = [{string.Join(", ", meshMaterials[meshIndex].Select(id => "@" + id))}]";
-            if (mesh.BlendShapes > 0)
-                text.AppendLine($"{indent}  SkinnedMeshRenderer {{ {members}{Weights(file, node, meshIndex, mesh, label, options, warnings)} }}");
+            if (mesh.BlendShapes > 0 || mesh.JointNodes.Count > 0)
+            {
+                string id = $"skinned_{nodeIndex.ToString(CultureInfo.InvariantCulture)}";
+                string bones = mesh.JointNodes.Count > 0 ? $"; Bones = [{string.Join(", ", mesh.JointNodes.Select(JointId).Select(joint => "@" + joint))}]" : "";
+                text.AppendLine($"{indent}  SkinnedMeshRenderer as {id} {{ {members}; BoundsComputeMethod = Static{bones}{Weights(file, node, meshIndex, mesh, label, options, warnings)} }}");
+                placed.AddRenderer(id, mesh.JointNodes);
+            }
             else
                 text.AppendLine($"{indent}  MeshRenderer {{ {members} }}");
         }
         foreach (int child in Indices(node, "children"))
-            NodeText(file, child, depth + 1, meshes, meshMaterials, options, text, refusals, warnings);
+            NodeText(file, child, depth + 1, meshes, meshMaterials, options, text, refusals, warnings, jointNodes, placed);
         text.AppendLine($"{indent}}}");
     }
 
