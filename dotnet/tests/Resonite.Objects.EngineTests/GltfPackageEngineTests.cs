@@ -127,6 +127,18 @@ public class GltfPackageEngineTests(OfflineEngineFixture fixture)
         });
     }
 
+    // PBS_Metallic asks for sRGB when a texture names no profile, so this map could lose Linear.
+    [Fact]
+    public void A_pbs_metallic_material_keeps_its_map_linear_after_frames_run()
+    {
+        var (_, path) = GltfFixtures.Write(GltfMetallicMapFixtures.Fixture, GltfCatalog, Profile);
+        WithLoaded(path, root =>
+        {
+            var map = Assert.IsType<StaticTexture2D>(root.GetComponentInChildren<PBS_Metallic>().MetallicMap.Target);
+            Assert.Equal(ColorProfile.Linear, map.PreferredProfile.Value);
+        });
+    }
+
     [Theory]
     [InlineData("normal_map", false)]
     [InlineData("normal_map", true)]

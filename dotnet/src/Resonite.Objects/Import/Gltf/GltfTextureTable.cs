@@ -51,8 +51,8 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
             _repacksOfTexture[use.Texture] = earlier + 1;
             id = $"texture_{use.Texture}_metallic{(earlier == 0 ? "" : $"_{earlier}")}";
             string label = GltfPackageWriter.Label(file.Item("images", image), "image", image);
-            string profile = $"PreferredProfile = {(repack.Linear ? "Linear" : "sRGB")}";
-            Written.Add((label + " (metallic map)", Line(id, texture, MetallicMapUrl(image, label, repack), use.NormalMap, profile)));
+            // Every PBS type reads metallic from red as sampled, so only a Linear map drew glTF's value.
+            Written.Add((label + " (metallic map)", Line(id, texture, MetallicMapUrl(image, label, repack), use.NormalMap, "PreferredProfile = Linear")));
         }
         else if (texture.TryGetProperty("source", out source))
         {
@@ -65,9 +65,6 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
         _ids[use] = id;
         return id;
     }
-
-    /// <summary>Whether a texture names an image the package can hold.</summary>
-    public bool HasImage(int texture) => file.Item("textures", texture).TryGetProperty("source", out _);
 
     private string Line(string id, JsonElement texture, string url, bool normalMap, string? profile = null)
     {

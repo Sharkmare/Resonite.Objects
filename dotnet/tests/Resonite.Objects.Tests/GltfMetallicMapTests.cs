@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Resonite.Assets.Textures;
 using Resonite.Code.Catalogs;
 using Resonite.Objects.Import.Gltf;
@@ -87,10 +88,10 @@ public class GltfMetallicMapTests
     }
 
     [Theory]
-    [InlineData(false, false, "PBS_Metallic", "sRGB")]
-    [InlineData(true, false, "PBS_DualSidedMetallic", "Linear")]
-    [InlineData(false, true, "PBS_MultiUV_Metallic", "Linear")]
-    public void The_map_is_marked_with_the_profile_its_material_type_matches(bool doubleSided, bool secondUvSet, string type, string profile)
+    [InlineData(false, false, "PBS_Metallic")]
+    [InlineData(true, false, "PBS_DualSidedMetallic")]
+    [InlineData(false, true, "PBS_MultiUV_Metallic")]
+    public void The_map_is_marked_linear_under_every_material_type(bool doubleSided, bool secondUvSet, string type)
     {
         string variant = GltfFixtures.Variant(Fixture, file =>
         {
@@ -101,11 +102,11 @@ public class GltfMetallicMapTests
         });
         var (result, _) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile);
         Assert.Contains($"{type} as ", result.Text, StringComparison.Ordinal);
-        Assert.Matches($"StaticTexture2D as {MapId} {{ URL = \"[^\"]+\"; PreferredProfile = {profile}[; ]", result.Text);
+        Assert.Matches($"StaticTexture2D as {MapId} {{ URL = \"[^\"]+\"; PreferredProfile = Linear[; ]", result.Text);
     }
 
     [Fact]
-    public void One_texture_under_two_material_types_gets_a_map_in_each_profile()
+    public void One_texture_under_two_material_types_shares_one_linear_map()
     {
         string variant = GltfFixtures.Variant(Fixture, file =>
         {
@@ -117,9 +118,26 @@ public class GltfMetallicMapTests
             file["meshes"]![0]!["primitives"]!.AsArray().Add(primitive);
         });
         var (result, _) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile);
-        Assert.Contains($"StaticTexture2D as {MapId} {{ URL = ", result.Text, StringComparison.Ordinal);
-        Assert.Matches("PreferredProfile = sRGB", result.Text);
-        Assert.Matches($"StaticTexture2D as {MapId}_1 {{ URL = \"[^\"]+\"; PreferredProfile = Linear[; ]", result.Text);
+        Assert.Matches($"StaticTexture2D as {MapId} {{ URL = \"[^\"]+\"; PreferredProfile = Linear[; ]", result.Text);
+        Assert.DoesNotContain($"{MapId}_1", result.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("PreferredProfile = sRGB", result.Text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false, "PBS_Metallic", "0.735357")]
+    [InlineData(true, "PBS_DualSidedMetallic", "0.5")]
+    public void A_metallic_factor_without_a_map_is_written_so_the_shader_reads_it(bool doubleSided, string type, string written)
+    {
+        string variant = GltfFixtures.Variant(Fixture, file =>
+        {
+            var material = file["materials"]![0]!.AsObject();
+            material["doubleSided"] = doubleSided;
+            var pbr = material["pbrMetallicRoughness"]!.AsObject();
+            pbr.Remove("metallicRoughnessTexture");
+            pbr["metallicFactor"] = 0.5;
+        });
+        var (result, _) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile);
+        Assert.Equal($"{type} {written}", Regex.Match(result.Text, @"(PBS_\w+) as material_0 \{[^}]*Metallic = ([0-9.]+)").Result("$1 $2"));
     }
 
     [Fact]
