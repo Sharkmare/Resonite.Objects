@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Resonite.Assets.Gltf;
 using Resonite.Assets.Packages;
+using Resonite.Assets.Textures;
 using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Gltf;
@@ -10,13 +11,19 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
 {
     private const int Nearest = 9728, Linear = 9729, NearestMipmapNearest = 9984, LinearMipmapNearest = 9985, NearestMipmapLinear = 9986, LinearMipmapLinear = 9987;
     private const int Repeat = 10497, ClampToEdge = 33071, MirroredRepeat = 33648;
+    private const int SixteenBits = 16;
 
     private readonly Dictionary<TextureUse, string?> _ids = [];
     private readonly Dictionary<int, string> _imageUrls = [];
+    private readonly Dictionary<int, int> _repacksOfTexture = [];
+    private readonly HashSet<int> _repackedImages = [];
 
     public List<(string Label, string Line)> Written { get; } = [];
 
     public int ImagesWritten => _imageUrls.Count;
+
+    /// <summary>What the import report names without refusing, such as a map rounded at 16 bits.</summary>
+    public List<string> Findings { get; } = [];
 
     /// <summary>An image no material samples gets a texture at the engine's defaults, so the object still holds it.</summary>
     public void AddImagesNoMaterialSamples()
@@ -26,7 +33,8 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
             if (_imageUrls.ContainsKey(image))
                 continue;
             string id = $"image_{image}";
-            Written.Add((GltfPackageWriter.Label(file.Item("images", image), "image", image) + " (no material samples it)", $"StaticTexture2D as {id} {{ URL = {String(ImageUrl(image))} }}"));
+            string kept = _repackedImages.Contains(image) ? " (kept as the file has it, a repacked copy is sampled)" : " (no material samples it)";
+            Written.Add((GltfPackageWriter.Label(file.Item("images", image), "image", image) + kept, $"StaticTexture2D as {id} {{ URL = {String(ImageUrl(image))} }}"));
         }
     }
 
@@ -36,18 +44,27 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
             return known;
         JsonElement texture = file.Item("textures", use.Texture);
         string? id = null;
-        if (texture.TryGetProperty("source", out JsonElement source))
+        if (texture.TryGetProperty("source", out JsonElement source) && use.Repack is { } repack)
+        {
+            int image = source.GetInt32();
+            int earlier = _repacksOfTexture.GetValueOrDefault(use.Texture);
+            _repacksOfTexture[use.Texture] = earlier + 1;
+            id = $"texture_{use.Texture}_metallic{(earlier == 0 ? "" : $"_{earlier}")}";
+            string label = GltfPackageWriter.Label(file.Item("images", image), "image", image);
+            Written.Add((label + " (metallic map)", Line(id, texture, MetallicMapUrl(image, label, repack), use.NormalMap)));
+        }
+        else if (texture.TryGetProperty("source", out source))
         {
             id = $"texture_{use.Texture}{(use.NormalMap ? "_normal" : "")}";
-            Written.Add((GltfPackageWriter.Label(file.Item("images", source.GetInt32()), "image", source.GetInt32()) + (use.NormalMap ? " (normal map)" : ""), Line(id, texture, source.GetInt32(), use.NormalMap)));
+            Written.Add((GltfPackageWriter.Label(file.Item("images", source.GetInt32()), "image", source.GetInt32()) + (use.NormalMap ? " (normal map)" : ""), Line(id, texture, ImageUrl(source.GetInt32()), use.NormalMap)));
         }
         _ids[use] = id;
         return id;
     }
 
-    private string Line(string id, JsonElement texture, int image, bool normalMap)
+    private string Line(string id, JsonElement texture, string url, bool normalMap)
     {
-        var members = new List<string> { $"URL = {String(ImageUrl(image))}" };
+        var members = new List<string> { $"URL = {String(url)}" };
         if (normalMap)
             members.Add("IsNormalMap = true");
         JsonElement? sampler = texture.TryGetProperty("sampler", out JsonElement samplerIndex) ? file.Item("samplers", samplerIndex.GetInt32()) : null;
@@ -97,6 +114,43 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
         if (nearest != minifyNearest || (nearest && mipLinear))
             throw new GltfPackageException([$"texture {id}: its sampler magnifies with {(nearest ? "nearest" : "linear")} filtering and minifies with filter {minify}, and a StaticTexture2D has one filter mode for both. Accept the loss with {GltfFindings.SamplerFilter} in LeaveAtEngineDefault."]);
         return (nearest ? "Point" : mipLinear ? "Trilinear" : "Bilinear", mipMaps);
+    }
+
+    // Exact factors keep the source depth, any other factor writes 16 bits (operator, 2026-12-16).
+    private string MetallicMapUrl(int image, string label, MetallicRepack repack)
+    {
+        _repackedImages.Add(image);
+        PixelImage source;
+        RgbaImage map;
+        try
+        {
+            source = ImageFile.Read(ImageBytes(file.Item("images", image))).Pixels;
+            map = MetallicMap.FromGltfMetallicRoughness(source.ToRgbaImage(),
+                new GltfMetallicMapOptions { MetallicFactor = repack.MetallicFactor, RoughnessFactor = repack.RoughnessFactor });
+        }
+        catch (Exception unreadable) when (unreadable is NotSupportedException or InvalidDataException or ArgumentOutOfRangeException)
+        {
+            throw new GltfPackageException([$"image {label}: its metallic map cannot be repacked: {unreadable.Message} Accept the loss with {GltfFindings.MetallicRoughnessTexture} in LeaveAtEngineDefault."]);
+        }
+        PixelImage pixels = PixelImage.FromRgbaImage(map, repack.Exact ? source.BitDepth : SixteenBits);
+        if (!repack.Exact && source.BitDepth == SixteenBits)
+        {
+            double worst = WorstRoundingError(map, pixels);
+            Findings.Add($"{GltfReportFindings.MetallicMapRounded}: image {label}: the metallic map with metallic factor {Float(repack.MetallicFactor)} and roughness factor {Float(repack.RoughnessFactor)} is rounded at 16 bits, worst error {worst.ToString("R", System.Globalization.CultureInfo.InvariantCulture)} ({(worst * pixels.MaxSample).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)} of a 16-bit step)");
+        }
+        return PackageLayout.AssetUrl(package.WriteAsset(PngFormat.Write(pixels)));
+    }
+
+    private static double WorstRoundingError(RgbaImage repacked, PixelImage rounded)
+    {
+        double worst = 0;
+        for (int index = 0; index < repacked.Pixels.Length; index++)
+        {
+            int texel = index / RgbaImage.Channels;
+            double stored = rounded.Sample(texel % rounded.Width, texel / rounded.Width, index % RgbaImage.Channels) / (double)rounded.MaxSample;
+            worst = Math.Max(worst, Math.Abs(stored - repacked.Pixels[index]));
+        }
+        return worst;
     }
 
     private string ImageUrl(int image)

@@ -4,7 +4,21 @@ The rules of the glTF package writer that come from the formats on either side, 
 
 ## Metallic and roughness
 
-Resonite reads metallic from the red channel and smoothness from alpha, while glTF packs metal in blue and roughness in green. Repacking the image is a conversion that belongs to Resonite.Assets. Its `MetallicMap.FromGltfMetallicRoughness` repacks the pixels, but Resonite.Assets has no way yet to write the repacked map back as image bytes, so a `metallicRoughnessTexture` is refused instead of misread.
+Resonite reads metallic from the red channel and smoothness from alpha, while glTF packs metal in blue and roughness in green. The writer decodes a `metallicRoughnessTexture` with Resonite.Assets (`ImageFile`), repacks it with `MetallicMap.FromGltfMetallicRoughness` (metallic in RGB, one minus roughness in alpha) and writes the map as a PNG through `PixelImage.FromRgbaImage`. The material's `MetallicMap` samples that map. The source image stays in the package as the file has it, since its other channels may hold more (an occlusion map in red, say).
+
+The material's metallic and roughness factors are multiplied into the map, as glTF multiplies them into the texture. The engine's own import builds the same map from the textures alone (`ModelImportSettings.PBS`), and `PBS_Metallic` turns on `_METALLICGLOSSMAP` when the map is set. How the shader combines the map with the `Metallic` and `Smoothness` members is not in the decompile.
+
+The depth follows the factors (operator decision, 2026-12-16):
+
+- with both factors at 1 the map is written at the source's depth, and each sample is exact: metallic is the source's blue, smoothness its maximum minus green;
+- with any other factor the repack is a float, so the map is written at 16 bits, each sample the float rounded to nearest;
+- a 16-bit source with a factor other than 1 still rounds at 16 bits. The import report names it as finding `metallic-map-rounded`, with the exact worst error over the image and that error in 16-bit steps. Nothing is refused for it.
+
+An 8-bit source with a factor also rounds at 16 bits, within half a 16-bit step, and a 16-bit step is 257 times finer than the source's own. The decision names no finding for it.
+
+The engine reads a 16-bit PNG as half floats: `TextureDecoder.FromFreeImage` gives a 64-bit-per-pixel image the format `RGBAHalf`. `GltfPackageEngineTests` decodes a written map with the engine's `Bitmap2D.Load` and finds each sample held as the nearest half. A 16-bit map therefore reaches the engine with a worst error of 0.000244 (16 steps of 16 bits, on values near 1), eight times finer than 8-bit rounding (0.00196). An 8-bit map is held as its bytes.
+
+A source the repack cannot decode (a format other than PNG and JPEG) is refused with `metallic-roughness-texture-misread`, which writes the material without the map.
 
 ## Node transforms
 
@@ -22,5 +36,7 @@ The engine tests load each package in the offline engine, which has no renderer.
 
 - that a material looks as the file's author meant: the shader output of each PBS, dual-sided, multi-UV and unlit material, in a live client;
 - that a negative scale draws with the right faces: a mirrored transform turns its triangles' winding around, and only a renderer shows which faces it culls;
-- that each image decodes in the engine's texture pipeline: the tests check every texture names an asset the package holds, not that the engine decodes it;
+- that each image decodes in the engine's texture pipeline: the tests check every texture names an asset the package holds, and decode only the metallic map with the engine's `Bitmap2D.Load`;
+- which colour profile the metallic map is sampled with: the engine's import builds it as a linear bitmap, `PBS_Metallic` asks for sRGB when the texture names none, the decoder tags a PNG sRGB, and the conversion between them happens outside the decompiled assemblies;
+- how much of a 16-bit map's half precision survives the GPU format the engine picks (`StaticTextureProvider`): raw formats when the texture is `Uncompressed`, block compression otherwise.
 - that a large scene stays affordable: draw calls, texture memory and frame time.

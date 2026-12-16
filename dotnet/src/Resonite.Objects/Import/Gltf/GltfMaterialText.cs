@@ -4,7 +4,13 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 namespace Resonite.Objects.Import.Gltf;
 
 /// <summary>One StaticTexture2D per glTF texture and use, because a normal map is flagged.</summary>
-internal readonly record struct TextureUse(int Texture, bool NormalMap);
+internal readonly record struct TextureUse(int Texture, bool NormalMap, MetallicRepack? Repack = null);
+
+/// <summary>The factors a metallic-roughness texture is repacked with, both 1 when left to the engine.</summary>
+internal readonly record struct MetallicRepack(float MetallicFactor, float RoughnessFactor)
+{
+    public bool Exact => MetallicFactor == 1 && RoughnessFactor == 1;
+}
 
 /// <summary>One glTF material as the Resonite Code of a material component holding what its author wrote.</summary>
 internal sealed class GltfMaterialText
@@ -57,7 +63,7 @@ internal sealed class GltfMaterialText
             AddMap(maps, EmissionSlot, Child(_material, "emissiveTexture"), normalMap: false);
             AddMap(maps, NormalSlot, Child(_material, "normalTexture"), normalMap: true);
             AddMap(maps, OcclusionSlot, Child(_material, "occlusionTexture"), normalMap: false, follows: _options.Follows(GltfFindings.OcclusionTexture));
-            AddMetallicMap(maps, Child(pbr, "metallicRoughnessTexture"));
+            AddMetallicMap(maps, pbr);
         }
         bool multiUv = maps.Any(map => map.UvSet != 0) || maps.Select(map => map.Transform).Distinct().Count() > 1;
 
@@ -158,12 +164,12 @@ internal sealed class GltfMaterialText
             Set("AlphaCutoff", Float(alphaCutoff));
     }
 
-    private void AddMap(List<MapRead> maps, string slot, JsonElement? info, bool normalMap, bool follows = true)
+    private void AddMap(List<MapRead> maps, string slot, JsonElement? info, bool normalMap, bool follows = true, MetallicRepack? repack = null)
     {
         if (info is not { } textureInfo || !follows)
             return;
         int texture = textureInfo.GetProperty("index").GetInt32();
-        if (_textureId(new TextureUse(texture, normalMap)) is not { } id)
+        if (_textureId(new TextureUse(texture, normalMap, repack)) is not { } id)
             return;
         if (slot == OcclusionSlot && Number(textureInfo, "strength") is { } occlusionStrength && occlusionStrength != 1)
             Refuse(GltfFindings.OcclusionTexture, null, $"its occlusion strength is {Float(occlusionStrength)}, and the engine's materials have no occlusion strength");
@@ -185,13 +191,14 @@ internal sealed class GltfMaterialText
         maps.Add(new MapRead(slot, id, uvSet, transform));
     }
 
-    private void AddMetallicMap(List<MapRead> maps, JsonElement? info)
+    // The factors go into the repacked map, since the engine's own import builds the map alone.
+    private void AddMetallicMap(List<MapRead> maps, JsonElement? pbr)
     {
-        if (info is null)
+        if (!_options.Follows(GltfFindings.MetallicRoughnessTexture))
             return;
-        // glTF packs metal and roughness unlike Resonite, so the map is refused (docs/gltf-import.md).
-        if (_options.Follows(GltfFindings.MetallicRoughnessTexture))
-            Refuse(GltfFindings.MetallicRoughnessTexture, null, "it has a metallicRoughnessTexture, which needs repacking into Resonite's metallic map layout (metallic in red, smoothness in alpha) before a material can use it");
+        bool factors = _options.Follows(GltfFindings.MetallicRoughnessFactors);
+        var repack = new MetallicRepack(factors ? Number(pbr, "metallicFactor") ?? 1 : 1, factors ? Number(pbr, "roughnessFactor") ?? 1 : 1);
+        AddMap(maps, MetallicSlot, Child(pbr, "metallicRoughnessTexture"), normalMap: false, repack: repack);
     }
 
     private void CheckExtensions()

@@ -54,6 +54,7 @@ public static class GltfPackageWriter
         if (refusals.Count > 0)
             throw new GltfPackageException(refusals);
         textures.AddImagesNoMaterialSamples();
+        warnings.AddRange(textures.Findings);
 
         string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(gltfPath);
         var text = new StringBuilder();

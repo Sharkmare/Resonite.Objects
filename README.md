@@ -58,13 +58,14 @@ The engine's own model import loses part of what a glTF file says (Resonite.Asse
 What the materials follow:
 
 - metallic and roughness factors, the occlusion map, the normal scale, the emissive colour times `KHR_materials_emissive_strength`;
+- the metallic-roughness texture, repacked into Resonite's metallic map with the factors multiplied in, at the source's depth when both factors are 1 and at 16 bits otherwise ([docs/gltf-import.md](docs/gltf-import.md));
 - the alpha mode and cutoff (`BLEND` as blend mode Alpha, `MASK` as Cutout);
 - a dual-sided material for a double-sided one, an unlit material for `KHR_materials_unlit`, a multi-UV material for maps on another UV set or with different transforms;
 - `KHR_texture_transform` offset and scale;
 - each sampler's wrap modes and filter (with mip maps off where the filter uses none);
 - the default morph target weights on the renderer, a node's weights before its mesh's.
 
-Where no component can hold what the file says, the writer refuses with the exact reason and the finding id that accepts the loss. Examples: a double-sided material that blends, a double-sided material on a second UV set, an occlusion strength, a rotated texture transform, a material extension no engine material has, a metallic-roughness texture (it needs repacking into Resonite's layout first).
+Where no component can hold what the file says, the writer refuses with the exact reason and the finding id that accepts the loss. Examples: a double-sided material that blends, a double-sided material on a second UV set, an occlusion strength, a rotated texture transform, a material extension no engine material has, a metallic-roughness texture in a format the repack cannot decode.
 
 `--leave` names findings to write as if the file had said nothing about them: each member involved keeps the value the engine gives a new component. That is also how a refused material is accepted. `--text` writes the object as Resonite Code too; the package is saved from that text through the checker. The catalog needs the components the writer uses; [fixtures/catalog/gltf-package-catalog.json](fixtures/catalog/gltf-package-catalog.json) holds them for the tested build.
 

@@ -101,12 +101,43 @@ public class GltfPackageEngineTests(OfflineEngineFixture fixture)
         engineDefault: _ => { var fresh = GltfEngineReads.New<PBS_Metallic>(_engine); return (fresh.TextureScale.Value, fresh.TextureOffset.Value); });
 
     [Fact]
-    public void A_metallic_roughness_texture_is_refused_until_it_can_be_repacked()
+    public void A_metallic_roughness_texture_reaches_the_material_as_its_repacked_map()
     {
-        var refused = Assert.Throws<GltfPackageException>(() => GltfFixtures.Write("metallic_roughness_texture", GltfCatalog, Profile));
-        Assert.Contains(refused.Reasons, reason => reason.Contains(GltfFindings.MetallicRoughnessTexture, StringComparison.Ordinal));
-        var (_, path) = GltfFixtures.Write("metallic_roughness_texture", GltfCatalog, Profile, GltfFindings.MetallicRoughnessTexture);
-        WithLoaded(path, root => Assert.Null(root.GetComponentInChildren<PBS_Metallic>().MetallicMap.Target));
+        var (result, path) = GltfFixtures.Write(GltfMetallicMapFixtures.Fixture, GltfCatalog, Profile);
+        string mapUrl = System.Text.RegularExpressions.Regex.Match(result.Text, "StaticTexture2D as texture_0_metallic \\{ URL = \"([^\"]+)\"").Groups[1].Value;
+        WithLoaded(path, root =>
+        {
+            var map = Assert.IsType<StaticTexture2D>(root.GetComponentInChildren<PBS_Metallic>().MetallicMap.Target);
+            Assert.Equal(mapUrl, map.URL.Value?.ToString());
+        });
+        var (_, left) = GltfFixtures.Write(GltfMetallicMapFixtures.Fixture, GltfCatalog, Profile, GltfFindings.MetallicRoughnessTexture);
+        WithLoaded(left, root => Assert.Null(root.GetComponentInChildren<PBS_Metallic>().MetallicMap.Target));
+    }
+
+    // The engine's decoder reads a 16-bit PNG as half floats, so a 16-bit map arrives at half precision.
+    [Theory]
+    [InlineData(8, TextureFormat.RGBA32)]
+    [InlineData(16, TextureFormat.RGBAHalf)]
+    public void The_engine_decodes_a_map_to_the_samples_written(int bitDepth, TextureFormat format)
+    {
+        var source = GltfMetallicMapFixtures.Source(bitDepth);
+        float? factor = bitDepth == 8 ? null : 0.5f;
+        var (result, path) = GltfFixtures.WriteFile(GltfMetallicMapFixtures.Variant(factor, factor, source), GltfCatalog, Profile);
+        Resonite.Assets.Textures.PixelImage map = GltfMetallicMapFixtures.Map(result.Text, path, "texture_0_metallic");
+        var decoded = Elements.Assets.Bitmap2D.Load(new MemoryStream(Resonite.Assets.Textures.PngFormat.Write(map)), "png", false);
+        Assert.Equal(format, decoded.Format);
+        for (int y = 0; y < map.Height; y++)
+            for (int x = 0; x < map.Width; x++)
+            {
+                color texel = decoded.GetPixel(x, y);
+                float[] held = [texel.r, texel.g, texel.b, texel.a];
+                int[] samples = [.. Enumerable.Range(0, 4).Select(channel => map.Sample(x, y, channel))];
+                // An 8-bit map is held as bytes, a 16-bit one as each sample rounded to a half.
+                if (bitDepth == 8)
+                    Assert.Equal(samples, held.Select(value => (int)Math.Round(value * map.MaxSample)));
+                else
+                    Assert.Equal(samples.Select(sample => (float)(Half)(sample / (float)map.MaxSample)), held);
+            }
     }
 
     // The engine's MeshX encoder is deterministic, so a package mesh must re-encode to its own bytes.

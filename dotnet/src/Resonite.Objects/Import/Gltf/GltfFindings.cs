@@ -25,6 +25,12 @@ public static class GltfFindings
     ];
 }
 
+/// <summary>What the import report names without refusing, each line starting with the id.</summary>
+public static class GltfReportFindings
+{
+    public const string MetallicMapRounded = "metallic-map-rounded";
+}
+
 /// <summary>Scene parts the writer has no component for yet, refused unless left out.</summary>
 public static class GltfLeaveOut
 {
