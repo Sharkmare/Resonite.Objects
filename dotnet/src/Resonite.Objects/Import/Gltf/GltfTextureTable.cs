@@ -34,7 +34,7 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
                 continue;
             string id = $"image_{image}";
             string kept = _repackedImages.Contains(image) ? " (kept as the file has it, a repacked copy is sampled)" : " (no material samples it)";
-            Written.Add((GltfPackageWriter.Label(file.Item("images", image), "image", image) + kept, $"StaticTexture2D as {id} {{ URL = {String(ImageUrl(image))} }}"));
+            Written.Add((GltfPackageWriter.Label(file.Item("images", image), "image", image) + kept, $"StaticTexture2D as {id} {{ {string.Join("; ", Kept([$"URL = {String(ImageUrl(image))}"]))} }}"));
         }
     }
 
@@ -82,7 +82,15 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
                     members.Add("MipMaps = false");
             }
         }
-        return $"StaticTexture2D as {id} {{ {string.Join("; ", members)} }}";
+        return $"StaticTexture2D as {id} {{ {string.Join("; ", Kept(members))} }}";
+    }
+
+    // Left out, the engine block-compresses the texture on the GPU (StaticTextureProvider).
+    private List<string> Kept(List<string> members)
+    {
+        if (options.UncompressedTextures)
+            members.Add("Uncompressed = true");
+        return members;
     }
 
     private static string Wrap(JsonElement sampler, string axis) =>

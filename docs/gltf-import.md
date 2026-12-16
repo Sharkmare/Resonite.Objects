@@ -20,6 +20,10 @@ The engine reads a 16-bit PNG as half floats: `TextureDecoder.FromFreeImage` giv
 
 A source the repack cannot decode (a format other than PNG and JPEG) is refused with `metallic-roughness-texture-misread`, which writes the material without the map.
 
+## Texture compression
+
+By default every texture the import writes keeps the engine's default, which block-compresses it on the GPU (`StaticTextureProvider`: on Windows and Linux BC1 or BC3, BC3nm for a normal map and BC6H for a half-float image, on Android ETC2). That compression loses detail, and the operator chose it as the default (2026-12-16). `--uncompressed-textures` (`GltfPackageOptions.UncompressedTextures`) marks every imported texture `Uncompressed`, the metallic map and images no material samples included, so the GPU gets what the file holds as raw RGBA, or raw half RGBA for a 16-bit map. The flag changes no other component.
+
 ## Node transforms
 
 The engine's import mirrors a glTF scene on X into its left-handed space, and Resonite.Assets converts meshes the same way, so each node's transform is mirrored to match: a translation's x and a rotation's y and z change sign, a scale is kept. These are sign changes, so the slot holds the file's bits. The engine normalizes a rotation as it sets one (`Slot.LocalRotation` keeps `value.FastNormalized`), so a loaded slot holds the file's rotation normalized.
@@ -38,5 +42,5 @@ The engine tests load each package in the offline engine, which has no renderer.
 - that a negative scale draws with the right faces: a mirrored transform turns its triangles' winding around, and only a renderer shows which faces it culls;
 - that each image decodes in the engine's texture pipeline: the tests check every texture names an asset the package holds, and decode only the metallic map with the engine's `Bitmap2D.Load`;
 - which colour profile the metallic map is sampled with: the engine's import builds it as a linear bitmap, `PBS_Metallic` asks for sRGB when the texture names none, the decoder tags a PNG sRGB, and the conversion between them happens outside the decompiled assemblies;
-- how much of a 16-bit map's half precision survives the GPU format the engine picks (`StaticTextureProvider`): raw formats when the texture is `Uncompressed`, block compression otherwise.
+- what the GPU shows of a texture: by default the engine block-compresses it, and with `--uncompressed-textures` it gets raw formats, neither drawn in a test;
 - that a large scene stays affordable: draw calls, texture memory and frame time.

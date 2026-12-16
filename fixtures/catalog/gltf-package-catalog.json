@@ -52,7 +52,8 @@
         "IsNormalMap": {"kind": "field", "type": "bool"},
         "WrapModeU": {"kind": "field", "type": "TextureWrapMode"},
         "WrapModeV": {"kind": "field", "type": "TextureWrapMode"},
-        "MipMaps": {"kind": "field", "type": "bool"}
+        "MipMaps": {"kind": "field", "type": "bool"},
+        "Uncompressed": {"kind": "field", "type": "bool"}
       }
     },
     "PBS_Metallic": {

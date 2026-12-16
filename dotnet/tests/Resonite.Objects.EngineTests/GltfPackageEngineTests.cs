@@ -114,6 +114,26 @@ public class GltfPackageEngineTests(OfflineEngineFixture fixture)
         WithLoaded(left, root => Assert.Null(root.GetComponentInChildren<PBS_Metallic>().MetallicMap.Target));
     }
 
+    [Theory]
+    [InlineData("normal_map", false)]
+    [InlineData("normal_map", true)]
+    [InlineData("metallic_map_and_its_source", false)]
+    [InlineData("metallic_map_and_its_source", true)]
+    [InlineData("unsampled_images", false)]
+    [InlineData("unsampled_images", true)]
+    public void The_engine_loads_textures_uncompressed_only_when_asked(string textureCase, bool uncompressed)
+    {
+        var (_, path) = GltfFixtures.WriteFile(GltfTextureCases.Path(textureCase), GltfCatalog, Profile, new GltfPackageOptions { UncompressedTextures = uncompressed });
+        WithLoaded(path, root =>
+        {
+            var textures = root.GetComponentsInChildren<StaticTexture2D>();
+            Assert.Equal(GltfTextureCases.Textures(textureCase), textures.Count);
+            Assert.All(textures, texture => Assert.Equal(uncompressed, texture.Uncompressed.Value));
+            var others = root.GetComponentsInChildren<Component>().Where(component => component is not StaticTexture2D);
+            Assert.All(others, component => Assert.False(component.GetSyncMember("Uncompressed") is Sync<bool> { Value: true }, component.GetType().Name));
+        });
+    }
+
     // The engine's decoder reads a 16-bit PNG as half floats, so a 16-bit map arrives at half precision.
     [Theory]
     [InlineData(8, TextureFormat.RGBA32)]

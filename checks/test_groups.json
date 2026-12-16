@@ -62,6 +62,7 @@
         "dotnet/tests/Resonite.Objects.Tests/ListMemberFixtures.cs",
         "dotnet/tests/Resonite.Objects.Tests/GltfSceneFixtures.cs",
         "dotnet/tests/Resonite.Objects.Tests/GltfMetallicMapFixtures.cs",
+        "dotnet/tests/Resonite.Objects.Tests/GltfTextureCases.cs",
         "external/Resonite.Assets/fixtures/gltf/**"
       ],
       "run": [

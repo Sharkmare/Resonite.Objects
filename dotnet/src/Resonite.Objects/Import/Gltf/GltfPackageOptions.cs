@@ -13,6 +13,9 @@ public sealed class GltfPackageOptions
     /// <summary>Parts of the scene to write without, each a <see cref="GltfLeaveOut"/> id, refused otherwise.</summary>
     public IReadOnlySet<string> LeaveOut { get; init; } = new HashSet<string>();
 
+    /// <summary>Marks every imported texture Uncompressed, so the GPU gets what the file holds.</summary>
+    public bool UncompressedTextures { get; init; }
+
     /// <summary>The object's name, the file name without its extension when left out.</summary>
     public string? ObjectName { get; init; }
 
