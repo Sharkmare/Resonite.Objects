@@ -1,4 +1,5 @@
 using Resonite.Code.Catalogs;
+using Resonite.Objects.Cli;
 using Resonite.Objects.Import.Gltf;
 using static Resonite.Objects.Tests.SaveTestSupport;
 
@@ -46,6 +47,37 @@ public class GltfAnimationPackageTests
         Assert.Contains("AnimationLosses", refused.Message, StringComparison.Ordinal);
         var (result, _) = Write("gltf/animation_lossy", new GltfPackageOptions { AnimationLosses = ["rotation-linear-nlerp", "animation-pointer-channels", "channels-without-node"] });
         Assert.Equal(3, result.AnimationLosses!.Count);
+    }
+
+    [Fact]
+    public void Subdividing_linear_rotations_keeps_their_motion_instead_of_refusing_it()
+    {
+        string[] otherLosses = ["animation-pointer-channels", "channels-without-node"];
+        var refused = Assert.Throws<GltfPackageException>(() => Write("gltf/animation_lossy", new GltfPackageOptions { AnimationLosses = otherLosses }));
+        Assert.Contains("rotation-linear-nlerp", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("SubdivideLinearRotations", refused.Message, StringComparison.Ordinal);
+
+        var (result, _) = Write("gltf/animation_lossy", new GltfPackageOptions { AnimationLosses = otherLosses, SubdivideLinearRotations = true });
+        Assert.DoesNotContain(result.AnimationLosses!, loss => loss.Name == "rotation-linear-nlerp");
+        Assert.Single(result.Warnings, warning => warning.StartsWith(GltfReportFindings.AnimationRotationsSubdivided + ":", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_command_line_subdivides_linear_rotations_when_asked()
+    {
+        string package = Path.Combine(Path.GetTempPath(), $"subdivide_{Guid.NewGuid():N}.resonitepackage");
+        string[] common = ["import-gltf", GltfFixtures.PathOf("gltf/animation_lossy"), "--out", package, "--profile", RepositoryPaths.Profile, "--catalog", GltfFixtures.Catalog, "--allow-animation-loss", "animation-pointer-channels,channels-without-node"];
+        try
+        {
+            Assert.Equal(Program.FoundErrors, Program.Run(common, new StringWriter(), new StringWriter()));
+            var output = new StringWriter();
+            Assert.Equal(Program.Saved, Program.Run([.. common, "--subdivide-linear-rotations"], output, new StringWriter()));
+            Assert.Contains(GltfReportFindings.AnimationRotationsSubdivided, output.ToString(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(package);
+        }
     }
 
     [Fact]

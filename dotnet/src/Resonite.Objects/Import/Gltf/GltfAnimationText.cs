@@ -22,14 +22,15 @@ internal static class GltfAnimationText
             string label = GltfPackageWriter.Label(file.Item("animations", animation), "animation", animation);
             try
             {
-                var conversion = GltfToAnimation.Convert(file, new GltfAnimationOptions { AnimationIndex = animation, AllowedLosses = options.AnimationLosses });
+                var conversion = GltfToAnimation.Convert(file, new GltfAnimationOptions { AnimationIndex = animation, AllowedLosses = options.AnimationLosses, SubdivideLinearRotations = options.SubdivideLinearRotations });
                 string url = PackageLayout.AssetUrl(package.WriteAsset(AnimXFormat.ToArray(conversion.Animation)));
                 written.Add(new WrittenAnimation(label, url, conversion));
                 losses.AddRange(conversion.Losses);
             }
             catch (LossRefusedException refused)
             {
-                refusals.Add($"animation {label}: {refused.Message} Accept them with their names in AnimationLosses.");
+                string keepMotion = refused.Losses.Any(loss => loss.Name == GltfToAnimation.RotationLinearNlerp) ? " SubdivideLinearRotations keeps the motion of linear rotations instead." : "";
+                refusals.Add($"animation {label}: {refused.Message} Accept them with their names in AnimationLosses.{keepMotion}");
             }
             catch (InvalidDataException invalid)
             {
@@ -105,6 +106,8 @@ internal static class GltfAnimationText
             int padding = PaddingTracks(animation.Conversion.Targets);
             if (padding > 0)
                 yield return $"{GltfReportFindings.AnimationNoPaddingTracks}: {where}: {Number(padding)} Position, Rotation or Scale tracks of animated nodes are not written; the engine's import adds a one key track for each, holding the node's rest";
+            if (animation.Conversion.AddedRotationKeys > 0)
+                yield return $"{GltfReportFindings.AnimationRotationsSubdivided}: {where}: {Number(animation.Conversion.AddedRotationKeys)} slerp keys are added inside linear rotation segments, so the engine's nlerp follows the file's slerp; the engine's import plays the keys as they are";
             if (animation.Conversion.Animation.GlobalDuration <= 0f)
                 yield return $"{GltfReportFindings.AnimationZeroLengthKept}: {where}: the clip is {animation.Conversion.Animation.GlobalDuration.ToString(CultureInfo.InvariantCulture)} seconds long and is written; the engine's import skips it";
         }

@@ -34,6 +34,7 @@ public static class GltfReportFindings
     public const string AnimationMorphWeightsUnbound = "animation-morph-weights-unbound";
     public const string AnimationNoPaddingTracks = "animation-no-padding-tracks";
     public const string AnimationZeroLengthKept = "animation-zero-length-kept";
+    public const string AnimationRotationsSubdivided = "animation-rotations-subdivided";
     public const string AnimationOnlyFirstPlays = "animation-only-first-plays";
     public const string AnimatorSavedStopped = "animator-saved-stopped";
 }

@@ -81,6 +81,8 @@ Each animation of the file becomes an AnimX asset under `Assets/Animations`, con
 
 The converter's losses are refused by name until they are accepted: `AnimationLosses` in the options, `--allow-animation-loss` on the command line (`rotation-linear-nlerp`, `animation-pointer-channels`, `channels-without-node`). Morph weight tracks are refused until `morph-weight-tracks` is in `LeaveOut`: Resonite Code cannot reference a blendshape weight, so the clip keeps those tracks and the Animator's field for each is `null`.
 
+`SubdivideLinearRotations` in the options, `--subdivide-linear-rotations` on the command line, keeps the motion of linear rotations instead of accepting `rotation-linear-nlerp`: Resonite.Assets adds slerp keys inside each segment whose nlerp parts from glTF's slerp, until the engine's path stays within a millionth of a radian, and the file's own keys keep their times and values. A refusal of `rotation-linear-nlerp` names the option.
+
 The engine's import of the same file differs, and each difference the file triggers is a line in the import report starting with its id:
 
 - `animator-saved-stopped`: the Animator is saved stopped at position 0 and not looping, since Resonite Code writes no playback state; the engine's import leaves it playing and looping.
@@ -89,6 +91,7 @@ The engine's import of the same file differs, and each difference the file trigg
 - `animation-morph-weights-unbound`: morph weight tracks are in the clip and drive nothing; the engine's import makes no track for them.
 - `animation-no-padding-tracks`: the engine's import adds a one key track for each of Position, Rotation and Scale a node does not animate; the package writes only the tracks the file has.
 - `animation-zero-length-kept`: a zero length clip is written; the engine's import skips it.
+- `animation-rotations-subdivided`: slerp keys were added inside linear rotation segments, with their count; the engine's import plays the file's keys as they are, so its rotations take the nlerp path between them.
 - `animation-only-first-plays`: the file has several animations and the Animator plays the first, as the engine's import does.
 
 `testing/engine_probes/gltf_package_animation_live.py` in the workspace imports a skinned strip with a linear rotation, a STEP translation and a linear scale both ways on a node client, sets both Animators to the same clip times and reads the joint slots back: the rotation and scale match the engine's import within 1e-4 at five clip times, the STEP translation holds where the engine's import interpolates, and an Animator whose fields are in the wrong order fails it. The engine tests (`GltfAnimationEngineTests`) bind each track to the slot and member it names and check a STEP track holds against the engine's own sampling.
