@@ -40,7 +40,18 @@ public static class GltfPackageWriter
         var losses = new List<ConversionLoss>();
         for (int mesh = 0; mesh < file.Count("meshes"); mesh++)
         {
-            GltfMeshConversion conversion = GltfToMesh.Convert(file, WithMesh(options.Mesh, mesh));
+            GltfMeshConversion conversion;
+            try
+            {
+                conversion = GltfToMesh.Convert(file, WithMesh(options.Mesh, mesh));
+            }
+            catch (LossRefusedException refused)
+            {
+                // Collected like an animation's, so every mesh that loses something is named in one refusal.
+                refusals.Add($"{Label(file.Item("meshes", mesh), "mesh", mesh)}: {refused.Message} Accept them with their names in Mesh.AllowedLosses.");
+                continue;
+            }
+
             string url = PackageLayout.AssetUrl(package.WriteAsset(MeshXFormat.ToArray(conversion.Mesh)));
             meshes.Add(new WrittenMesh(Label(file.Item("meshes", mesh), "mesh", mesh), url, conversion.Mesh.BlendShapes.Count, JointNodes(file, mesh, conversion.Mesh.Bones.Count, refusals)));
             losses.AddRange(conversion.Losses);

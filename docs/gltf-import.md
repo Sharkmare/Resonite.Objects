@@ -28,6 +28,10 @@ A source the repack cannot decode (a format other than PNG and JPEG) is refused 
 
 By default every texture the import writes keeps the engine's default, which block-compresses it on the GPU (`StaticTextureProvider`: on Windows and Linux BC1 or BC3, BC3nm for a normal map and BC6H for a half-float image, on Android ETC2). That compression loses detail. `--uncompressed-textures` (`GltfPackageOptions.UncompressedTextures`) marks every imported texture `Uncompressed`, the metallic map and images no material samples included, so the GPU gets what the file holds as raw RGBA, or raw half RGBA for a 16-bit map. The flag changes no other component.
 
+## Mesh losses
+
+Every mesh goes through `GltfToMesh` in Resonite.Assets, whose losses are refused by name until they are accepted: `Mesh.AllowedLosses` in the options, `--allow-mesh-loss` on the command line. `uv-flip-rounding`, for one, moves a texture coordinate below V 0.5 by up to 2^-25 when V is flipped into the engine's convention, and `custom-attributes` drops vertex attributes no MeshX stream holds. The refusal names every mesh and loss at once, and a name the mesh converter does not define is refused before anything is converted.
+
 ## Node transforms
 
 The engine's import mirrors a glTF scene on X into its left-handed space, and Resonite.Assets converts meshes the same way, so each node's transform is mirrored to match: a translation's x and a rotation's y and z change sign, a scale is kept. These are sign changes, so the slot holds the file's bits. The engine normalizes a rotation as it sets one (`Slot.LocalRotation` keeps `value.FastNormalized`), so a loaded slot holds the file's rotation normalized.

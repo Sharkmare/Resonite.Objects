@@ -46,7 +46,7 @@ Exit codes: 0 saved, 1 the file has errors or holds something version 1 cannot s
 
 ## Writing a glTF file as a package
 
-`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]] [--uncompressed-textures] [--text OUT.rcode]`
+`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]] [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--uncompressed-textures] [--text OUT.rcode]`
 
 The engine's own model import loses part of what a glTF file says (Resonite.Assets catalogs each loss in `catalog/import_findings.json`). A package does not go through that import, so it can hold what the file's author wrote. `import-gltf` writes the default scene of a static glTF file as a ResonitePackage:
 
@@ -70,6 +70,8 @@ Where no component can hold what the file says, the writer refuses with the exac
 Textures keep the engine's default block compression on the GPU, which loses detail. `--uncompressed-textures` marks every imported texture `Uncompressed`, so the GPU gets what the file holds ([docs/gltf-import.md](docs/gltf-import.md)).
 
 `--leave` names findings to write as if the file had said nothing about them: each member involved keeps the value the engine gives a new component. That is also how a refused material is accepted. `--text` writes the object as Resonite Code too; the package is saved from that text through the checker. The catalog needs the components the writer uses; [fixtures/catalog/gltf-package-catalog.json](fixtures/catalog/gltf-package-catalog.json) holds them for the tested build.
+
+Every mesh goes through Resonite.Assets' mesh converter, whose losses are refused by name until `--allow-mesh-loss` (`Mesh.AllowedLosses` in the options) accepts them: `uv-flip-rounding`, for one, moves a texture coordinate below V 0.5 by up to 2^-25 when V is flipped into the engine's convention, and `custom-attributes` drops vertex attributes no MeshX stream holds. The refusal names every mesh and loss at once.
 
 The writer refuses, never drops, what this version cannot carry: a mesh placed with different skins, a second scene, a node in no scene, a matrix with shear, a node or texture extension. Cameras and `KHR_lights_punctual` lights are refused too, and `--leave-out cameras,lights` writes the rest of the scene without them. Every animation is an AnimX asset made by Resonite.Assets and the root `Animator` plays the first; [docs/gltf-import.md](docs/gltf-import.md) gives how, the losses `--allow-animation-loss` accepts and how the result differs from the engine's import. [docs/gltf-import.md](docs/gltf-import.md) gives the rules and what rendering would still need.
 

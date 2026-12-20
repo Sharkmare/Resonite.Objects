@@ -34,6 +34,9 @@ public sealed class GltfPackageOptions
         var unknownParts = LeaveOut.Where(id => !GltfLeaveOut.All.Contains(id)).ToList();
         if (unknownParts.Count > 0)
             throw new GltfPackageException([$"{string.Join(", ", unknownParts)} is not a part the glTF package writer can leave out; it can leave out {string.Join(", ", GltfLeaveOut.All)}"]);
+        var unknownMeshLosses = Mesh.AllowedLosses.Where(name => !GltfToMesh.LossNames.Contains(name)).ToList();
+        if (unknownMeshLosses.Count > 0)
+            throw new GltfPackageException([$"{string.Join(", ", unknownMeshLosses)} is not a mesh loss; the mesh conversion defines {string.Join(", ", GltfToMesh.LossNames)}"]);
         if (Mesh.MeshIndex is not null || Mesh.MeshName is not null)
             throw new GltfPackageException(["the package holds every mesh of the file, so a mesh is not chosen"]);
     }
