@@ -46,7 +46,7 @@ Exit codes: 0 saved, 1 the file has errors or holds something version 1 cannot s
 
 ## Writing a glTF file as a package
 
-`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]] [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--uncompressed-textures] [--text OUT.rcode]`
+`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]] [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--materials OVERRIDES.json] [--uncompressed-textures] [--text OUT.rcode]`
 
 The engine's own model import loses part of what a glTF file says (Resonite.Assets catalogs each loss in `catalog/import_findings.json`). A package does not go through that import, so it can hold what the file's author wrote. `import-gltf` writes the default scene of a static glTF file as a ResonitePackage:
 
@@ -66,6 +66,8 @@ What the materials follow:
 - the default morph target weights on the renderer, a node's weights before its mesh's.
 
 Where no component can hold what the file says, the writer refuses with the exact reason and the finding id that accepts the loss. Examples: a double-sided material that blends, a double-sided material on a second UV set, an occlusion strength, a rotated texture transform, a material extension no engine material has, a metallic-roughness texture in a format the repack cannot decode.
+
+`--materials` writes, for each glTF material it names, the material component and members the override gives in place of the writer's own choice, with driver components such as a `Panner2D` beside it, each checked against the catalog ([docs/gltf-import.md](docs/gltf-import.md), "Material overrides").
 
 Textures keep the engine's default block compression on the GPU, which loses detail. `--uncompressed-textures` marks every imported texture `Uncompressed`, so the GPU gets what the file holds ([docs/gltf-import.md](docs/gltf-import.md)).
 

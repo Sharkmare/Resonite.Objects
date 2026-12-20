@@ -5,7 +5,7 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 namespace Resonite.Objects.Import.Gltf;
 
 /// <summary>One StaticTexture2D per glTF texture and use, because a normal map is flagged.</summary>
-internal readonly record struct TextureUse(int Texture, bool NormalMap, MetallicRepack? Repack = null, bool Occlusion = false, bool OcclusionToGreen = false);
+internal readonly record struct TextureUse(int Texture, bool NormalMap, MetallicRepack? Repack = null, bool Occlusion = false, bool OcclusionToGreen = false, bool Linear = false);
 
 /// <summary>The factors a metallic-roughness texture is repacked with.</summary>
 internal readonly record struct MetallicRepack(float MetallicFactor, float RoughnessFactor)

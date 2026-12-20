@@ -24,6 +24,39 @@ The engine reads a 16-bit PNG as half floats: `TextureDecoder.FromFreeImage` giv
 
 A source the repack cannot decode (a format other than PNG and JPEG) is refused with `metallic-roughness-texture-misread`, which writes the material without the map. Leaving that finding writes what the engine's import builds from the same file: no map, and no `Metallic` or `Smoothness`, since the import's mapper waits on a texture nothing references and never writes them, so the material keeps `PBS_Metallic`'s defaults of 0 and 0.25. The render rig's model check (`testing/engine_probes/gltf_render`, `model_original_left_but_factors`) puts the crate with that finding left 1.71 levels from the engine's import, where it was 38.06 when the factors were written.
 
+## Material overrides
+
+The writer picks a material component from what the glTF file says (`PBS_Metallic`, a dual-sided or multi-UV type, `UnlitMaterial`). A source format with richer materials than glTF, such as a game's toon or layered shaders, can name the component and members per glTF material instead: `--materials OVERRIDES.json` (`GltfPackageOptions.MaterialOverrides`, read by `GltfMaterialOverrides.Read`). A material with no override keeps the writer's choice.
+
+```json
+{
+  "format": "resonite-objects-material-overrides",
+  "formatVersion": 1,
+  "materials": {
+    "0": {
+      "type": "XiexeToonMaterial",
+      "members": {
+        "Color": {"color": [0.25, 0.5, 0.75, 1]},
+        "MainTexture": {"texture": 0},
+        "MetallicGlossMap": {"texture": 0, "as": "metallic-gloss"},
+        "Glossiness": 0.375,
+        "Outline": "Lit",
+        "UseVertexColors": true
+      },
+      "drivers": [
+        {"type": "Panner2D", "drive": "_target", "target": "MainTextureOffset", "members": {"_speed": {"float2": [0.5, -0.25]}}}
+      ]
+    }
+  }
+}
+```
+
+A key is a glTF material index. A member value is a number (a `float` member), `true` or `false`, an enum value name, `{"int": n}`, `{"float2": [x, y]}`, `{"color": [r, g, b, a]}` (linear, as glTF factors are, written `colorX(..., Linear)`) or `{"texture": n, "as": ROLE}` naming a glTF texture. The role decides the `StaticTexture2D` written for it: `color` (the default) as the file has it, `linear` marked `PreferredProfile = Linear` for masks and other data, `normal` marked `IsNormalMap`, `metallic-gloss` repacked from glTF's blue metal and green roughness to metallic in red and smoothness in alpha (the layout `XiexeToonMaterial`'s `MetallicGlossMap` and every PBS type read) and marked Linear, `occlusion` marked Linear, `occlusion-green` the same with red copied into green for `PBS_Metallic`, which reads occlusion from green (see Metallic and roughness above). A driver is a component written in the material's slot whose drive member drives a field of the material, such as a `Panner2D` scrolling a texture offset.
+
+Every override is checked against the catalog before anything is converted, and each problem is a refusal naming the override and member: a type that is not a material component, a member the component does not have, a value that does not fit the member's type, an enum name the engine's enum does not have, a texture index outside the file, a driver whose drive member is not a drive or whose target is not a field of the drive's type, and a member set by the override and also driven. A file that does not parse is refused as it is read (`GltfMaterialOverrideException`).
+
+`XiexeToonMaterial` is written at its type version 2 with the build's feature flags, so the engine runs neither of its load migrations (`OnLoading` in the decompiled `XiexeToonMaterial.cs`: the legacy cutout flag below version 1, the gamma adjustment of its colours below version 2) and every colour loads as written. `GltfMaterialOverrideEngineTests` loads an overridden package and reads the members and texture profiles back from the engine, and watches the `Panner2D` move the texture offset by speed times elapsed time as frames run.
+
 ## Texture compression
 
 By default every texture the import writes keeps the engine's default, which block-compresses it on the GPU (`StaticTextureProvider`: on Windows and Linux BC1 or BC3, BC3nm for a normal map and BC6H for a half-float image, on Android ETC2). That compression loses detail. `--uncompressed-textures` (`GltfPackageOptions.UncompressedTextures`) marks every imported texture `Uncompressed`, the metallic map and images no material samples included, so the GPU gets what the file holds as raw RGBA, or raw half RGBA for a 16-bit map. The flag changes no other component.

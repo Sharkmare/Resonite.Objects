@@ -33,6 +33,7 @@
     <Compile Include="..\Resonite.Objects.Tests\GltfSceneFixtures.cs" Link="GltfSceneFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfMetallicMapFixtures.cs" Link="GltfMetallicMapFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfTextureCases.cs" Link="GltfTextureCases.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\GltfMaterialOverrideFixtures.cs" Link="GltfMaterialOverrideFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GraphFixtures.cs" Link="GraphFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\UixSpliceFixtures.cs" Link="UixSpliceFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\MemberFixtures.cs" Link="MemberFixtures.cs" />

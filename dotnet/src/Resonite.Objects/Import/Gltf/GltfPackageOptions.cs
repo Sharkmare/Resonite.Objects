@@ -16,6 +16,9 @@ public sealed class GltfPackageOptions
     /// <summary>The animation losses to accept, each a <see cref="GltfToAnimation"/> loss name, passed to Resonite.Assets for every animation.</summary>
     public IReadOnlyCollection<string> AnimationLosses { get; init; } = [];
 
+    /// <summary>Per glTF material index, the material component written in place of the one the writer chooses, checked against the catalog.</summary>
+    public IReadOnlyDictionary<int, GltfMaterialOverride> MaterialOverrides { get; init; } = new Dictionary<int, GltfMaterialOverride>();
+
     /// <summary>Marks every imported texture Uncompressed, so the GPU gets what the file holds.</summary>
     public bool UncompressedTextures { get; init; }
 

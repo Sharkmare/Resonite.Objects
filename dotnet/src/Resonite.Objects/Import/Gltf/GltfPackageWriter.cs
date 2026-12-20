@@ -32,6 +32,7 @@ public static class GltfPackageWriter
         // What this version cannot carry is refused before any conversion, so the reasons come together.
         RefuseWhatTheSceneCannotCarry(file, options, refusals, warnings);
         IReadOnlyList<int> roots = SceneRoots(file, refusals);
+        refusals.AddRange(GltfMaterialOverrides.Check(options.MaterialOverrides, catalog, file.Count("materials"), file.Count("textures")));
         if (refusals.Count > 0)
             throw new GltfPackageException(refusals);
 
@@ -229,7 +230,9 @@ public static class GltfPackageWriter
             {
                 JsonElement? description = material is int found ? file.Item("materials", found) : null;
                 string label = material is int named ? Label(description!.Value, "material", named) : "default (the file names none)";
-                materials[id] = (label, GltfMaterialText.Write(description, label, id, options, textures.IdOf, textures.HasImage, refusals));
+                materials[id] = (label, material is int overridden && options.MaterialOverrides.TryGetValue(overridden, out GltfMaterialOverride? replacement)
+                    ? GltfMaterialOverrides.Write(replacement, id, textures.IdOf)
+                    : GltfMaterialText.Write(description, label, id, options, textures.IdOf, textures.HasImage, refusals));
             }
             ids.Add(id);
         }
@@ -301,7 +304,18 @@ public static class GltfPackageWriter
         text.AppendLine("    }");
         text.AppendLine("    slot Materials {");
         foreach (var (_, (label, line)) in materials)
-            text.AppendLine($"      slot {String(label)} {{ {line} }}");
+        {
+            // An override's drivers sit beside its material, one component per line.
+            if (!line.Contains('\n'))
+            {
+                text.AppendLine($"      slot {String(label)} {{ {line} }}");
+                continue;
+            }
+            text.AppendLine($"      slot {String(label)} {{");
+            foreach (string component in line.Split('\n'))
+                text.AppendLine($"        {component}");
+            text.AppendLine("      }");
+        }
         text.AppendLine("    }");
         text.AppendLine("    slot Textures {");
         foreach (var texture in textures.Written)

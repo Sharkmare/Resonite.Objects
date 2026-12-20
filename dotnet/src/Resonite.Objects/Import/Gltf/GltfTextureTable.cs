@@ -56,11 +56,11 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
         }
         else if (texture.TryGetProperty("source", out source))
         {
-            id = $"texture_{use.Texture}{(use.NormalMap ? "_normal" : "")}{(use.Occlusion ? "_occlusion" : "")}{(use.OcclusionToGreen ? "_green" : "")}";
+            id = $"texture_{use.Texture}{(use.NormalMap ? "_normal" : "")}{(use.Occlusion ? "_occlusion" : "")}{(use.OcclusionToGreen ? "_green" : "")}{(use.Linear ? "_linear" : "")}";
             string label = GltfPackageWriter.Label(file.Item("images", source.GetInt32()), "image", source.GetInt32());
-            string useLabel = use.NormalMap ? " (normal map)" : use.OcclusionToGreen ? " (occlusion map, red copied to green)" : use.Occlusion ? " (occlusion map)" : "";
+            string useLabel = use.NormalMap ? " (normal map)" : use.OcclusionToGreen ? " (occlusion map, red copied to green)" : use.Occlusion ? " (occlusion map)" : use.Linear ? " (linear data)" : "";
             // On all three PBS types a render matched occlusion to its baseline only as Linear.
-            string? profile = use.Occlusion ? "PreferredProfile = Linear" : null;
+            string? profile = use.Occlusion || use.Linear ? "PreferredProfile = Linear" : null;
             string url = use.OcclusionToGreen ? OcclusionInGreenUrl(source.GetInt32(), label) : ImageUrl(source.GetInt32());
             Written.Add((label + useLabel, Line(id, texture, url, use.NormalMap, profile)));
         }

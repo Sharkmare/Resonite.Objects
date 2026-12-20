@@ -24,7 +24,7 @@ public static class Program
                                 [--catalog CATALOG.json] [--object NAME]
           resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]]
-                                [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]]
+                                [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--materials OVERRIDES.json]
                                 [--uncompressed-textures] [--text OUT.rcode]
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
@@ -51,7 +51,8 @@ public static class Program
                bound to. Its animations are AnimX assets played by one Animator; --allow-animation-loss accepts the losses of
                Resonite.Assets' converter (rotation-linear-nlerp, animation-pointer-channels, channels-without-node), and
                --allow-mesh-loss those of its mesh converter (uv-flip-rounding, custom-attributes and the others it names when it
-               refuses). --uncompressed-textures marks every imported texture Uncompressed, keeping
+               refuses). --materials writes the material component each override names for its glTF material, checked
+               against the catalog. --uncompressed-textures marks every imported texture Uncompressed, keeping
                what the file holds on the GPU instead of the engine's block compression. --text writes the object
                as Resonite Code too. Exit 0: written; 1: refused or does not check; 2: misuse.
         read   writes a saved object record as Resonite Code (to --out, or to the output), after saving the text
@@ -111,7 +112,7 @@ public static class Program
             errors.WriteLine(Usage);
             return Misuse;
         }
-        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or RecordReadException or LayerStackException or UixSpecException or ParticleEffectException)
+        catch (Exception exception) when (exception is ObjectSaveException or GltfPackageException or GltfMaterialOverrideException or RecordReadException or LayerStackException or UixSpecException or ParticleEffectException)
         {
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return FoundErrors;
@@ -182,6 +183,7 @@ public static class Program
         var animationLosses = new HashSet<string>(StringComparer.Ordinal);
         var meshLosses = new HashSet<string>(StringComparer.Ordinal);
         bool uncompressedTextures = false;
+        string? materialOverridesPath = null;
         for (var index = 0; index < arguments.Length; index++)
         {
             switch (arguments[index])
@@ -192,6 +194,7 @@ public static class Program
                 case "--text": textPath = Value(arguments, ref index); break;
                 case "--leave": leave.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case "--uncompressed-textures": uncompressedTextures = true; break;
+                case "--materials": materialOverridesPath = Value(arguments, ref index); break;
                 case "--leave-out": leaveOut.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case "--allow-animation-loss": animationLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case "--allow-mesh-loss": meshLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
@@ -213,7 +216,8 @@ public static class Program
         if (string.IsNullOrEmpty(catalogPath))
             throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
 
-        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, LeaveOut = leaveOut, AnimationLosses = animationLosses, Mesh = new GltfMeshOptions { AllowedLosses = meshLosses }, UncompressedTextures = uncompressedTextures };
+        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, LeaveOut = leaveOut, AnimationLosses = animationLosses, Mesh = new GltfMeshOptions { AllowedLosses = meshLosses }, UncompressedTextures = uncompressedTextures,
+            MaterialOverrides = materialOverridesPath is null ? new Dictionary<int, GltfMaterialOverride>() : GltfMaterialOverrides.Read(materialOverridesPath) };
         var result = GltfPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
         foreach (var warning in result.Warnings)
             output.WriteLine($"{source}: warning: {warning}");
