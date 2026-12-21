@@ -1,0 +1,5 @@
+{
+ "components": ["AtlasInfo", "UVAtlasAnimator", "ValueGradientDriver<T>", "Panner1D", "UnlitMaterial", "UI_UnlitMaterial", "StaticTexture2D", "QuadMesh", "MeshRenderer", "Canvas", "RawImage", "Animator", "StaticAnimationProvider"],
+ "nodes": [],
+ "types": ["int", "float", "bool"]
+}

@@ -8,6 +8,7 @@ using Resonite.Objects.Particles;
 using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
 using Resonite.Objects.Uix;
+using Resonite.Objects.Atlas;
 
 namespace Resonite.Objects.Cli;
 
@@ -29,6 +30,8 @@ public static class Program
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
+          resonite-objects atlas FILE(.png|.gif|.webp) --out OUT.resonitepackage --profile PROFILE.json
+                                [--catalog CATALOG.json] [--form world|ui] [--timing always|clip] [--height N] [--name NAME] [--text OUT.rcode]
           resonite-objects ui SPEC.json --out OUT(.resonitepackage|.brson) --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
           resonite-objects uix-vocabulary --out FILE.json
@@ -98,6 +101,7 @@ public static class Program
                 "read" => RunRead(arguments[1..], output),
                 "layers" => RunLayers(arguments[1..], output),
                 "ui" => RunUi(arguments[1..], output),
+                "atlas" => RunAtlas(arguments[1..], output),
                 "uix-vocabulary" => RunUixVocabulary(arguments[1..], output),
                 "map-bones" => RunMapBones(arguments[1..], output),
                 "finger-curls" => FingerCommands.RunFingerCurls(arguments[1..], output),
@@ -224,6 +228,59 @@ public static class Program
         if (textPath is not null)
             File.WriteAllText(textPath, result.Text);
         output.WriteLine($"wrote {outPath}");
+        return Saved;
+    }
+
+    private static int RunAtlas(string[] arguments, TextWriter output)
+    {
+        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null, name = null;
+        var form = AtlasForm.World;
+        var timing = AtlasTiming.Always;
+        float height = 1f;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                case "--profile": profilePath = Value(arguments, ref index); break;
+                case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case "--text": textPath = Value(arguments, ref index); break;
+                case "--name": name = Value(arguments, ref index); break;
+                case "--form": form = Enum.TryParse(Value(arguments, ref index), ignoreCase: true, out AtlasForm parsedForm) ? parsedForm : throw new UsageException("--form is world or ui"); break;
+                case "--timing": timing = Enum.TryParse(Value(arguments, ref index), ignoreCase: true, out AtlasTiming parsedTiming) ? parsedTiming : throw new UsageException("--timing is always or clip"); break;
+                case "--height": height = float.TryParse(Value(arguments, ref index), System.Globalization.CultureInfo.InvariantCulture, out float parsedHeight) ? parsedHeight : throw new UsageException("--height is a number"); break;
+                case var option when option.StartsWith("--", StringComparison.Ordinal):
+                    throw new UsageException($"unknown option {option}");
+                default:
+                    if (source is not null)
+                        throw new UsageException("atlas takes one file");
+                    source = arguments[index];
+                    break;
+            }
+        }
+
+        if (source is null || outPath is null || profilePath is null)
+            throw new UsageException("atlas needs a file, --out and --profile");
+        if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
+            throw new UsageException("atlas writes a .resonitepackage, which carries the texture");
+        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
+        if (string.IsNullOrEmpty(catalogPath))
+            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+
+        var options = new AtlasObjectOptions { Form = form, Timing = timing, Height = height, ObjectName = name };
+        AtlasObjectResult result;
+        try
+        {
+            result = AtlasObjectWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
+        }
+        catch (AtlasObjectException refusal)
+        {
+            output.WriteLine($"resonite-objects: {refusal.Message}");
+            return FoundErrors;
+        }
+        if (textPath is not null)
+            File.WriteAllText(textPath, result.Text);
+        output.WriteLine($"wrote {outPath}: {result.Atlas.FrameCount} frames in a {result.Atlas.Columns} by {result.Atlas.Rows} grid, {result.Atlas.Timing.Total}");
         return Saved;
     }
 
