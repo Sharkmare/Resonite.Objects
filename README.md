@@ -81,6 +81,8 @@ The writer refuses, never drops, what this version cannot carry: a mesh placed w
 
 ## Writing an animated image
 
+`resonite-objects import-fbx FILE.fbx --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave-out PART[,PART]] [--allow-mesh-loss LOSS[,LOSS]] [--allow-animation-loss LOSS[,LOSS]] [--text OUT.rcode]` writes an FBX scene as a package with one slot per model, its meshes, skins and animations, and names each difference from the engine's own import ([docs/fbx-import.md](docs/fbx-import.md)).
+
 `resonite-objects atlas FILE --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--form world|ui] [--timing always|clip]` packs an animated PNG, GIF or WebP into an atlas and writes the object that plays it: an `AtlasInfo`, a `UVAtlasAnimator` on an unlit material, and a `Panner1D` with a `ValueGradientDriver` (or an `Animator` over an AnimX clip) for the timing. [docs/animated-images.md](docs/animated-images.md) gives the forms, the timing and the limits.
 
 ## Writing a layered animation
@@ -204,7 +206,7 @@ The presets are `fire`, `smoke`, `sparks`, `magic`, `dust` and `trails`. Each dr
 | `fixtures/profiles/` | save profiles: engine version and feature flags |
 | `fixtures/images/` | images the decoder tests read, and the script that writes them |
 | `fixtures/catalog/` | the catalogs of the components a glTF package, a layered animation and a particle effect use, and of the UIX components and graph nodes an object with nested uis uses, held to the engine by the engine tests; the catalogs of the nodes the graph tests use and of the components the member kind and playback tests use, copied by `extract_catalog.py` from a catalog Resonite.Code generated from the install |
-| `docs/` | module documentation: [layered animation](docs/animation-layers.md), [UIX](docs/uix.md), [hands](docs/hands.md), [glTF import](docs/gltf-import.md), [animated images](docs/animated-images.md), [images](docs/images.md), [records](docs/records.md), [testing against the engine](docs/testing.md) |
+| `docs/` | module documentation: [layered animation](docs/animation-layers.md), [UIX](docs/uix.md), [hands](docs/hands.md), [glTF import](docs/gltf-import.md), [FBX import](docs/fbx-import.md), [animated images](docs/animated-images.md), [images](docs/images.md), [records](docs/records.md), [testing against the engine](docs/testing.md) |
 | `fixtures/engine/` | the layout of a record the engine saved, which written records are held to |
 | `fixtures/uix/` | UIX specs the UI tests write, and `uix-vocabulary.json`, the names a spec may use |
 | `fixtures/fonts/` | Poppins Medium, the engine's default main font, with its OFL license, for the UIX font test |

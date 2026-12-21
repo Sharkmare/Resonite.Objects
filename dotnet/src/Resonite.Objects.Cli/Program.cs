@@ -9,6 +9,7 @@ using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
 using Resonite.Objects.Uix;
 using Resonite.Objects.Atlas;
+using Resonite.Objects.Import.Fbx;
 
 namespace Resonite.Objects.Cli;
 
@@ -30,6 +31,9 @@ public static class Program
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
+          resonite-objects import-fbx FILE.fbx --out OUT.resonitepackage --profile PROFILE.json
+                                [--catalog CATALOG.json] [--leave-out PART[,PART]] [--allow-mesh-loss LOSS[,LOSS]]
+                                [--allow-animation-loss LOSS[,LOSS]] [--text OUT.rcode]
           resonite-objects atlas FILE(.png|.gif|.webp) --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--form world|ui] [--timing always|clip] [--height N] [--name NAME] [--text OUT.rcode]
           resonite-objects ui SPEC.json --out OUT(.resonitepackage|.brson) --profile PROFILE.json
@@ -102,6 +106,7 @@ public static class Program
                 "layers" => RunLayers(arguments[1..], output),
                 "ui" => RunUi(arguments[1..], output),
                 "atlas" => RunAtlas(arguments[1..], output),
+                "import-fbx" => RunImportFbx(arguments[1..], output),
                 "uix-vocabulary" => RunUixVocabulary(arguments[1..], output),
                 "map-bones" => RunMapBones(arguments[1..], output),
                 "finger-curls" => FingerCommands.RunFingerCurls(arguments[1..], output),
@@ -225,6 +230,59 @@ public static class Program
             MaterialOverrides = materialOverridesPath is null ? new Dictionary<int, GltfMaterialOverride>() : GltfMaterialOverrides.Read(materialOverridesPath) };
         var result = GltfPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
         foreach (var warning in result.Warnings)
+            output.WriteLine($"{source}: warning: {warning}");
+        if (textPath is not null)
+            File.WriteAllText(textPath, result.Text);
+        output.WriteLine($"wrote {outPath}");
+        return Saved;
+    }
+
+    private static int RunImportFbx(string[] arguments, TextWriter output)
+    {
+        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
+        IReadOnlySet<string> leaveOut = new HashSet<string>();
+        IReadOnlyCollection<string> meshLosses = [], animationLosses = [];
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--out": outPath = Value(arguments, ref index); break;
+                case "--profile": profilePath = Value(arguments, ref index); break;
+                case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case "--text": textPath = Value(arguments, ref index); break;
+                case "--leave-out": leaveOut = Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(); break;
+                case "--allow-mesh-loss": meshLosses = Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries); break;
+                case "--allow-animation-loss": animationLosses = Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries); break;
+                case var option when option.StartsWith("--", StringComparison.Ordinal):
+                    throw new UsageException($"unknown option {option}");
+                default:
+                    if (source is not null)
+                        throw new UsageException("import-fbx takes one file");
+                    source = arguments[index];
+                    break;
+            }
+        }
+
+        if (source is null || outPath is null || profilePath is null)
+            throw new UsageException("import-fbx needs a file, --out and --profile");
+        if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
+            throw new UsageException("import-fbx writes a .resonitepackage, which carries the meshes");
+        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
+        if (string.IsNullOrEmpty(catalogPath))
+            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+
+        FbxPackageResult result;
+        try
+        {
+            result = FbxPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath),
+                new FbxPackageOptions { LeaveOut = leaveOut, MeshLosses = meshLosses, AnimationLosses = animationLosses });
+        }
+        catch (FbxPackageException refusal)
+        {
+            output.WriteLine($"resonite-objects: {refusal.Message}");
+            return FoundErrors;
+        }
+        foreach (string warning in result.Warnings)
             output.WriteLine($"{source}: warning: {warning}");
         if (textPath is not null)
             File.WriteAllText(textPath, result.Text);
