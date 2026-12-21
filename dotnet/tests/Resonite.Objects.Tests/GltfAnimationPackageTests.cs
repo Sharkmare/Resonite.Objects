@@ -26,7 +26,7 @@ public class GltfAnimationPackageTests
         var (result, _) = Write("gltf/animation_step_and_cubic", new GltfPackageOptions());
         foreach (string id in new[] { GltfReportFindings.AnimatorSavedStopped, GltfReportFindings.AnimationStepKept, GltfReportFindings.AnimationCubicSplineKept, GltfReportFindings.AnimationNoPaddingTracks })
             Assert.Single(result.Warnings, warning => warning.StartsWith(id + ":", StringComparison.Ordinal));
-        Assert.DoesNotContain(result.Warnings, warning => warning.StartsWith(GltfReportFindings.AnimationMorphWeightsUnbound, StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Warnings, warning => warning.StartsWith(GltfReportFindings.AnimationMorphWeightsDriven, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -81,13 +81,12 @@ public class GltfAnimationPackageTests
     }
 
     [Fact]
-    public void Morph_weight_tracks_are_refused_until_they_are_left_out_and_then_bind_to_nothing()
+    public void Morph_weight_tracks_bind_to_the_blendshape_weight_each_names()
     {
-        var refused = Assert.Throws<GltfPackageException>(() => Write("gltf/animation_morph_weights", new GltfPackageOptions()));
-        Assert.Contains(GltfLeaveOut.MorphWeightTracks, refused.Message, StringComparison.Ordinal);
-        var (result, _) = Write("gltf/animation_morph_weights", new GltfPackageOptions { LeaveOut = new HashSet<string> { GltfLeaveOut.MorphWeightTracks } });
-        Assert.Contains("Fields = [null, null, null, null]", result.Text, StringComparison.Ordinal);
-        Assert.Single(result.Warnings, warning => warning.StartsWith(GltfReportFindings.AnimationMorphWeightsUnbound + ":", StringComparison.Ordinal));
+        var (result, _) = Write("gltf/animation_morph_weights", new GltfPackageOptions());
+        Assert.Contains("Fields = [@skinned_0.BlendShapeWeights[0], @skinned_0.BlendShapeWeights[1], @skinned_1.BlendShapeWeights[0], @skinned_1.BlendShapeWeights[1]]", result.Text, StringComparison.Ordinal);
+        Assert.Contains("SkinnedMeshRenderer as skinned_1 { Mesh = @mesh_0; Materials = [@default_material]; BoundsComputeMethod = Static; BlendShapeWeights = [0, 0] }", result.Text, StringComparison.Ordinal);
+        Assert.Single(result.Warnings, warning => warning.StartsWith(GltfReportFindings.AnimationMorphWeightsDriven + ":", StringComparison.Ordinal));
     }
 
     [Fact]

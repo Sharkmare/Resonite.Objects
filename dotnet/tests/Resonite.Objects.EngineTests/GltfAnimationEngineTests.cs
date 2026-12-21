@@ -68,6 +68,42 @@ public class GltfAnimationEngineTests(OfflineEngineFixture fixture)
         });
     }
 
+    [Fact]
+    public void Each_morph_weight_track_drives_the_blendshape_weight_it_names()
+    {
+        string path = GltfFixtures.PathOf("gltf/animation_morph_weights");
+        var (_, package) = GltfFixtures.WriteFile(path, GltfCatalog, Profile, new GltfPackageOptions());
+        var targets = Resonite.Assets.Gltf.GltfToAnimation.Convert(path, new Resonite.Assets.Gltf.GltfAnimationOptions { AnimationIndex = 0 }).Targets
+            .Where(target => target.Path == Resonite.Assets.Gltf.GltfAnimationPath.Weights).ToList();
+        Assert.NotEmpty(targets);
+        WithImported(package, root =>
+        {
+            var animator = root.GetComponentInChildren<Animator>();
+            AnimX clip = animator.Clip.Asset.Data;
+            var moved = new HashSet<(string, int)>();
+            foreach (float fraction in ClipFractions)
+            {
+                float seconds = fraction * (float)animator.ClipLength;
+                _engine.Modify(() =>
+                {
+                    animator.Loop = false;
+                    animator.Position = seconds;
+                });
+                _engine.Frames(SettleFrames);
+                foreach (var target in targets)
+                {
+                    float expected = ((IAnimationTrack<float>)clip[target.TrackIndex]).Sample(seconds);
+                    var renderer = root.FindChild(target.NodeName, matchSubstring: false, ignoreCase: false, maxDepth: -1).GetComponent<SkinnedMeshRenderer>();
+                    float actual = renderer.BlendShapeWeights[target.MorphTargetIndex!.Value];
+                    Assert.True(Math.Abs(expected - actual) <= Tolerance, $"at {seconds} s {target.NodeName} morph target {target.MorphTargetIndex} should be {expected} and is {actual}");
+                    if (MathX.Abs(actual) > Tolerance)
+                        moved.Add((target.NodeName, target.MorphTargetIndex!.Value));
+                }
+            }
+            Assert.Equal(targets.Count, moved.Count);
+        });
+    }
+
     private static readonly IEqualityComparer<object> Comparer = new ValueComparer();
 
     private static object Expected(AnimationTrack track, float seconds) => track switch

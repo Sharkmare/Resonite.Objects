@@ -62,7 +62,7 @@ public static class GltfPackageWriter
 
         var animationLosses = new List<ConversionLoss>();
         IReadOnlyList<WrittenAnimation> animations = GltfAnimationText.Write(file, package, options, animationLosses, refusals);
-        GltfAnimationText.RefuseUnboundMorphWeights(animations, options, refusals);
+        GltfAnimationText.RefuseMorphWeightsWithNoBlendShape(file, animations, [.. meshes.Select(mesh => mesh.BlendShapes)], refusals);
         var textures = new GltfTextureTable(file, baseDirectory, package, options);
         var materials = new Dictionary<string, (string Label, string Line)>(StringComparer.Ordinal);
         var meshMaterials = Enumerable.Range(0, file.Count("meshes")).Select(mesh => MaterialIds(file, mesh, materials, options, textures, refusals)).ToList();
@@ -81,9 +81,9 @@ public static class GltfPackageWriter
                 rig.JointSet.Add(joint);
         var scene = new StringBuilder();
         var placedRig = new SceneRig();
-        IReadOnlySet<int> animatedNodes = GltfAnimationText.AnimatedNodes(animations);
+        IReadOnlySet<int> animatedNodes = GltfAnimationText.AnimatedNodes(animations), morphAnimatedNodes = GltfAnimationText.MorphAnimatedNodes(animations);
         foreach (int root in roots)
-            NodeText(file, root, 1, meshes, meshMaterials, options, scene, refusals, warnings, rig.JointSet, placedRig, animatedNodes);
+            NodeText(file, root, 1, meshes, meshMaterials, options, scene, refusals, warnings, rig.JointSet, placedRig, animatedNodes, morphAnimatedNodes);
         if (refusals.Count > 0)
             throw new GltfPackageException(refusals);
         RigText(text, placedRig);
@@ -251,7 +251,7 @@ public static class GltfPackageWriter
     private static string JointId(int node) => $"joint_{node.ToString(CultureInfo.InvariantCulture)}";
 
     private static void NodeText(GltfFile file, int nodeIndex, int depth, List<WrittenMesh> meshes, List<List<string>> meshMaterials, GltfPackageOptions options,
-        StringBuilder text, List<string> refusals, List<string> warnings, HashSet<int> jointNodes, SceneRig placed, IReadOnlySet<int> animatedNodes)
+        StringBuilder text, List<string> refusals, List<string> warnings, HashSet<int> jointNodes, SceneRig placed, IReadOnlySet<int> animatedNodes, IReadOnlySet<int> morphAnimatedNodes)
     {
         JsonElement node = file.Item("nodes", nodeIndex);
         string label = Label(node, "node", nodeIndex);
@@ -269,25 +269,27 @@ public static class GltfPackageWriter
             {
                 string id = $"skinned_{nodeIndex.ToString(CultureInfo.InvariantCulture)}";
                 string bones = mesh.JointNodes.Count > 0 ? $"; Bones = [{string.Join(", ", mesh.JointNodes.Select(JointId).Select(joint => "@" + joint))}]" : "";
-                text.AppendLine($"{indent}  SkinnedMeshRenderer as {id} {{ {members}; BoundsComputeMethod = Static{bones}{Weights(file, node, meshIndex, mesh, label, options, warnings)} }}");
+                text.AppendLine($"{indent}  SkinnedMeshRenderer as {id} {{ {members}; BoundsComputeMethod = Static{bones}{Weights(file, node, meshIndex, mesh, label, options, warnings, morphAnimatedNodes.Contains(nodeIndex))} }}");
                 placed.AddRenderer(id, mesh.JointNodes);
             }
             else
                 text.AppendLine($"{indent}  MeshRenderer {{ {members} }}");
         }
         foreach (int child in Indices(node, "children"))
-            NodeText(file, child, depth + 1, meshes, meshMaterials, options, text, refusals, warnings, jointNodes, placed, animatedNodes);
+            NodeText(file, child, depth + 1, meshes, meshMaterials, options, text, refusals, warnings, jointNodes, placed, animatedNodes, morphAnimatedNodes);
         text.AppendLine($"{indent}}}");
     }
 
     // glTF 2.0: a node's weights override its mesh's.
-    private static string Weights(GltfFile file, JsonElement node, int meshIndex, WrittenMesh mesh, string label, GltfPackageOptions options, List<string> warnings)
+    private static string Weights(GltfFile file, JsonElement node, int meshIndex, WrittenMesh mesh, string label, GltfPackageOptions options, List<string> warnings, bool driven)
     {
+        // An Animator drives an element of this list, which has to exist in the text before it can be named.
+        string zeros = driven ? $"; BlendShapeWeights = [{string.Join(", ", Enumerable.Repeat("0", mesh.BlendShapes))}]" : "";
         if (!options.Follows(GltfFindings.MorphTargetWeights))
-            return "";
+            return zeros;
         JsonElement owner = node.TryGetProperty("weights", out _) ? node : file.Item("meshes", meshIndex);
         if (!owner.TryGetProperty("weights", out JsonElement weights))
-            return "";
+            return zeros;
         float[] values = [.. weights.EnumerateArray().Select(weight => weight.GetSingle())];
         if (values.Length != mesh.BlendShapes)
             warnings.Add($"node {label}: the file gives {values.Length} default morph target weights for {mesh.BlendShapes} blendshapes; the first {Math.Min(values.Length, mesh.BlendShapes)} are written");

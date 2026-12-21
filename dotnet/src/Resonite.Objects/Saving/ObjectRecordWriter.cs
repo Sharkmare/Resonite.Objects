@@ -20,7 +20,7 @@ public sealed partial class ObjectRecordWriter
     private readonly SaveProfile _profile;
     private readonly ObjectModel _model;
     private readonly Dictionary<object, string> _ids = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<(object Owner, string Member), string> _memberIds = [];
+    private readonly Dictionary<(object Owner, string Member), string> _memberIds = new(new OwnerIdentityComparer());
     private readonly HashSet<(object Owner, string Member)> _writtenMembers = [];
     // Structures saved under a component, keyed by their path there, as "ColorDrivers[0]".
     private readonly Dictionary<(object Owner, string Path), DataTreeDictionary> _structures = [];
@@ -77,6 +77,14 @@ public sealed partial class ObjectRecordWriter
         if (!_ids.TryGetValue(element, out var id))
             _ids[element] = id = NewId();
         return id;
+    }
+
+    // Two components with equal members are still two owners, so an owner is compared by reference.
+    private sealed class OwnerIdentityComparer : IEqualityComparer<(object Owner, string Member)>
+    {
+        public bool Equals((object Owner, string Member) first, (object Owner, string Member) second) => ReferenceEquals(first.Owner, second.Owner) && first.Member == second.Member;
+
+        public int GetHashCode((object Owner, string Member) key) => HashCode.Combine(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(key.Owner), key.Member);
     }
 
     private string MemberIdOf(object owner, string member)

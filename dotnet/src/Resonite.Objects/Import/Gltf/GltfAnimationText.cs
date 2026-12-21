@@ -42,6 +42,9 @@ internal static class GltfAnimationText
 
     public static string AnimatedNodeId(int node, IReadOnlySet<int> jointNodes) => jointNodes.Contains(node) ? $"joint_{Number(node)}" : $"animated_{Number(node)}";
 
+    public static IReadOnlySet<int> MorphAnimatedNodes(IReadOnlyList<WrittenAnimation> animations) =>
+        animations.Count == 0 ? new HashSet<int>() : animations[0].Conversion.Targets.Where(target => target.Path == GltfAnimationPath.Weights).Select(target => target.NodeIndex).ToHashSet();
+
     public static IReadOnlySet<int> AnimatedNodes(IReadOnlyList<WrittenAnimation> animations) =>
         animations.Count == 0 ? new HashSet<int>() : animations[0].Conversion.Targets.Where(target => target.Path != GltfAnimationPath.Weights).Select(target => target.NodeIndex).ToHashSet();
 
@@ -57,19 +60,20 @@ internal static class GltfAnimationText
         GltfAnimationPath.Translation => $"@{AnimatedNodeId(target.NodeIndex, jointNodes)}.Position",
         GltfAnimationPath.Rotation => $"@{AnimatedNodeId(target.NodeIndex, jointNodes)}.Rotation",
         GltfAnimationPath.Scale => $"@{AnimatedNodeId(target.NodeIndex, jointNodes)}.Scale",
-        _ => "null",
+        _ => $"@skinned_{Number(target.NodeIndex)}.BlendShapeWeights[{Number(target.MorphTargetIndex ?? 0)}]",
     };
 
-    // A blendshape weight is a list element, which Resonite Code cannot reference.
-    public static void RefuseUnboundMorphWeights(IReadOnlyList<WrittenAnimation> animations, GltfPackageOptions options, List<string> refusals)
+    // The Animator drives BlendShapeWeights[N] of the node renderer, which must hold that blendshape.
+    public static void RefuseMorphWeightsWithNoBlendShape(GltfFile file, IReadOnlyList<WrittenAnimation> animations, IReadOnlyList<int> blendShapeCounts, List<string> refusals)
     {
-        if (!options.Keeps(GltfLeaveOut.MorphWeightTracks))
+        if (animations.Count == 0)
             return;
-        foreach (var animation in animations)
+        foreach (var target in animations[0].Conversion.Targets.Where(target => target.Path == GltfAnimationPath.Weights))
         {
-            int tracks = animation.Conversion.Targets.Count(target => target.Path == GltfAnimationPath.Weights);
-            if (tracks > 0)
-                refusals.Add($"animation {animation.Label} has {Number(tracks)} morph weight tracks, and an Animator field cannot name a blendshape weight in Resonite Code. Write the rest with {GltfLeaveOut.MorphWeightTracks} in LeaveOut: the clip keeps the tracks and the Animator leaves them unbound, as the engine's import makes none.");
+            JsonElement node = file.Item("nodes", target.NodeIndex);
+            int blendShapes = node.TryGetProperty("mesh", out JsonElement mesh) ? blendShapeCounts[mesh.GetInt32()] : 0;
+            if ((target.MorphTargetIndex ?? 0) >= blendShapes)
+                refusals.Add($"animation {animations[0].Label}: node {target.NodeName} has a weight track for morph target {Number(target.MorphTargetIndex ?? 0)}, and its mesh has {Number(blendShapes)} blendshapes");
         }
     }
 
@@ -102,7 +106,7 @@ internal static class GltfAnimationText
                 yield return $"{GltfReportFindings.AnimationCubicSplineKept}: {where}: {Number(cubicChannels)} CUBICSPLINE channels are cubic Bezier curves with their tangents; the engine's import plays the keys Linear and drops the tangents";
             int morphTracks = animation.Conversion.Targets.Count(target => target.Path == GltfAnimationPath.Weights);
             if (morphTracks > 0)
-                yield return $"{GltfReportFindings.AnimationMorphWeightsUnbound}: {where}: {Number(morphTracks)} morph weight tracks are in the clip and drive nothing; the engine's import makes no track for them";
+                yield return $"{GltfReportFindings.AnimationMorphWeightsDriven}: {where}: {Number(morphTracks)} morph weight tracks are in the clip" + (index == 0 ? " and drive BlendShapeWeights; the engine's import makes no track for them" : " and are driven only when the clip is the Animator's");
             int padding = PaddingTracks(animation.Conversion.Targets);
             if (padding > 0)
                 yield return $"{GltfReportFindings.AnimationNoPaddingTracks}: {where}: {Number(padding)} Position, Rotation or Scale tracks of animated nodes are not written; the engine's import adds a one key track for each, holding the node's rest";

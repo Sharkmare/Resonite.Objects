@@ -26,12 +26,12 @@ public sealed partial class ObjectRecordWriter
     {
         MemberKind.Field => ValueEncoder.Encode(value, member.Type!, _catalog),
         MemberKind.Reference or MemberKind.Drive => ReferenceValue(value),
-        MemberKind.List => ElementsOf(value, item => Field(NewId(), ValueEncoder.Encode(item, member.Type!, _catalog))),
-        MemberKind.ReferenceList => ElementsOf(value, item => Field(NewId(), ReferenceValue(item))),
+        MemberKind.List => ElementsOf(value, owner, path, (item, id) => Field(id, ValueEncoder.Encode(item, member.Type!, _catalog))),
+        MemberKind.ReferenceList => ElementsOf(value, owner, path, (item, id) => Field(id, ReferenceValue(item))),
         MemberKind.Type => TypeValue(value),
-        MemberKind.TypeList => ElementsOf(value, item => Field(NewId(), TypeValue(item))),
+        MemberKind.TypeList => ElementsOf(value, owner, path, (item, id) => Field(id, TypeValue(item))),
         MemberKind.Delegate => DelegateValue(value),
-        MemberKind.DelegateList => ElementsOf(value, item => Field(NewId(), DelegateValue(item))),
+        MemberKind.DelegateList => ElementsOf(value, owner, path, (item, id) => Field(id, DelegateValue(item))),
         MemberKind.Array => ArrayValue(member, value),
         MemberKind.StructList => StructElements(member, value, owner, path),
         MemberKind.Dictionary => DictionaryValue(member, value),
@@ -39,12 +39,19 @@ public sealed partial class ObjectRecordWriter
         _ => throw new ObjectSaveException($"version 1 cannot save the {member.Kind} member {member.Name}"),
     };
 
-    // SyncElementList.InternalSave and SyncList.InternalSave: each element saved as a member of its own.
-    private static DataTreeList ElementsOf(Expression value, Func<Expression, DataTreeNode> save)
+    // Each element is saved as a member of its own, with the ID a reference to @id.List[N] names.
+    private DataTreeList ElementsOf(Expression value, object? owner, string? path, Func<Expression, string, DataTreeNode> save)
     {
         var list = new DataTreeList();
-        foreach (var item in ((ListExpression)value).Items)
-            list.Add(save(item));
+        var items = ((ListExpression)value).Items;
+        for (var index = 0; index < items.Count; index++)
+        {
+            string? elementPath = path is null ? null : $"{path}[{index}]";
+            if (owner is not null && elementPath is not null)
+                _writtenMembers.Add((owner, elementPath));
+            list.Add(save(items[index], IdAt(owner, elementPath)));
+        }
+
         return list;
     }
 
