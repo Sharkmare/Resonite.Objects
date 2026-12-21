@@ -83,15 +83,33 @@ public class FbxPackageTests
     }
 
     [Fact]
+    public void A_blendshape_track_binds_the_weight_of_its_channel_on_the_renderer()
+    {
+        var result = FbxPackageWriter.Write(FbxFixtures.AnimatedShapePath, TempPackage(), GltfCatalog, Profile, new FbxPackageOptions { LeaveOut = Plain.LeaveOut });
+        Assert.Contains(".BlendShapeWeights[0]", result.Text, StringComparison.Ordinal);
+        Assert.Contains("SkinnedMeshRenderer as renderer_", result.Text, StringComparison.Ordinal);
+        Assert.False(result.Check.HasErrors);
+    }
+
+    [Fact]
+    public void A_blendshape_track_for_a_channel_the_mesh_lacks_is_refused()
+    {
+        var refused = Assert.Throws<FbxPackageException>(() => Write("scene_blendshape", Plain));
+        Assert.Contains("blendshape track for channel 1", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_part_the_writer_cannot_leave_out_is_refused_by_name()
     {
         var refused = Assert.Throws<FbxPackageException>(() => Write("scene_animation", new FbxPackageOptions { LeaveOut = new HashSet<string> { "everything" } }));
         Assert.Contains("everything", refused.Message, StringComparison.Ordinal);
     }
 
+    private static string TempPackage() => Path.Combine(Path.GetTempPath(), $"fbx_package_{Guid.NewGuid():N}.resonitepackage");
+
     private static FbxPackageResult Write(string fixture, FbxPackageOptions options)
     {
-        string source = Path.Combine(RepositoryPaths.Root, "external", "Resonite.Assets", "fixtures", "fbx", fixture + ".fbx");
+        string source = FbxFixtures.FixturePath(fixture);
         string package = Path.Combine(Path.GetTempPath(), $"fbx_package_{Guid.NewGuid():N}.resonitepackage");
         try
         {

@@ -6,7 +6,7 @@
 
 - Every model is one slot named for it, holding the model's whole local transform (pivots, offsets, pre and post rotation composed) after the engine's X mirror, as `EngineTransform` gives it. A model with shear is refused by name, and so is a geometric transform on a mesh model, which moves the geometry and not the children.
 - Every mesh model gets a `MeshRenderer`, or a `SkinnedMeshRenderer` when its mesh has bones. The bones are the joint models of the skin's clusters, in cluster order, and the renderer lists one weight for each blendshape.
-- Every animation stack is a `StaticAnimationProvider` under `Assets/Animations`, in seconds. The root `Animator` plays the first stack and binds one slot member for each track, in track order: `Position`, `Rotation` and `Scale` of the model's own slot, and `BlendShapeWeights[N]` of a mesh model's renderer.
+- Every animation stack is a `StaticAnimationProvider` under `Assets/Animations`, in seconds. The root `Animator` plays the first stack and binds one slot member for each track, in track order: `Position`, `Rotation` and `Scale` of the model's own slot, and `BlendShapeWeights[N]` of a mesh model's renderer. A blendshape track for a channel the mesh does not hold is refused by name.
 
 ## Materials
 

@@ -85,10 +85,45 @@ public class FbxPackageEngineTests(OfflineEngineFixture fixture)
         });
     }
 
-    private static string Save(string fixture)
+    [Fact]
+    public void A_blendshape_track_drives_the_weight_of_its_channel()
+    {
+        string package = Save(FbxFixtures.AnimatedShapePath);
+        var conversion = FbxSceneFile.Read(FbxFixtures.AnimatedShapePath).ConvertAnimation(new FbxAnimationOptions { AllowedLosses = [FbxSceneFile.BetweenKeyMotion] });
+        var targets = conversion.Targets.Where(target => target.Property == FbxAnimationProperty.BlendShape).ToList();
+        Assert.NotEmpty(targets);
+        WithImported(package, root =>
+        {
+            var animator = root.GetComponentInChildren<Animator>();
+            AnimX clip = animator.Clip.Asset.Data;
+            var seen = targets.ToDictionary(target => target, _ => new HashSet<float>());
+            foreach (float fraction in ClipFractions)
+            {
+                float seconds = fraction * (float)animator.ClipLength;
+                _engine.Modify(() =>
+                {
+                    animator.Loop = false;
+                    animator.Position = seconds;
+                });
+                _engine.Frames(SettleFrames);
+                foreach (FbxAnimationTarget target in targets)
+                {
+                    var renderer = root.FindChild(target.Model.Name, matchSubstring: false, ignoreCase: false, maxDepth: -1).GetComponent<SkinnedMeshRenderer>();
+                    float expected = ((IAnimationTrack<float>)clip[target.TrackIndex]).Sample(seconds);
+                    float actual = renderer.BlendShapeWeights[target.BlendShapeIndex!.Value];
+                    Assert.True(Math.Abs(expected - actual) <= Tolerance, $"at {seconds} s {target.Model.Name} blendshape {target.BlendShapeIndex} should be {expected} and is {actual}");
+                    seen[target].Add(expected);
+                }
+            }
+            foreach (var (target, values) in seen)
+                Assert.True(values.Count > 1, $"blendshape {target.BlendShapeIndex} never changes, so the check could not tell it from its resting value");
+        });
+    }
+
+    private static string Save(string fixtureOrPath)
     {
         string package = Path.Combine(Path.GetTempPath(), $"fbx_package_{Guid.NewGuid():N}.resonitepackage");
-        FbxPackageWriter.Write(FixturePath(fixture), package, Catalog, Profile,
+        FbxPackageWriter.Write(File.Exists(fixtureOrPath) ? fixtureOrPath : FixturePath(fixtureOrPath), package, Catalog, Profile,
             new FbxPackageOptions { LeaveOut = new HashSet<string> { FbxLeaveOut.Materials }, AnimationLosses = [FbxSceneFile.BetweenKeyMotion] });
         return package;
     }
