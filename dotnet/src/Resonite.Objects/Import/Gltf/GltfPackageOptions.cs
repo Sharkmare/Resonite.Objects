@@ -1,3 +1,4 @@
+using Resonite.Assets.Compression;
 using Resonite.Assets.Gltf;
 
 namespace Resonite.Objects.Import.Gltf;
@@ -15,6 +16,8 @@ public sealed class GltfPackageOptions
 
     /// <summary>The animation losses to accept, each a <see cref="GltfToAnimation"/> loss name, passed to Resonite.Assets for every animation.</summary>
     public IReadOnlyCollection<string> AnimationLosses { get; init; } = [];
+
+    public AssetEncoding MeshEncoding { get; init; } = AssetEncoding.Lz4;
 
     /// <summary>Adds slerp keys in linear rotation segments so nlerp plays the file's slerp.</summary>
     public bool SubdivideLinearRotations { get; init; }

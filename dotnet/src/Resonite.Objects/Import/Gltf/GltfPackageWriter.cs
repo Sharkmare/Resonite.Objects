@@ -135,7 +135,7 @@ public static class GltfPackageWriter
             return null;
         }
 
-        string url = PackageLayout.AssetUrl(package.WriteAsset(MeshXFormat.ToArray(conversion.Mesh)));
+        string url = PackageLayout.AssetUrl(package.WriteAsset(MeshXFormat.ToArray(conversion.Mesh, options.MeshEncoding)));
         losses.AddRange(conversion.Losses);
         warnings.AddRange(conversion.Warnings.Where(warning => !warning.Contains(" is converted alone;", StringComparison.Ordinal)));
         IReadOnlyList<int> joints = conversion.Mesh.Bones.Count > 0 && skin is int bound

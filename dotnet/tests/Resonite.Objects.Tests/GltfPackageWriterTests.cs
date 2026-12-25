@@ -219,6 +219,38 @@ public class GltfPackageWriterTests
         Assert.Contains("BlendShapeWeights = [0.25, 0.75]", Text(variant, fromPath: true));
     }
 
+    [Fact]
+    public void Lzma_mesh_encoding_writes_other_bytes_that_decode_to_the_same_mesh()
+    {
+        string variant = GltfFixtures.Variant("second_uv_set", _ => { });
+        var lz4 = MeshAssets(variant, Resonite.Assets.Compression.AssetEncoding.Lz4);
+        var lzma = MeshAssets(variant, Resonite.Assets.Compression.AssetEncoding.Lzma);
+        Assert.Equal(lz4.Keys.Order(), lzma.Keys.Order());
+        foreach (string id in lz4.Keys)
+        {
+            Assert.False(lz4[id].AsSpan().SequenceEqual(lzma[id]), $"{id} is written the same under both encodings");
+            var fromLz4 = Resonite.Assets.Meshes.MeshXFormat.Read(new MemoryStream(lz4[id]));
+            var fromLzma = Resonite.Assets.Meshes.MeshXFormat.Read(new MemoryStream(lzma[id]));
+            Assert.Equal(fromLz4.Positions, fromLzma.Positions);
+            Assert.Equal(fromLz4.VertexCount, fromLzma.VertexCount);
+        }
+    }
+
+    private static Dictionary<string, byte[]> MeshAssets(string path, Resonite.Assets.Compression.AssetEncoding encoding)
+    {
+        var (result, package) = GltfFixtures.WriteFile(path, GltfCatalog, Profile, new GltfPackageOptions { MeshEncoding = encoding });
+        try
+        {
+            using var opened = Resonite.Assets.Packages.ResonitePackage.Open(package);
+            return System.Text.RegularExpressions.Regex.Matches(result.Text, "StaticMesh as (\\w+) \\{ URL = \"([^\"]+)\" \\}")
+                .ToDictionary(match => match.Groups[1].Value, match => opened.ReadAsset(Resonite.Assets.Packages.PackageLayout.SignatureFromUrl(match.Groups[2].Value)!));
+        }
+        finally
+        {
+            File.Delete(package);
+        }
+    }
+
     private static JsonObject Material(JsonObject file) => file["materials"]![0]!.AsObject();
 
     private static (GltfPackageResult Result, Dictionary<string, Resonite.Assets.Meshes.Mesh> Meshes) WriteAndReadMeshes(string path)

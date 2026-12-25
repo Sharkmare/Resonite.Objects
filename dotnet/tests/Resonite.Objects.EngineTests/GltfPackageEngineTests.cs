@@ -208,6 +208,38 @@ public class GltfPackageEngineTests(OfflineEngineFixture fixture)
         Assert.Equal(GltfEngineReads.EngineMeshBytes(written), written);
     }
 
+    [Fact]
+    public void An_lzma_package_mesh_is_read_by_the_engine_as_the_mesh_the_lz4_package_holds()
+    {
+        string variant = GltfFixtures.Variant("second_uv_set", _ => { });
+        byte[][] lz4 = PackageMeshes(variant, Resonite.Assets.Compression.AssetEncoding.Lz4);
+        byte[][] lzma = PackageMeshes(variant, Resonite.Assets.Compression.AssetEncoding.Lzma);
+        Assert.NotEmpty(lzma);
+        Assert.Equal(lz4.Select(GltfEngineReads.EngineMeshBytes).OrderBy(Convert.ToBase64String), lzma.Select(GltfEngineReads.EngineMeshBytes).OrderBy(Convert.ToBase64String));
+        Assert.All(lzma, written => Assert.DoesNotContain(written, lz4, ByteArrays.Instance));
+    }
+
+    private static byte[][] PackageMeshes(string path, Resonite.Assets.Compression.AssetEncoding encoding)
+    {
+        var (_, packagePath) = GltfFixtures.WriteFile(path, GltfCatalog, Profile, new GltfPackageOptions { MeshEncoding = encoding });
+        try
+        {
+            using var package = Resonite.Assets.Packages.ResonitePackage.Open(packagePath);
+            return [.. package.AssetSignatures.Select(package.ReadAsset).Where(GltfEngineReads.IsMeshX)];
+        }
+        finally
+        {
+            File.Delete(packagePath);
+        }
+    }
+
+    private sealed class ByteArrays : IEqualityComparer<byte[]>
+    {
+        public static ByteArrays Instance { get; } = new();
+        public bool Equals(byte[]? left, byte[]? right) => left is not null && right is not null && left.AsSpan().SequenceEqual(right);
+        public int GetHashCode(byte[] bytes) => bytes.Length;
+    }
+
     private static void AssertEngineMeshBytes(string path)
     {
         try

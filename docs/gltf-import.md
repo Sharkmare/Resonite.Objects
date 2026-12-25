@@ -57,6 +57,10 @@ Every override is checked against the catalog before anything is converted, and 
 
 `XiexeToonMaterial` is written at its type version 2 with the build's feature flags, so the engine runs neither of its load migrations (`OnLoading` in the decompiled `XiexeToonMaterial.cs`: the legacy cutout flag below version 1, the gamma adjustment of its colours below version 2) and every colour loads as written. `GltfMaterialOverrideEngineTests` loads an overridden package and reads the members and texture profiles back from the engine, and watches the `Panner2D` move the texture offset by speed times elapsed time as frames run.
 
+## Mesh compression
+
+Every MeshX is written LZ4 compressed, as the engine writes its own (`MeshX.SaveToArray(Encoding.LZ4)`). `--mesh-encoding lzma` (`GltfPackageOptions.MeshEncoding`) writes it LZMA compressed instead: the same mesh in fewer bytes, decoded by the engine's `MeshX` (its `Encoding.LZMA` branch) and slower to write and load. Both are lossless: `GltfPackageEngineTests` decodes an LZMA package's meshes with the engine and gets the bytes the LZ4 package holds.
+
 ## Texture compression
 
 By default every texture the import writes keeps the engine's default, which block-compresses it on the GPU (`StaticTextureProvider`: on Windows and Linux BC1 or BC3, BC3nm for a normal map and BC6H for a half-float image, on Android ETC2). That compression loses detail. `--uncompressed-textures` (`GltfPackageOptions.UncompressedTextures`) marks every imported texture `Uncompressed`, the metallic map and images no material samples included, so the GPU gets what the file holds as raw RGBA, or raw half RGBA for a 16-bit map. The flag changes no other component.
