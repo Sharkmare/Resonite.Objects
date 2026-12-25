@@ -39,7 +39,7 @@ public static class GltfPackageWriter
             var meshes = new List<MeshCopies>();
             var losses = new List<ConversionLoss>();
             for (int mesh = 0; mesh < file.Count("meshes"); mesh++)
-                meshes.Add(WriteMesh(file, mesh, baseDirectory, options, package, losses, refusals, warnings));
+                meshes.Add(WriteMesh(file, mesh, options, package, losses, refusals, warnings));
 
             var animationLosses = new List<ConversionLoss>();
             IReadOnlyList<WrittenAnimation> animations = GltfAnimationText.Write(file, package, options, animationLosses, refusals);
@@ -97,39 +97,38 @@ public static class GltfPackageWriter
 
     private sealed record ScenePlacing(List<MeshCopies> Meshes, List<List<string>> MeshMaterials, IReadOnlyDictionary<int, string> Lights, HashSet<int> JointNodes, SceneRig Rig, IReadOnlySet<int> AnimatedNodes, IReadOnlySet<int> MorphAnimatedNodes);
 
-    private static MeshCopies WriteMesh(GltfFile file, int meshIndex, string baseDirectory, GltfPackageOptions options, ResonitePackageWriter package, List<ConversionLoss> losses, List<string> refusals, List<string> warnings)
+    private static MeshCopies WriteMesh(GltfFile file, int meshIndex, GltfPackageOptions options, ResonitePackageWriter package, List<ConversionLoss> losses, List<string> refusals, List<string> warnings)
     {
         var copies = new MeshCopies();
         string label = Label(file.Item("meshes", meshIndex), "mesh", meshIndex);
         SortedSet<int> skins = GltfMeshCopies.PlacingSkins(file, meshIndex);
         if (skins.Count <= 1 || !GltfMeshCopies.HasJoints(file, meshIndex))
         {
-            int? onlySkin = skins.Count == 1 && skins.Min != GltfMeshCopies.NoSkin ? skins.Min : null;
-            copies.Shared = WriteCopy(file, meshIndex, $"mesh_{Number(meshIndex)}", label, onlySkin, options.Mesh.AllowedLosses, options, package, losses, refusals, warnings);
+            int? onlySkin = skins.Count == 1 && skins.Min != GltfMeshOptions.NoSkin ? skins.Min : null;
+            copies.Shared = WriteCopy(file, $"mesh_{Number(meshIndex)}", label, onlySkin, WithMesh(options.Mesh, meshIndex, onlySkin, options.Mesh.AllowedLosses), options, package, losses, refusals, warnings);
             return copies;
         }
 
         foreach (int skin in skins)
         {
-            using GltfFile copyFile = GltfMeshCopies.WithPlacingSkin(file, meshIndex, skin, baseDirectory);
-            IReadOnlyCollection<string> allowed = skin == GltfMeshCopies.NoSkin ? [.. options.Mesh.AllowedLosses.Append(GltfToMesh.UnskinnedJoints).Distinct()] : options.Mesh.AllowedLosses;
-            string id = skin == GltfMeshCopies.NoSkin ? $"mesh_{Number(meshIndex)}_no_skin" : $"mesh_{Number(meshIndex)}_skin_{Number(skin)}";
-            string copyLabel = $"{label} ({(skin == GltfMeshCopies.NoSkin ? "no skin" : Label(file.Item("skins", skin), "skin", skin))})";
-            if (WriteCopy(copyFile, meshIndex, id, copyLabel, skin == GltfMeshCopies.NoSkin ? null : skin, allowed, options, package, losses, refusals, warnings) is WrittenMesh written)
+            IReadOnlyCollection<string> allowed = skin == GltfMeshOptions.NoSkin ? [.. options.Mesh.AllowedLosses.Append(GltfToMesh.UnskinnedJoints).Distinct()] : options.Mesh.AllowedLosses;
+            string id = skin == GltfMeshOptions.NoSkin ? $"mesh_{Number(meshIndex)}_no_skin" : $"mesh_{Number(meshIndex)}_skin_{Number(skin)}";
+            string copyLabel = $"{label} ({(skin == GltfMeshOptions.NoSkin ? "no skin" : Label(file.Item("skins", skin), "skin", skin))})";
+            if (WriteCopy(file, id, copyLabel, skin == GltfMeshOptions.NoSkin ? null : skin, WithMesh(options.Mesh, meshIndex, skin, allowed), options, package, losses, refusals, warnings) is WrittenMesh written)
                 copies.BySkin[skin] = written;
         }
-        string skinList = string.Join(", ", skins.Where(skin => skin != GltfMeshCopies.NoSkin).Select(skin => Label(file.Item("skins", skin), "skin", skin)));
-        warnings.Add($"{GltfReportFindings.MeshWrittenPerSkin}: mesh {label} is placed with {skinList}{(skins.Contains(GltfMeshCopies.NoSkin) ? " and without a skin" : "")}, and is written once for each, {Number(skins.Count)} MeshX assets{(skins.Contains(GltfMeshCopies.NoSkin) ? "; the copy without a skin holds no bones, which a node without a skin does not use, and the skinned copies keep them" : "")}");
+        string skinList = string.Join(", ", skins.Where(skin => skin != GltfMeshOptions.NoSkin).Select(skin => Label(file.Item("skins", skin), "skin", skin)));
+        warnings.Add($"{GltfReportFindings.MeshWrittenPerSkin}: mesh {label} is placed with {skinList}{(skins.Contains(GltfMeshOptions.NoSkin) ? " and without a skin" : "")}, and is written once for each, {Number(skins.Count)} MeshX assets{(skins.Contains(GltfMeshOptions.NoSkin) ? "; the copy without a skin holds no bones, which a node without a skin does not use, and the skinned copies keep them" : "")}");
         return copies;
     }
 
-    private static WrittenMesh? WriteCopy(GltfFile file, int meshIndex, string id, string label, int? skin, IReadOnlyCollection<string> allowedLosses, GltfPackageOptions options,
+    private static WrittenMesh? WriteCopy(GltfFile file, string id, string label, int? skin, GltfMeshOptions mesh, GltfPackageOptions options,
         ResonitePackageWriter package, List<ConversionLoss> losses, List<string> refusals, List<string> warnings)
     {
         GltfMeshConversion conversion;
         try
         {
-            conversion = GltfToMesh.Convert(file, WithMesh(options.Mesh, meshIndex, allowedLosses));
+            conversion = GltfToMesh.Convert(file, mesh);
         }
         catch (LossRefusedException refused)
         {
@@ -163,9 +162,10 @@ public static class GltfPackageWriter
         }
     }
 
-    private static GltfMeshOptions WithMesh(GltfMeshOptions chosen, int mesh, IReadOnlyCollection<string> allowedLosses) => new()
+    private static GltfMeshOptions WithMesh(GltfMeshOptions chosen, int mesh, int? skin, IReadOnlyCollection<string> allowedLosses) => new()
     {
         MeshIndex = mesh,
+        SkinIndex = skin,
         AllowedLosses = allowedLosses,
         InfluenceTrim = chosen.InfluenceTrim,
         VertexColourProfile = chosen.VertexColourProfile,
@@ -280,7 +280,7 @@ public static class GltfPackageWriter
         if (node.TryGetProperty("mesh", out JsonElement meshElement))
         {
             int meshIndex = meshElement.GetInt32();
-            WrittenMesh mesh = placing.Meshes[meshIndex].For(node.TryGetProperty("skin", out JsonElement skin) ? skin.GetInt32() : GltfMeshCopies.NoSkin);
+            WrittenMesh mesh = placing.Meshes[meshIndex].For(node.TryGetProperty("skin", out JsonElement skin) ? skin.GetInt32() : GltfMeshOptions.NoSkin);
             string members = $"Mesh = @{mesh.Id}; Materials = [{string.Join(", ", placing.MeshMaterials[meshIndex].Select(id => "@" + id))}]";
             if (mesh.BlendShapes > 0 || mesh.JointNodes.Count > 0)
             {
