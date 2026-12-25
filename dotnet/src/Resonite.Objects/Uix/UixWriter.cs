@@ -146,8 +146,8 @@ public static class UixWriter
 
         private UiBuilder CreateCanvas(UixElement spec)
         {
-            var size = spec.Prop("size") is { } sizeNode ? Float2(sizeNode, spec.Context("size")) : new UiFloat2(DefaultCanvasWidth, DefaultCanvasHeight);
-            float scale = spec.Prop("scale") is { } scaleNode ? Number(scaleNode, spec.Context("scale")) : DefaultCanvasScale;
+            var size = Float2Prop(spec, "size");
+            float scale = NumberProp(spec, "scale");
             _canvas = new UiSlot(document.Name, null) { Id = spec.Id };
             var ui = new UiBuilder(_canvas, size.X, size.Y, scale);
             ApplyStylePreset(ui);
@@ -157,15 +157,15 @@ public static class UixWriter
                 ui.Style.Apply(style, spec.Label);
             }
 
-            if (spec.Prop("fallbackFonts") is { } fallbackNode)
-                _fallbackFonts = Bool(fallbackNode, spec.Context("fallbackFonts"));
-            bool grabbable = spec.Prop("grabbable") is { } grabNode && Bool(grabNode, spec.Context("grabbable"));
+            if (spec.Prop("fallbackFonts") is not null)
+                _fallbackFonts = BoolProp(spec, "fallbackFonts");
+            bool grabbable = BoolProp(spec, "grabbable");
             bool collider = spec.Prop("collider") is { } colliderNode ? Bool(colliderNode, spec.Context("collider")) : grabbable;
             if (collider)
                 _canvas.Attach("BoxCollider").Set("Size", $"float3({Float(size.X)}, {Float(size.Y)}, {Float(CanvasColliderDepth)})");
             if (grabbable)
                 _canvas.Attach("Grabbable").Set("Scalable", "true");
-            if (spec.Prop("billboard") is { } billboard && Bool(billboard, spec.Context("billboard")))
+            if (BoolProp(spec, "billboard"))
                 // LookAtUser.OnAttach drives the rotation, and Invert turns canvas content facing -Z to the user.
                 _canvas.Attach("LookAtUser").Set("_rotationDrive", _canvas.Field("Rotation")).Set("TargetAtLocalUser", "true").Set("Invert", "true");
             if (spec.Prop("backstop") is { } backstop)
@@ -174,7 +174,7 @@ public static class UixWriter
             if (spec.Prop("title") is { } titleNode)
             {
                 string title = String(titleNode, spec.Context("title"));
-                float height = spec.Prop("titleHeight") is { } heightNode ? Number(heightNode, spec.Context("titleHeight")) : DefaultTitleHeight;
+                float height = NumberProp(spec, "titleHeight");
                 var (header, content) = ui.HorizontalHeader(height);
                 ui.NestInto(header);
                 ui.Panel(Named("header"));
@@ -276,11 +276,11 @@ public static class UixWriter
         {
             var labels = ((JsonArray)element.Prop("labels")!).Select((label, index) => label is not null && label.GetValueKind() == JsonValueKind.String
                 ? label.GetValue<string>() : label?.ToJsonString() ?? "null").ToList();
-            int selected = element.Prop("selected") is { } selectedNode ? (int)Double(selectedNode, element.Context("selected")) : 0;
-            float tabHeight = element.Prop("tabHeight") is { } heightNode ? Number(heightNode, element.Context("tabHeight")) : DefaultTabHeight;
-            float tabSpacing = element.Prop("tabSpacing") is { } spacingNode ? Number(spacingNode, element.Context("tabSpacing")) : DefaultTabSpacing;
-            var tabColor = element.Prop("tabColor") is { } tabColorNode ? Color(tabColorNode, element.Context("tabColor")) : Named("button");
-            var selectedColor = element.Prop("selectedColor") is { } selectedNodeColor ? Color(selectedNodeColor, element.Context("selectedColor")) : Named("highlight");
+            int selected = (int)DoubleProp(element, "selected");
+            float tabHeight = NumberProp(element, "tabHeight");
+            float tabSpacing = NumberProp(element, "tabSpacing");
+            var tabColor = ColorProp(element, "tabColor");
+            var selectedColor = ColorProp(element, "selectedColor");
             UiColor? tabTextColor = element.Prop("tabTextColor") is { } textNode ? Color(textNode, element.Context("tabTextColor")) : null;
 
             var outerRoot = ui.Root;
@@ -338,15 +338,15 @@ public static class UixWriter
         // buildUIX's dropdown less its ButtonToggle and ButtonValueSets, the presses Resonite.Code writes.
         private (UiSlot Slot, UiComponent Main) DropdownElement(UiBuilder ui, UixElement element)
         {
-            string valueType = element.Prop("valueType") is { } typeNode ? String(typeNode, element.Context("valueType")) : "string";
-            float height = element.Prop("height") is { } heightNode ? Number(heightNode, element.Context("height")) : DefaultDropdownHeight;
-            float optionHeight = element.Prop("optionHeight") is { } optionNode ? Number(optionNode, element.Context("optionHeight")) : DefaultControlHeight;
-            float optionSpacing = element.Prop("optionSpacing") is { } spacingNode ? Number(spacingNode, element.Context("optionSpacing")) : DefaultOptionSpacing;
-            float listGap = element.Prop("listGap") is { } gapNode ? Number(gapNode, element.Context("listGap")) : DefaultListGap;
-            var headerColor = element.Prop("color") is { } colorNode ? Color(colorNode, element.Context("color")) : Named("button");
-            var optionColor = element.Prop("optionColor") is { } optionColorNode ? Color(optionColorNode, element.Context("optionColor")) : Named("mid");
-            var selectedColor = element.Prop("selectedColor") is { } selectedNode ? Color(selectedNode, element.Context("selectedColor")) : Named("highlight");
-            bool open = element.Prop("open") is { } openNode && Bool(openNode, element.Context("open"));
+            string valueType = StringProp(element, "valueType");
+            float height = NumberProp(element, "height");
+            float optionHeight = NumberProp(element, "optionHeight");
+            float optionSpacing = NumberProp(element, "optionSpacing");
+            float listGap = NumberProp(element, "listGap");
+            var headerColor = ColorProp(element, "color");
+            var optionColor = ColorProp(element, "optionColor");
+            var selectedColor = ColorProp(element, "selectedColor");
+            bool open = BoolProp(element, "open");
 
             var labels = new List<string>();
             var values = new List<string>();
@@ -489,7 +489,7 @@ public static class UixWriter
             {
                 case "panel":
                 {
-                    var color = element.Prop("color") is { } colorNode ? Color(colorNode, element.Context("color")) : Named("background");
+                    var color = ColorProp(element, "color");
                     var image = ui.Panel(color);
                     if (element.Prop("sprite") is { } sprite)
                         image.Set("Sprite", Sprite(sprite, image.Slot, element, "sprite").Reference).Set("NineSliceSizing", NineSlice(element));
@@ -502,7 +502,7 @@ public static class UixWriter
                 }
                 case "vstack" or "hstack":
                 {
-                    float spacing = element.Prop("spacing") is { } spacingNode ? Number(spacingNode, element.Context("spacing")) : 0f;
+                    float spacing = NumberProp(element, "spacing");
                     var layout = element.Type == "vstack"
                         ? ui.VerticalLayout(spacing, Padding(element), ChildAlignment(element))
                         : ui.HorizontalLayout(spacing, Padding(element), ChildAlignment(element));
@@ -515,14 +515,14 @@ public static class UixWriter
                 }
                 case "grid":
                 {
-                    var cell = element.Prop("cellSize") is { } cellNode ? Float2(cellNode, element.Context("cellSize")) : new UiFloat2(64, 64);
-                    var spacing = element.Prop("spacing") is { } spacingNode ? Float2(spacingNode, element.Context("spacing")) : UiFloat2.Zero;
-                    var grid = ui.GridLayout(cell, spacing, ChildAlignment(element) ?? UiAlignment.MiddleCenter);
+                    var cell = Float2Prop(element, "cellSize");
+                    var spacing = Float2Prop(element, "spacing");
+                    var grid = ui.GridLayout(cell, spacing, ChildAlignment(element) ?? Enum.Parse<UiAlignment>((string)DefaultOf(element, "childAlignment")!));
                     return (grid.Slot, grid);
                 }
                 case "scroll":
                 {
-                    string fit = element.Prop("fit") is { } fitNode ? String(fitNode, element.Context("fit")).ToLowerInvariant() : "vertical";
+                    string fit = StringProp(element, "fit").ToLowerInvariant();
                     if (!FitModes.Contains(fit))
                         throw new UixSpecException([$"{element.Context("fit")}: '{fit}'; valid: {string.Join(", ", FitModes)}"]);
                     var alignment = element.Prop("alignment") is { } alignNode ? Alignment(alignNode, element.Context("alignment")) : (UiAlignment?)null;
@@ -533,7 +533,7 @@ public static class UixWriter
                             .Set("VerticalFit", fit is "vertical" or "both" ? "PreferredSize" : "Disabled")
                             .Set("HorizontalFit", fit is "horizontal" or "both" ? "PreferredSize" : "Disabled");
                     // A press inside a scroll area counts only when it starts and ends on one button, so a drag scrolls.
-                    if (element.Prop("lockIn") is not { } lockIn || Bool(lockIn, element.Context("lockIn")))
+                    if (BoolProp(element, "lockIn"))
                         ui.Style.RequireLockInToPress = true;
                     return (scroll.Slot.Parent!, scroll);
                 }
@@ -548,7 +548,7 @@ public static class UixWriter
             {
                 case "spacer":
                 {
-                    float size = element.Prop("size") is { } sizeNode ? Number(sizeNode, element.Context("size")) : DefaultSpacerSize;
+                    float size = NumberProp(element, "size");
                     var spacer = ui.Spacer(size);
                     // Spacer forces Flexible* to -1 while it builds, so a flexible spacer gets the style's values back.
                     if (ui.Style.FlexibleWidth >= 0f || ui.Style.FlexibleHeight >= 0f)
@@ -604,8 +604,8 @@ public static class UixWriter
                 }
                 case "rawImage":
                 {
-                    var color = element.Prop("color") is { } colorNode ? Color(colorNode, element.Context("color")) : UiColor.White;
-                    bool preserve = element.Prop("preserveAspect") is { } preserveNode && Bool(preserveNode, element.Context("preserveAspect"));
+                    var color = ColorProp(element, "color");
+                    bool preserve = BoolProp(element, "preserveAspect");
                     var raw = ui.RawImage(null, preserve).Set("Tint", color.Text);
                     if (element.Prop("url") is { } urlNode)
                     {
@@ -629,8 +629,8 @@ public static class UixWriter
 
         private UiComponent TextElement(UiBuilder ui, UixElement element)
         {
-            string content = element.Prop("content") is { } contentNode ? String(contentNode, element.Context("content")) : "";
-            bool autoSize = element.Prop("autoSize") is { } autoNode && Bool(autoNode, element.Context("autoSize"));
+            string content = StringProp(element, "content");
+            bool autoSize = BoolProp(element, "autoSize");
             var text = element.Prop("fontSize") is { } sizeNode
                 ? ui.Text(content, Number(sizeNode, element.Context("fontSize")), bestFit: autoSize)
                 : ui.Text(content, bestFit: !element.Has("autoSize") || autoSize);
@@ -653,7 +653,7 @@ public static class UixWriter
 
         private UiComponent ImageElement(UiBuilder ui, UixElement element)
         {
-            var color = element.Prop("color") is { } colorNode ? Color(colorNode, element.Context("color")) : UiColor.White;
+            var color = ColorProp(element, "color");
             var image = element.Prop("url") is { } urlNode ? ui.Image(Url(urlNode, element.Context("url")), color) : ui.Image(color);
             if (element.Prop("preserveAspect") is { } preserve)
                 image.Set("PreserveAspect", UiBuilder.Bool(Bool(preserve, element.Context("preserveAspect"))));
@@ -673,13 +673,13 @@ public static class UixWriter
         // As buildUIX, an icon's slot is made first for ForceNext and its tint written after, by the hook.
         private UiComponent ButtonElement(UiBuilder ui, UixElement element)
         {
-            string label = element.Prop("label") is { } labelNode ? String(labelNode, element.Context("label")) : "";
+            string label = StringProp(element, "label");
             UiColor? tint = element.Prop("tint") is { } tintNode ? Color(tintNode, element.Context("tint")) : null;
             UiComponent button;
             if (element.Prop("icon") is { } iconNode)
             {
-                var iconTint = element.Prop("iconTint") is { } iconTintNode ? Color(iconTintNode, element.Context("iconTint")) : UiColor.White;
-                float split = element.Prop("textSplit") is { } splitNode ? Number(splitNode, element.Context("textSplit")) : DefaultTextSplit;
+                var iconTint = ColorProp(element, "iconTint");
+                float split = NumberProp(element, "textSplit");
                 var slot = ui.Empty("Button");
                 var sprite = Sprite(iconNode, slot, element, "icon");
                 ui.ForceNext = slot;
@@ -724,12 +724,12 @@ public static class UixWriter
 
         private UiComponent SliderElement(UiBuilder ui, UixElement element)
         {
-            string valueType = element.Prop("valueType") is { } typeNode ? String(typeNode, element.Context("valueType")) : "float";
-            float height = element.Prop("height") is { } heightNode ? Number(heightNode, element.Context("height")) : DefaultControlHeight;
-            double min = element.Prop("min") is { } minNode ? Double(minNode, element.Context("min")) : 0.0;
-            double max = element.Prop("max") is { } maxNode ? Double(maxNode, element.Context("max")) : 1.0;
+            string valueType = StringProp(element, "valueType");
+            float height = NumberProp(element, "height");
+            double min = DoubleProp(element, "min");
+            double max = DoubleProp(element, "max");
             double value = element.Prop("value") is { } valueNode ? Double(valueNode, element.Context("value")) : min;
-            bool integers = element.Prop("integers") is { } integersNode && Bool(integersNode, element.Context("integers"));
+            bool integers = BoolProp(element, "integers");
             var slider = ui.Slider(valueType, height, TypedNumber(valueType, value), TypedNumber(valueType, min), TypedNumber(valueType, max), integers);
             if (element.Bind is not null)
             {
@@ -741,11 +741,11 @@ public static class UixWriter
 
         private UiComponent CheckboxElement(UiBuilder ui, UixElement element)
         {
-            bool state = element.Prop("state") is { } stateNode && Bool(stateNode, element.Context("state"));
+            bool state = BoolProp(element, "state");
             UiComponent checkbox;
             if (element.Prop("label") is { } labelNode)
             {
-                bool labelFirst = element.Prop("labelFirst") is not { } firstNode || Bool(firstNode, element.Context("labelFirst"));
+                bool labelFirst = BoolProp(element, "labelFirst");
                 checkbox = ui.Checkbox(String(labelNode, element.Context("label")), state, labelFirst);
             }
             else
@@ -761,12 +761,12 @@ public static class UixWriter
 
         private UiComponent TextFieldElement(UiBuilder ui, UixElement element)
         {
-            string text = element.Prop("text") is { } textNode ? String(textNode, element.Context("text")) : "";
+            string text = StringProp(element, "text");
             string? prompt = element.Prop("prompt") is { } promptNode ? String(promptNode, element.Context("prompt")) : null;
-            bool richText = element.Prop("richText") is { } richNode && Bool(richNode, element.Context("richText"));
+            bool richText = BoolProp(element, "richText");
             var textField = ui.TextField(text, richText, prompt);
             var label = UiBuilder.FirstText(textField.Slot)!;
-            if (element.Prop("password") is { } passwordNode && Bool(passwordNode, element.Context("password")))
+            if (BoolProp(element, "password"))
                 label.Set("MaskPattern", RcodeText.String("*"));
             if (element.Bind is not null)
             {
@@ -779,10 +779,10 @@ public static class UixWriter
         // The ProgressBar drives its fill image's anchors, and a bind drives the bar one way.
         private (UiSlot Slot, UiComponent Main) ProgressBarElement(UiBuilder ui, UixElement element)
         {
-            float height = element.Prop("height") is { } heightNode ? Number(heightNode, element.Context("height")) : DefaultControlHeight;
-            float value = element.Prop("value") is { } valueNode ? Number(valueNode, element.Context("value")) : 0f;
-            var color = element.Prop("color") is { } colorNode ? Color(colorNode, element.Context("color")) : Named("dark");
-            var fillColor = element.Prop("fillColor") is { } fillNode ? Color(fillNode, element.Context("fillColor")) : Named("highlight");
+            float height = NumberProp(element, "height");
+            float value = NumberProp(element, "value");
+            var color = ColorProp(element, "color");
+            var fillColor = ColorProp(element, "fillColor");
             ui.PushStyle();
             ui.Style.MinHeight = height;
             ui.Style.PreferredHeight = height;
@@ -981,13 +981,43 @@ public static class UixWriter
         }
 
         private static string NineSlice(UixElement element) =>
-            element.Prop("nineSlice") is { } node ? EnumName(node, NineSliceSizings, "nineSlice", element.Context("nineSlice")) : "FixedSize";
+            element.Prop("nineSlice") is { } node ? EnumName(node, NineSliceSizings, "nineSlice", element.Context("nineSlice")) : (string)DefaultOf(element, "nineSlice")!;
 
-        private static UiPadding Padding(UixElement element) =>
-            element.Prop("padding") is { } node ? UixValues.Padding(node, element.Context("padding")) : UiPadding.None;
+        private static UiPadding Padding(UixElement element)
+        {
+            if (element.Prop("padding") is { } node)
+                return UixValues.Padding(node, element.Context("padding"));
+            var sides = (float[])DefaultOf(element, "padding")!;
+            return new UiPadding(sides[0], sides[1], sides[2], sides[3]);
+        }
 
         private static UiAlignment? ChildAlignment(UixElement element) =>
             element.Prop("childAlignment") is { } node ? Alignment(node, element.Context("childAlignment")) : null;
+
+        private static object? DefaultOf(UixElement element, string key) => PropSpecs.Of(element.Type, key).Default;
+
+        private static float NumberProp(UixElement element, string key) =>
+            element.Prop(key) is { } node ? Number(node, element.Context(key)) : (float)DefaultOf(element, key)!;
+
+        private static double DoubleProp(UixElement element, string key) =>
+            element.Prop(key) is { } node ? Double(node, element.Context(key)) : Convert.ToDouble(DefaultOf(element, key), CultureInfo.InvariantCulture);
+
+        private static bool BoolProp(UixElement element, string key) =>
+            element.Prop(key) is { } node ? Bool(node, element.Context(key)) : DefaultOf(element, key) is true;
+
+        private static string StringProp(UixElement element, string key) =>
+            element.Prop(key) is { } node ? String(node, element.Context(key)) : (string)DefaultOf(element, key)!;
+
+        private static UiColor ColorProp(UixElement element, string key) =>
+            element.Prop(key) is { } node ? Color(node, element.Context(key)) : Named((string)DefaultOf(element, key)!);
+
+        private static UiFloat2 Float2Prop(UixElement element, string key)
+        {
+            if (element.Prop(key) is { } node)
+                return Float2(node, element.Context(key));
+            var parts = (float[])DefaultOf(element, key)!;
+            return new UiFloat2(parts[0], parts[1]);
+        }
 
         // FinishElement: the common props, on the element's own slot.
         private static void Finish(UixElement element, UiSlot slot)
@@ -1002,7 +1032,7 @@ public static class UixWriter
                 foreach (var member in new[] { "anchorMin", "anchorMax", "offsetMin", "offsetMax", "pivot" })
                     if (element.Prop(member) is { } value)
                         rect.Set(char.ToUpperInvariant(member[0]) + member[1..], Float2(value, element.Context(member)).Text);
-            if (element.Prop("ignoreLayout") is { } ignore && Bool(ignore, element.Context("ignoreLayout")))
+            if (BoolProp(element, "ignoreLayout"))
                 slot.GetOrAttach("IgnoreLayout");
             if (element.Prop("fitContent") is { } fit)
             {

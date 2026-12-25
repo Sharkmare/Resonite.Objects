@@ -37,6 +37,24 @@ public class UixVocabularyTests
     }
 
     [Fact]
+    public void A_prop_carries_the_kind_and_default_the_writer_reads()
+    {
+        var panel = Vocabulary["types"]!["panel"]!["propSpecs"]!;
+        Assert.Equal("color", panel["color"]!["kind"]!.GetValue<string>());
+        Assert.Equal((string)PropSpecs.Of("panel", "color").Default!, panel["color"]!["default"]!.GetValue<string>());
+        Assert.Null(Vocabulary["types"]!["text"]!["propSpecs"]!["fontSize"]!["default"]);
+    }
+
+    [Theory]
+    [MemberData(nameof(TypeNames))]
+    public void Every_listed_prop_has_a_spec(string type)
+    {
+        var entry = Vocabulary["types"]![type]!;
+        var names = ((JsonArray)entry["props"]!).Select(value => value!.GetValue<string>());
+        Assert.Equal(names, ((JsonObject)entry["propSpecs"]!).Select(spec => spec.Key));
+    }
+
+    [Fact]
     public void The_vocabulary_names_every_type_the_writer_writes()
     {
         Assert.Equal(UixSpec.WrittenTypes.Order(), ((JsonObject)Vocabulary["types"]!).Select(type => type.Key).Order());

@@ -6,7 +6,7 @@ A UIX spec is a JSON tree of elements under a canvas. `ui` writes it as Resonite
 
 ## The vocabulary file
 
-[fixtures/uix/uix-vocabulary.json](../fixtures/uix/uix-vocabulary.json) lists the names a spec may use: each type with its props (the common ones included) and whether it is a container, takes a bind or takes an action, the top, element, repeat, bind and style keys, the style presets, the value types of a slider, radio and dropdown, and the colour names and hex forms. It holds names only, no prop kinds or defaults. `resonite-objects uix-vocabulary --out FILE` writes it from the tables the reader checks against. `UixVocabularyTests` regenerates it and compares it with the committed file, so a prop added to the reader fails until the file is written again. They also feed every listed name to the reader and expect it accepted, and a made-up name refused.
+[fixtures/uix/uix-vocabulary.json](../fixtures/uix/uix-vocabulary.json) lists the names a spec may use: each type with its props (the common ones included) and whether it is a container, takes a bind or takes an action, the top, element, repeat, bind and style keys, the style presets, the value types of a slider, radio and dropdown, and the colour names and hex forms. Each type's `propSpecs` gives every prop its kind and, where the writer has one, its default, read from the same table the writer uses. `resonite-objects uix-vocabulary --out FILE` writes it from the tables the reader checks against. `UixVocabularyTests` regenerates it and compares it with the committed file, so a prop added to the reader fails until the file is written again. They also feed every listed name to the reader and expect it accepted, and a made-up name refused.
 
 ## The spec
 

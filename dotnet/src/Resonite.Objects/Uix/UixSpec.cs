@@ -29,33 +29,15 @@ public static class UixSpec
     private static readonly string[] LiveOnlyKeys = ["parentId", "atomic", "dryRun", "verify", "verifyStrict", "verifyFrames"];
     internal static readonly string[] ElementKeys = ["type", "id", "props", "style", "children", "bind", "action"];
     internal static readonly string[] RepeatKeys = ["type", "props", "children"];
-    internal static readonly string[] RepeatProps = ["count", "start", "var"];
+    internal static readonly string[] RepeatProps = Names(PropSpecs.Repeat);
     internal static readonly string[] StylePresets = ["radiant", "none"];
     internal static readonly string[] BindKeys = ["targetId", "member", "dynvar"];
-    internal static readonly string[] CommonProps = ["name", "active", "anchorMin", "anchorMax", "offsetMin", "offsetMax", "pivot", "ignoreLayout", "fitContent"];
+    internal static readonly string[] CommonProps = Names(PropSpecs.Common);
 
-    internal static readonly Dictionary<string, string[]> TypeProps = new(StringComparer.Ordinal)
-    {
-        ["canvas"] = ["size", "scale", "grabbable", "collider", "billboard", "title", "titleHeight", "backstop", "fallbackFonts"],
-        ["panel"] = ["color", "sprite", "nineSlice"],
-        ["vstack"] = ["spacing", "padding", "childAlignment", "forceExpandWidth", "forceExpandHeight"],
-        ["hstack"] = ["spacing", "padding", "childAlignment", "forceExpandWidth", "forceExpandHeight"],
-        ["grid"] = ["cellSize", "spacing", "childAlignment"],
-        ["scroll"] = ["alignment", "lockIn", "fit"],
-        ["overlay"] = ["padding", "childAlignment"],
-        ["spacer"] = ["size"],
-        ["text"] = ["content", "fontSize", "align", "color", "richText", "autoSize", "nullContent", "font"],
-        ["image"] = ["color", "url", "preserveAspect", "sprite", "nineSlice", "interactionTarget", "flipHorizontal", "flipVertical"],
-        ["rawImage"] = ["color", "url", "preserveAspect", "interactionTarget", "filterMode"],
-        ["button"] = ["label", "tint", "icon", "iconTint", "colors", "labelColor", "textSplit"],
-        ["slider"] = ["valueType", "value", "min", "max", "integers", "height"],
-        ["checkbox"] = ["label", "state", "labelFirst"],
-        ["textField"] = ["text", "prompt", "password", "richText"],
-        ["progressBar"] = ["value", "color", "fillColor", "height", "power"],
-        ["radio"] = ["valueType", "value", "label"],
-        ["tabs"] = ["labels", "selected", "tabHeight", "tabSpacing", "tabColor", "selectedColor", "tabTextColor"],
-        ["dropdown"] = ["options", "valueType", "value", "height", "optionHeight", "optionSpacing", "listGap", "color", "optionColor", "selectedColor", "open"],
-    };
+    internal static readonly Dictionary<string, string[]> TypeProps =
+        PropSpecs.ByType.ToDictionary(entry => entry.Key, entry => Names(entry.Value), StringComparer.Ordinal);
+
+    private static string[] Names(PropSpec[] props) => [.. props.Select(prop => prop.Name)];
 
     // Props the mod takes that a saved object cannot hold yet, with the reason.
     private static readonly Dictionary<string, string> LaterProps = new(StringComparer.Ordinal)

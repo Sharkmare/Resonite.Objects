@@ -25,7 +25,73 @@
       ],
       "container": false,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "size": {
+          "kind": "float2",
+          "default": [
+            800,
+            600
+          ]
+        },
+        "scale": {
+          "kind": "number",
+          "default": 0.001
+        },
+        "grabbable": {
+          "kind": "boolean",
+          "default": false
+        },
+        "collider": {
+          "kind": "boolean"
+        },
+        "billboard": {
+          "kind": "boolean",
+          "default": false
+        },
+        "title": {
+          "kind": "string"
+        },
+        "titleHeight": {
+          "kind": "number",
+          "default": 40
+        },
+        "backstop": {
+          "kind": "value"
+        },
+        "fallbackFonts": {
+          "kind": "boolean",
+          "default": true
+        }
+      }
     },
     "panel": {
       "props": [
@@ -44,7 +110,48 @@
       ],
       "container": true,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "color": {
+          "kind": "color",
+          "default": "background"
+        },
+        "sprite": {
+          "kind": "sprite"
+        },
+        "nineSlice": {
+          "kind": "choice",
+          "default": "FixedSize"
+        }
+      }
     },
     "vstack": {
       "props": [
@@ -65,7 +172,59 @@
       ],
       "container": true,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "spacing": {
+          "kind": "number",
+          "default": 0
+        },
+        "padding": {
+          "kind": "padding",
+          "default": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "childAlignment": {
+          "kind": "alignment"
+        },
+        "forceExpandWidth": {
+          "kind": "boolean"
+        },
+        "forceExpandHeight": {
+          "kind": "boolean"
+        }
+      }
     },
     "hstack": {
       "props": [
@@ -86,7 +245,59 @@
       ],
       "container": true,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "spacing": {
+          "kind": "number",
+          "default": 0
+        },
+        "padding": {
+          "kind": "padding",
+          "default": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "childAlignment": {
+          "kind": "alignment"
+        },
+        "forceExpandWidth": {
+          "kind": "boolean"
+        },
+        "forceExpandHeight": {
+          "kind": "boolean"
+        }
+      }
     },
     "grid": {
       "props": [
@@ -105,7 +316,55 @@
       ],
       "container": true,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "cellSize": {
+          "kind": "float2",
+          "default": [
+            64,
+            64
+          ]
+        },
+        "spacing": {
+          "kind": "float2",
+          "default": [
+            0,
+            0
+          ]
+        },
+        "childAlignment": {
+          "kind": "alignment",
+          "default": "MiddleCenter"
+        }
+      }
     },
     "scroll": {
       "props": [
@@ -124,7 +383,48 @@
       ],
       "container": true,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "alignment": {
+          "kind": "alignment"
+        },
+        "lockIn": {
+          "kind": "boolean",
+          "default": true
+        },
+        "fit": {
+          "kind": "choice",
+          "default": "vertical"
+        }
+      }
     },
     "overlay": {
       "props": [
@@ -142,7 +442,49 @@
       ],
       "container": true,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "padding": {
+          "kind": "padding",
+          "default": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "childAlignment": {
+          "kind": "alignment"
+        }
+      }
     },
     "spacer": {
       "props": [
@@ -159,7 +501,41 @@
       ],
       "container": false,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "size": {
+          "kind": "number",
+          "default": 8
+        }
+      }
     },
     "text": {
       "props": [
@@ -183,7 +559,62 @@
       ],
       "container": false,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "content": {
+          "kind": "string",
+          "default": ""
+        },
+        "fontSize": {
+          "kind": "number"
+        },
+        "align": {
+          "kind": "alignment"
+        },
+        "color": {
+          "kind": "color"
+        },
+        "richText": {
+          "kind": "boolean"
+        },
+        "autoSize": {
+          "kind": "boolean"
+        },
+        "nullContent": {
+          "kind": "string"
+        },
+        "font": {
+          "kind": "url"
+        }
+      }
     },
     "image": {
       "props": [
@@ -207,7 +638,63 @@
       ],
       "container": false,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "color": {
+          "kind": "color",
+          "default": "white"
+        },
+        "url": {
+          "kind": "url"
+        },
+        "preserveAspect": {
+          "kind": "boolean"
+        },
+        "sprite": {
+          "kind": "sprite"
+        },
+        "nineSlice": {
+          "kind": "choice",
+          "default": "FixedSize"
+        },
+        "interactionTarget": {
+          "kind": "boolean"
+        },
+        "flipHorizontal": {
+          "kind": "boolean"
+        },
+        "flipVertical": {
+          "kind": "boolean"
+        }
+      }
     },
     "rawImage": {
       "props": [
@@ -228,7 +715,54 @@
       ],
       "container": false,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "color": {
+          "kind": "color",
+          "default": "white"
+        },
+        "url": {
+          "kind": "url"
+        },
+        "preserveAspect": {
+          "kind": "boolean",
+          "default": false
+        },
+        "interactionTarget": {
+          "kind": "boolean"
+        },
+        "filterMode": {
+          "kind": "choice"
+        }
+      }
     },
     "button": {
       "props": [
@@ -251,7 +785,61 @@
       ],
       "container": false,
       "bind": false,
-      "action": true
+      "action": true,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "label": {
+          "kind": "string",
+          "default": ""
+        },
+        "tint": {
+          "kind": "color"
+        },
+        "icon": {
+          "kind": "sprite"
+        },
+        "iconTint": {
+          "kind": "color",
+          "default": "white"
+        },
+        "colors": {
+          "kind": "object"
+        },
+        "labelColor": {
+          "kind": "color"
+        },
+        "textSplit": {
+          "kind": "number",
+          "default": 0.33333
+        }
+      }
     },
     "slider": {
       "props": [
@@ -273,7 +861,60 @@
       ],
       "container": false,
       "bind": true,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "valueType": {
+          "kind": "choice",
+          "default": "float"
+        },
+        "value": {
+          "kind": "value"
+        },
+        "min": {
+          "kind": "number",
+          "default": 0
+        },
+        "max": {
+          "kind": "number",
+          "default": 1
+        },
+        "integers": {
+          "kind": "boolean",
+          "default": false
+        },
+        "height": {
+          "kind": "number",
+          "default": 24
+        }
+      }
     },
     "checkbox": {
       "props": [
@@ -292,7 +933,48 @@
       ],
       "container": false,
       "bind": true,
-      "action": true
+      "action": true,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "label": {
+          "kind": "string"
+        },
+        "state": {
+          "kind": "boolean",
+          "default": false
+        },
+        "labelFirst": {
+          "kind": "boolean",
+          "default": true
+        }
+      }
     },
     "textField": {
       "props": [
@@ -312,7 +994,52 @@
       ],
       "container": false,
       "bind": true,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "text": {
+          "kind": "string",
+          "default": ""
+        },
+        "prompt": {
+          "kind": "string"
+        },
+        "password": {
+          "kind": "boolean",
+          "default": false
+        },
+        "richText": {
+          "kind": "boolean",
+          "default": false
+        }
+      }
     },
     "progressBar": {
       "props": [
@@ -333,7 +1060,56 @@
       ],
       "container": false,
       "bind": true,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "value": {
+          "kind": "number",
+          "default": 0
+        },
+        "color": {
+          "kind": "color",
+          "default": "dark"
+        },
+        "fillColor": {
+          "kind": "color",
+          "default": "highlight"
+        },
+        "height": {
+          "kind": "number",
+          "default": 24
+        },
+        "power": {
+          "kind": "number"
+        }
+      }
     },
     "radio": {
       "props": [
@@ -352,7 +1128,46 @@
       ],
       "container": false,
       "bind": true,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "valueType": {
+          "kind": "choice"
+        },
+        "value": {
+          "kind": "value"
+        },
+        "label": {
+          "kind": "string"
+        }
+      }
     },
     "repeat": {
       "props": [
@@ -362,7 +1177,20 @@
       ],
       "container": false,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "count": {
+          "kind": "integer"
+        },
+        "start": {
+          "kind": "integer",
+          "default": 0
+        },
+        "var": {
+          "kind": "string",
+          "default": "i"
+        }
+      }
     },
     "tabs": {
       "props": [
@@ -385,7 +1213,63 @@
       ],
       "container": true,
       "bind": false,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "labels": {
+          "kind": "list"
+        },
+        "selected": {
+          "kind": "integer",
+          "default": 0
+        },
+        "tabHeight": {
+          "kind": "number",
+          "default": 28
+        },
+        "tabSpacing": {
+          "kind": "number",
+          "default": 2
+        },
+        "tabColor": {
+          "kind": "color",
+          "default": "button"
+        },
+        "selectedColor": {
+          "kind": "color",
+          "default": "highlight"
+        },
+        "tabTextColor": {
+          "kind": "color"
+        }
+      }
     },
     "dropdown": {
       "props": [
@@ -412,7 +1296,79 @@
       ],
       "container": false,
       "bind": true,
-      "action": false
+      "action": false,
+      "propSpecs": {
+        "name": {
+          "kind": "string"
+        },
+        "active": {
+          "kind": "boolean"
+        },
+        "anchorMin": {
+          "kind": "float2"
+        },
+        "anchorMax": {
+          "kind": "float2"
+        },
+        "offsetMin": {
+          "kind": "float2"
+        },
+        "offsetMax": {
+          "kind": "float2"
+        },
+        "pivot": {
+          "kind": "float2"
+        },
+        "ignoreLayout": {
+          "kind": "boolean",
+          "default": false
+        },
+        "fitContent": {
+          "kind": "choice"
+        },
+        "options": {
+          "kind": "list"
+        },
+        "valueType": {
+          "kind": "choice",
+          "default": "string"
+        },
+        "value": {
+          "kind": "value"
+        },
+        "height": {
+          "kind": "number",
+          "default": 26
+        },
+        "optionHeight": {
+          "kind": "number",
+          "default": 24
+        },
+        "optionSpacing": {
+          "kind": "number",
+          "default": 4
+        },
+        "listGap": {
+          "kind": "number",
+          "default": 6
+        },
+        "color": {
+          "kind": "color",
+          "default": "button"
+        },
+        "optionColor": {
+          "kind": "color",
+          "default": "mid"
+        },
+        "selectedColor": {
+          "kind": "color",
+          "default": "highlight"
+        },
+        "open": {
+          "kind": "boolean",
+          "default": false
+        }
+      }
     }
   },
   "topKeys": [

@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 
 namespace Resonite.Objects.Uix;
 
-/// <summary>The names a UI spec may use, read from the tables UixSpec checks against.</summary>
 public static class UixVocabulary
 {
     public const string Format = "resonite-objects-uix-vocabulary";
@@ -25,6 +24,7 @@ public static class UixVocabulary
                 ["container"] = UixSpec.IsContainer(type),
                 ["bind"] = UixSpec.BindTypes.Contains(type),
                 ["action"] = UixSpec.ActionTypes.Contains(type),
+                ["propSpecs"] = Specs(type == "repeat" ? PropSpecs.Repeat : [.. PropSpecs.Common, .. PropSpecs.ByType[type]]),
             };
         }
 
@@ -53,8 +53,21 @@ public static class UixVocabulary
         };
     }
 
-    /// <summary>The file's text: indented, LF line ends and a final newline, so a regenerated file diffs clean.</summary>
     public static string Text() => JsonSerializer.Serialize(Build(), Indented).ReplaceLineEndings("\n") + "\n";
+
+    private static JsonObject Specs(IEnumerable<PropSpec> props)
+    {
+        var specs = new JsonObject();
+        foreach (var prop in props)
+        {
+            var entry = new JsonObject { ["kind"] = JsonNamingPolicy.CamelCase.ConvertName(prop.Kind.ToString()) };
+            if (prop.Default is { } value)
+                entry["default"] = JsonSerializer.SerializeToNode(value, value.GetType());
+            specs[prop.Name] = entry;
+        }
+
+        return specs;
+    }
 
     private static JsonArray Strings(IEnumerable<string> values) => new([.. values.Select(value => (JsonNode)JsonValue.Create(value)!)]);
 }
