@@ -1,19 +1,11 @@
 using Resonite.Code.Syntax;
-using System.Globalization;
 
 namespace Resonite.Objects.Import.Gltf;
 
-// Each Resonite Code literal written here parses back to exactly the value it was written from.
 internal static class RcodeLiterals
 {
-    public static string Float(float value)
-    {
-        if (!float.IsFinite(value))
-            throw new GltfPackageException([$"{value} is not a finite number, which a saved field cannot hold"]);
-        // The shortest text that parses back to the same float, as the language has no exponent form.
-        string shortest = value.ToString("R", CultureInfo.InvariantCulture);
-        return shortest.Contains('E') ? ((decimal)(double)value).ToString(CultureInfo.InvariantCulture) : shortest;
-    }
+    public static string Float(float value) =>
+        RcodeText.Float(value) ?? throw new GltfPackageException([$"{value} is not a finite number, which a saved field cannot hold"]);
 
     public static string Float2(float x, float y) => $"float2({Float(x)}, {Float(y)})";
 

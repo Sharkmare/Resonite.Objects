@@ -77,6 +77,13 @@ public class GltfSceneWriterTests
     }
 
     [Fact]
+    public void Negative_zero_and_extreme_values_are_written_as_the_file_holds_them()
+    {
+        string variant = GltfFixtures.Variant("clean_triangle", file => file["nodes"]![0]!["translation"] = new JsonArray(3e38f, 1e-30f, -0.0));
+        Assert.Contains("Position = float3(-3E+38, 1E-30, -0.0)", Text(variant, new GltfPackageOptions()), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_matrix_is_decomposed_with_its_mirror_on_x()
     {
         string text = Text(GltfSceneFixtures.PlacedNegativeScale(), new GltfPackageOptions());
