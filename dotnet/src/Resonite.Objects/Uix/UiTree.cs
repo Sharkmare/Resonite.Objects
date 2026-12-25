@@ -1,5 +1,5 @@
 using System.Text;
-using Resonite.Objects.Text;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Uix;
 

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Resonite.Objects.Text;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Uix;
 

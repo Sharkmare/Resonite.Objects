@@ -6,7 +6,7 @@ using Resonite.Assets.Textures;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
 using Resonite.Objects.Saving;
-using Resonite.Objects.Text;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Atlas;
 

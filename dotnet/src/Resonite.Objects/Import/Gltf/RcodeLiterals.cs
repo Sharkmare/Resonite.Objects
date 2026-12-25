@@ -1,3 +1,4 @@
+using Resonite.Code.Syntax;
 using System.Globalization;
 
 namespace Resonite.Objects.Import.Gltf;
@@ -22,5 +23,5 @@ internal static class RcodeLiterals
 
     public static string LinearColor(float r, float g, float b, float a) => $"colorX({Float(r)}, {Float(g)}, {Float(b)}, {Float(a)}, Linear)";
 
-    public static string String(string text) => Text.RcodeText.String(text);
+    public static string String(string text) => RcodeText.String(text);
 }

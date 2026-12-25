@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Resonite.Assets.DataTrees;
 using Resonite.Code.Catalogs;
-using Resonite.Objects.Text;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Reading;
 

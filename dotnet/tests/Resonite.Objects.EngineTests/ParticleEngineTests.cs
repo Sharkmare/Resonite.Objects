@@ -6,7 +6,7 @@ using FrooxEngine;
 using FrooxEngine.PhotonDust;
 using Resonite.Objects.Particles;
 using Resonite.Objects.Tests;
-using Resonite.Objects.Text;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.EngineTests;
 

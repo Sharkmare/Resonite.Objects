@@ -1,5 +1,5 @@
 using System.Globalization;
-using Resonite.Objects.Text;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Particles;
 

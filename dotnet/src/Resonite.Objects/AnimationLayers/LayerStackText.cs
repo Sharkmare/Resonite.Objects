@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Resonite.Assets.Values;
-using Resonite.Objects.Text;
+using Resonite.Code.Syntax;
 using Clip = Resonite.Assets.Animations.Animation;
 
 namespace Resonite.Objects.AnimationLayers;

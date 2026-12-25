@@ -1,3 +1,4 @@
+using Resonite.Code.Syntax;
 using static Resonite.Objects.Uix.UixValues;
 
 namespace Resonite.Objects.Uix;
@@ -138,8 +139,8 @@ internal sealed class UiBuilder
         if (Style.Font is not null)
             text.Set("Font", Style.Font.Reference);
         var align = alignment ?? Style.TextAlignment;
-        text.Set("Content", Objects.Text.RcodeText.String(content))
-            .Set("NullContent", nullContent is null ? "null" : Objects.Text.RcodeText.String(nullContent))
+        text.Set("Content", RcodeText.String(content))
+            .Set("NullContent", nullContent is null ? "null" : RcodeText.String(nullContent))
             .Set("ParseRichText", Bool(parseRichText))
             .Set("Color", Color(text, "Color", Style.TextColor))
             .Set("HorizontalAutoSize", Bool(bestFit)).Set("VerticalAutoSize", Bool(bestFit))
@@ -199,7 +200,7 @@ internal sealed class UiBuilder
     // SlotAssets.AttachSprite(url): a StaticTexture2D with WrapMode Clamp, and its sprite.
     private static UiComponent AttachSprite(UiSlot slot, string url)
     {
-        var texture = slot.Attach("StaticTexture2D").Set("URL", Objects.Text.RcodeText.String(url))
+        var texture = slot.Attach("StaticTexture2D").Set("URL", RcodeText.String(url))
             .Set("Uncompressed", "false").Set("DirectLoad", "false").Set("WrapModeU", "Clamp").Set("WrapModeV", "Clamp").Set("MaxSize", "null");
         return slot.Attach("SpriteProvider").Set("Texture", texture.Reference);
     }
@@ -487,11 +488,11 @@ internal sealed class UiBuilder
         var text = FirstText(Current!)!;
         text.Set("ParseRichText", Bool(parseRichText));
         if (prompt is not null)
-            text.Set("NullContent", Objects.Text.RcodeText.String(prompt));
+            text.Set("NullContent", RcodeText.String(prompt));
         if (Style.Font is not null)
             text.Set("Font", Style.Font.Reference);
         editor.Set("Text", text.Reference).Set("Undo", "false").Set("UndoDescription", "null");
-        text.Set("Content", Objects.Text.RcodeText.String(defaultText));
+        text.Set("Content", RcodeText.String(defaultText));
         return textField;
     }
 

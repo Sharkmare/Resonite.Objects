@@ -1,10 +1,10 @@
+using Resonite.Code.Syntax;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Ui;
 using static Resonite.Objects.Uix.UixValues;
-using RcodeText = Resonite.Objects.Text.RcodeText;
 
 namespace Resonite.Objects.Uix;
 
