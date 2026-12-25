@@ -207,7 +207,7 @@ public static class Program
                 case "--profile": profilePath = Value(arguments, ref index); break;
                 case "--catalog": catalogPath = Value(arguments, ref index); break;
                 case "--text": textPath = Value(arguments, ref index); break;
-                case "--leave": leave.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                case "--leave": leave.UnionWith(Names(arguments, ref index)); break;
                 case "--uncompressed-textures": uncompressedTextures = true; break;
                 case "--subdivide-linear-rotations": subdivideLinearRotations = true; break;
                 case "--normalize-light-intensity": normalizeLightIntensity = true; break;
@@ -220,10 +220,10 @@ public static class Program
                     };
                     break;
                 case "--materials": materialOverridesPath = Value(arguments, ref index); break;
-                case "--leave-out": leaveOut.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
-                case "--allow-animation-loss": animationLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
-                case "--allow-mesh-loss": meshLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
-                case "--allow-light-loss": lightLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                case "--leave-out": leaveOut.UnionWith(Names(arguments, ref index)); break;
+                case "--allow-animation-loss": animationLosses.UnionWith(Names(arguments, ref index)); break;
+                case "--allow-mesh-loss": meshLosses.UnionWith(Names(arguments, ref index)); break;
+                case "--allow-light-loss": lightLosses.UnionWith(Names(arguments, ref index)); break;
                 case var option when option.StartsWith("--", StringComparison.Ordinal):
                     throw new UsageException($"unknown option {option}");
                 default:
@@ -256,8 +256,9 @@ public static class Program
     private static int RunImportFbx(string[] arguments, TextWriter output)
     {
         string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
-        IReadOnlySet<string> leaveOut = new HashSet<string>();
-        IReadOnlyCollection<string> meshLosses = [], animationLosses = [];
+        var leaveOut = new HashSet<string>(StringComparer.Ordinal);
+        var meshLosses = new HashSet<string>(StringComparer.Ordinal);
+        var animationLosses = new HashSet<string>(StringComparer.Ordinal);
         for (var index = 0; index < arguments.Length; index++)
         {
             switch (arguments[index])
@@ -266,9 +267,9 @@ public static class Program
                 case "--profile": profilePath = Value(arguments, ref index); break;
                 case "--catalog": catalogPath = Value(arguments, ref index); break;
                 case "--text": textPath = Value(arguments, ref index); break;
-                case "--leave-out": leaveOut = Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(); break;
-                case "--allow-mesh-loss": meshLosses = Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries); break;
-                case "--allow-animation-loss": animationLosses = Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries); break;
+                case "--leave-out": leaveOut.UnionWith(Names(arguments, ref index)); break;
+                case "--allow-mesh-loss": meshLosses.UnionWith(Names(arguments, ref index)); break;
+                case "--allow-animation-loss": animationLosses.UnionWith(Names(arguments, ref index)); break;
                 case var option when option.StartsWith("--", StringComparison.Ordinal):
                     throw new UsageException($"unknown option {option}");
                 default:
@@ -616,6 +617,9 @@ public static class Program
         }
         return allBiped ? Saved : FoundErrors;
     }
+
+    private static string[] Names(string[] arguments, ref int index) =>
+        Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     internal static string Value(string[] arguments, ref int index)
     {

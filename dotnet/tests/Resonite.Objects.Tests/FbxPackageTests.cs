@@ -4,7 +4,6 @@ using static Resonite.Objects.Tests.SaveTestSupport;
 
 namespace Resonite.Objects.Tests;
 
-/// <summary>What the FBX package writer makes of the scene fixtures Resonite.Assets wrote.</summary>
 public class FbxPackageTests
 {
     private static readonly string[] AnimationLosses = [Resonite.Assets.Fbx.FbxSceneFile.BetweenKeyMotion];
@@ -114,6 +113,24 @@ public class FbxPackageTests
         try
         {
             return FbxPackageWriter.Write(source, package, GltfCatalog, Profile, options);
+        }
+        finally
+        {
+            File.Delete(package);
+        }
+    }
+
+    [Fact]
+    public void The_command_reads_a_spaced_list_as_the_glTF_command_does()
+    {
+        string package = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.resonitepackage");
+        using var output = new StringWriter();
+        using var errors = new StringWriter();
+        try
+        {
+            int code = Cli.Program.Run(["import-fbx", FbxFixtures.FixturePath("blender_polygons"), "--out", package, "--profile", RepositoryPaths.Profile,
+                "--catalog", GltfFixtures.Catalog, "--leave-out", "materials, cameras-lights"], output, errors);
+            Assert.True(code == Cli.Program.Saved, errors.ToString() + output);
         }
         finally
         {
