@@ -2,7 +2,7 @@
   "format": "resonite-code-catalog",
   "formatVersion": 1,
   "engineVersion": "2026.12.15.39",
-  "note": "A hand-written subset: the components a package built from a glTF file uses, read from the decompiled engine of this version. The components the writer chooses list only the members it sets; XiexeToonMaterial, PBS_VertexColorMetallic and Panner2D, which material overrides name, list every member an override can set. GltfCatalogEngineTests holds every entry to the installed engine.",
+  "note": "A hand-written subset: the components a package built from a glTF file uses, read from the decompiled engine of this version. The components the writer chooses list only the members it sets; XiexeToonMaterial, PBS_VertexColorMetallic and Panner2D, which material overrides name, list every member an override can set, and UnlitMaterial also lists the depth offsets and render queue overrides set. GltfCatalogEngineTests holds every entry to the installed engine.",
   "types": {
     "bool": {"kind": "value", "encoded": "bool"},
     "int": {"kind": "value", "encoded": "int"},
@@ -149,7 +149,11 @@
         "BlendMode": {"kind": "field", "type": "BlendMode"},
         "AlphaCutoff": {"kind": "field", "type": "float"},
         "UseVertexColors": {"kind": "field", "type": "bool"},
-        "Sidedness": {"kind": "field", "type": "Sidedness"}
+        "Sidedness": {"kind": "field", "type": "Sidedness"},
+        "ZWrite": {"kind": "field", "type": "ZWrite"},
+        "OffsetFactor": {"kind": "field", "type": "float"},
+        "OffsetUnits": {"kind": "field", "type": "float"},
+        "RenderQueue": {"kind": "field", "type": "int"}
       }
     },
     "MeshRenderer": {
