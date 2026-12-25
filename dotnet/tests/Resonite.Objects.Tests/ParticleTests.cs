@@ -213,7 +213,7 @@ public class ParticleTests
         var chunks = Chunks(png);
         Assert.Equal(["IHDR", "IDAT", "IEND"], chunks.Select(chunk => chunk.Type));
         foreach (var chunk in chunks)
-            Assert.Equal(chunk.Crc, SoftDotSprite.Crc32([.. System.Text.Encoding.ASCII.GetBytes(chunk.Type), .. chunk.Data]));
+            Assert.Equal(chunk.Crc, Resonite.Assets.Binary.Crc32.Compute([.. System.Text.Encoding.ASCII.GetBytes(chunk.Type), .. chunk.Data]));
         // the CRC of an empty IEND chunk, as every PNG ends
         Assert.Equal(0xAE426082u, chunks[2].Crc);
         Assert.Equal(16, BinaryPrimitives.ReadInt32BigEndian(chunks[0].Data));

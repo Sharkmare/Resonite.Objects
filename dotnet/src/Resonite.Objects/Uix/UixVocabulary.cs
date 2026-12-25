@@ -1,12 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Resonite.Code.Ui;
 
 namespace Resonite.Objects.Uix;
 
 public static class UixVocabulary
 {
-    public const string Format = "resonite-objects-uix-vocabulary";
-    public const int FormatVersion = 1;
+    public const string Format = UiVocabulary.Format;
+    public const int FormatVersion = UiVocabulary.FormatVersion;
     public const string FileName = "uix-vocabulary.json";
 
     private static readonly string[] HexForms = ["#rgb", "#rgba", "#rrggbb", "#rrggbbaa"];

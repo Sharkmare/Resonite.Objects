@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
+using Resonite.Assets.Binary;
 
 namespace Resonite.Objects.Particles;
 
@@ -81,20 +82,7 @@ public static class SoftDotSprite
         byte[] typeBytes = Encoding.ASCII.GetBytes(type);
         output.Write(typeBytes);
         output.Write(data);
-        BinaryPrimitives.WriteUInt32BigEndian(number, Crc32([.. typeBytes, .. data]));
+        BinaryPrimitives.WriteUInt32BigEndian(number, Crc32.Append(Crc32.Compute(typeBytes), data));
         output.Write(number);
-    }
-
-    // The CRC-32 the PNG specification names for chunks (ISO 3309, reflected polynomial 0xEDB88320).
-    internal static uint Crc32(ReadOnlySpan<byte> bytes)
-    {
-        uint crc = 0xFFFFFFFF;
-        foreach (byte value in bytes)
-        {
-            crc ^= value;
-            for (int bit = 0; bit < 8; bit++)
-                crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
-        }
-        return ~crc;
     }
 }
