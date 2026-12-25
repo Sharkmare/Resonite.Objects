@@ -45,5 +45,7 @@ public static class GltfLeaveOut
     public const string Cameras = "cameras";
     public const string Lights = "lights";
 
-    public static IReadOnlyList<string> All { get; } = [Cameras, Lights];
+    public const string UnsampledImages = "unsampled-images";
+
+    public static IReadOnlyList<string> All { get; } = [Cameras, Lights, UnsampledImages];
 }

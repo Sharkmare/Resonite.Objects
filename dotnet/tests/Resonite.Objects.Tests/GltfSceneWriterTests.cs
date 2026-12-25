@@ -36,16 +36,6 @@ public class GltfSceneWriterTests
     }
 
     [Fact]
-    public void A_light_is_refused_until_it_is_left_out()
-    {
-        string variant = GltfFixtures.Variant("clean_triangle", file =>
-            file["nodes"]![0]!["extensions"] = new JsonObject { ["KHR_lights_punctual"] = new JsonObject { ["light"] = 0 } });
-        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, new GltfPackageOptions()));
-        Assert.Contains("1 light", refused.Message, StringComparison.Ordinal);
-        Assert.Contains("MeshRenderer", Text(variant, Without(GltfLeaveOut.Lights)));
-    }
-
-    [Fact]
     public void Every_primitive_of_a_mesh_keeps_its_own_material()
     {
         string text = Text(GltfFixtures.PathOf("alpha_modes"), new GltfPackageOptions());
@@ -175,6 +165,31 @@ public class GltfSceneWriterTests
         Assert.Contains("StaticTexture2D as image_1 { URL = ", text);
         Assert.Contains("StaticTexture2D as image_2 { URL = ", text);
         Assert.Contains("(no material samples it)", text);
+    }
+
+    [Fact]
+    public void A_light_is_refused_until_it_is_left_out()
+    {
+        string variant = GltfFixtures.Variant("clean_triangle", file =>
+            file["nodes"]![0]!["extensions"] = new JsonObject { ["KHR_lights_punctual"] = new JsonObject { ["light"] = 0 } });
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, new GltfPackageOptions()));
+        Assert.Contains("1 light", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("MeshRenderer", Text(variant, Without(GltfLeaveOut.Lights)));
+    }
+
+    [Fact]
+    public void Images_no_material_samples_are_left_out_when_asked_and_sampled_ones_stay()
+    {
+        string variant = GltfSceneFixtures.WithUnusedImages("normal_scale");
+        string kept = Text(variant, new GltfPackageOptions());
+        var (result, package) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile, new GltfPackageOptions { LeaveOut = new HashSet<string> { GltfLeaveOut.UnsampledImages } });
+        File.Delete(package);
+        Assert.DoesNotContain("StaticTexture2D as image_1", result.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("StaticTexture2D as image_2", result.Text, StringComparison.Ordinal);
+        Assert.Contains("2 images no material samples left out, as asked", result.Warnings);
+        int sampled = System.Text.RegularExpressions.Regex.Matches(kept, "StaticTexture2D as texture_").Count;
+        Assert.True(sampled > 0);
+        Assert.Equal(sampled, System.Text.RegularExpressions.Regex.Matches(result.Text, "StaticTexture2D as texture_").Count);
     }
 
     [Fact]

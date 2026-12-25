@@ -51,6 +51,8 @@ public static class GltfPackageWriter
         if (refusals.Count > 0)
             throw new GltfPackageException(refusals);
         textures.AddImagesNoMaterialSamples();
+        if (textures.UnsampledImagesLeftOut > 0)
+            warnings.Add($"{Count(textures.UnsampledImagesLeftOut, "image")} no material samples left out, as asked");
         warnings.AddRange(textures.Findings);
         warnings.AddRange(GltfAnimationText.Findings(file, animations));
 

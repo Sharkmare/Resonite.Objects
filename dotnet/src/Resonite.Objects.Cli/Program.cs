@@ -54,7 +54,7 @@ public static class Program
                and image, and materials, textures and renderers that hold what the file's author wrote. --leave names
                import findings to write as if the file said nothing about them, which is also how a refused material
                is accepted with that part left out. --leave-out writes the scene without its cameras or lights, which are refused
-               otherwise, or without its lights. --mesh-encoding lzma writes every
+               otherwise, or without its lights, or without the images no material samples (unsampled-images). --mesh-encoding lzma writes every
                MeshX LZMA compressed instead of LZ4: smaller, lossless, slower to load. Its animations are AnimX assets played by one Animator; --allow-animation-loss accepts the losses of
                Resonite.Assets' converter (rotation-linear-nlerp, animation-pointer-channels, channels-without-node), and
                --allow-mesh-loss those of its mesh converter (uv-flip-rounding, custom-attributes and the others it names when it

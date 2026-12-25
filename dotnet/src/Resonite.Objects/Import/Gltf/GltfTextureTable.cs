@@ -25,13 +25,19 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
     /// <summary>What the import report names without refusing, such as a map rounded at 16 bits.</summary>
     public List<string> Findings { get; } = [];
 
-    /// <summary>An image no material samples gets a texture at the engine's defaults, so the object still holds it.</summary>
+    public int UnsampledImagesLeftOut { get; private set; }
+
     public void AddImagesNoMaterialSamples()
     {
         for (int image = 0; image < file.Count("images"); image++)
         {
             if (_imageUrls.ContainsKey(image))
                 continue;
+            if (!options.Keeps(GltfLeaveOut.UnsampledImages))
+            {
+                UnsampledImagesLeftOut++;
+                continue;
+            }
             string id = $"image_{image}";
             string kept = _repackedImages.Contains(image) ? " (kept as the file has it, a repacked copy is sampled)" : " (no material samples it)";
             Written.Add((GltfPackageWriter.Label(file.Item("images", image), "image", image) + kept, $"StaticTexture2D as {id} {{ {string.Join("; ", Kept([$"URL = {String(ImageUrl(image))}"]))} }}"));
