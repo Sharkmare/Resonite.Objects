@@ -18,7 +18,12 @@ Without a file, use **Something went wrong** for a problem, **I wish it could do
 ## Code style
 
 - Keep the steps of [ARCHITECTURE.md](ARCHITECTURE.md): check, write the record, encode values, write the container.
-- Name things for what they hold or do. Use comments for reasons, constraints and the engine type a rule comes from, not to repeat the code.
+- Name things for what they hold or do, so the code explains itself. The default is no comment.
+- Write no docstrings: nothing at the top of a file and nothing at the start of a function or class. Command line help goes in the argument parser.
+- Add a comment only when it is necessary, for a reason or trap the code cannot show, on one short line. In C#, use `///` only on a public member whose name and signature cannot carry the meaning.
+- Do not wrap by hand: a comment, sentence, paragraph or list item is one line.
+- When you change code, remove the docstrings and unnecessary comments of that code in the same change.
+- Before you add a generic function, look for it here, in Resonite.Assets and in Resonite.Code. Use or extend what exists, and add a missing generic function to the repository it belongs to.
 - After writing a test, break the code it covers and check that the test fails.
 
 ## Running the tests
@@ -34,7 +39,9 @@ The engine tests need a Resonite install; set `RESONITE_DIR` when it is not in t
 
 ## Changelog
 
-[CHANGELOG.md](CHANGELOG.md) is written from the commit history by `python checks/changelog.py --write`, never by hand. Each commit on `main` is one line, its subject and short hash, under the newest version tag that contains it, or under Unreleased. So write the subject as the line a reader of the changelog should see.
+[CHANGELOG.md](CHANGELOG.md) is written from the commit history by `python checks/changelog.py --write`, never by hand. Each commit on `main` is one line, its subject and short hash, under the newest version tag that contains it, or under Unreleased. So write the subject as the line a reader of the changelog should see: the feature, fix or change itself, at most 60 characters, without a full stop.
+
+A subject starts with its type, `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore` or `revert`, with an optional scope: `feat: Login`, `fix(gltf): Step keys`. It does not name the files edited or how the change was checked, and most commits have no body.
 
 Authors do not touch CHANGELOG.md. Whoever merges into `main` regenerates it after the merge and commits it with the trailer `Changelog: skip`. The Changelog workflow fails on `main` when the file is missing any commit before HEAD.
 
