@@ -17,6 +17,10 @@ public sealed class GltfPackageOptions
     /// <summary>The animation losses to accept, each a <see cref="GltfToAnimation"/> loss name, passed to Resonite.Assets for every animation.</summary>
     public IReadOnlyCollection<string> AnimationLosses { get; init; } = [];
 
+    public IReadOnlyCollection<string> LightLosses { get; init; } = [];
+
+    public bool NormalizeLightIntensity { get; init; }
+
     public AssetEncoding MeshEncoding { get; init; } = AssetEncoding.Lz4;
 
     /// <summary>Adds slerp keys in linear rotation segments so nlerp plays the file's slerp.</summary>
@@ -45,7 +49,11 @@ public sealed class GltfPackageOptions
             throw new GltfPackageException([$"{string.Join(", ", unknownParts)} is not a part the glTF package writer can leave out; it can leave out {string.Join(", ", GltfLeaveOut.All)}"]);
         var unknownMeshLosses = Mesh.AllowedLosses.Where(name => !GltfToMesh.LossNames.Contains(name)).ToList();
         if (unknownMeshLosses.Count > 0)
-            throw new GltfPackageException([$"{string.Join(", ", unknownMeshLosses)} is not a mesh loss; the mesh conversion defines {string.Join(", ", GltfToMesh.LossNames)}"]);        if (Mesh.MeshIndex is not null || Mesh.MeshName is not null)
+            throw new GltfPackageException([$"{string.Join(", ", unknownMeshLosses)} is not a mesh loss; the mesh conversion defines {string.Join(", ", GltfToMesh.LossNames)}"]);
+        var unknownLightLosses = LightLosses.Where(name => !GltfLightText.LossNames.Contains(name)).ToList();
+        if (unknownLightLosses.Count > 0)
+            throw new GltfPackageException([$"{string.Join(", ", unknownLightLosses)} is not a light loss; the light writer defines {string.Join(", ", GltfLightText.LossNames)}"]);
+        if (Mesh.MeshIndex is not null || Mesh.MeshName is not null)
             throw new GltfPackageException(["the package holds every mesh of the file, so a mesh is not chosen"]);
     }
 }

@@ -26,7 +26,7 @@ public static class Program
                                 [--catalog CATALOG.json] [--object NAME]
           resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]]
-                                [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--mesh-encoding lz4|lzma] [--subdivide-linear-rotations]
+                                [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--allow-light-loss LOSS[,LOSS]] [--normalize-light-intensity] [--mesh-encoding lz4|lzma] [--subdivide-linear-rotations]
                                 [--materials OVERRIDES.json] [--uncompressed-textures] [--text OUT.rcode]
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
@@ -53,8 +53,11 @@ public static class Program
         import-gltf  writes the default scene of a static glTF file as a ResonitePackage: its node tree, every mesh
                and image, and materials, textures and renderers that hold what the file's author wrote. --leave names
                import findings to write as if the file said nothing about them, which is also how a refused material
-               is accepted with that part left out. --leave-out writes the scene without its cameras or lights, which are refused
-               otherwise, or without its lights, or without the images no material samples (unsampled-images). --mesh-encoding lzma writes every
+               is accepted with that part left out. --leave-out writes the scene without its cameras, which are refused
+               otherwise, without its lights, or without the images no material samples (unsampled-images). KHR_lights_punctual lights are Light components; --allow-light-loss accepts
+               what a Light cannot hold (light-photometric-intensity, light-intensity-clamped, light-range-infinite,
+               light-range-node-scale, spot-inner-cone); --normalize-light-intensity divides every light by the brightest
+               when it is above 1, as the engine's own model import does. --mesh-encoding lzma writes every
                MeshX LZMA compressed instead of LZ4: smaller, lossless, slower to load. Its animations are AnimX assets played by one Animator; --allow-animation-loss accepts the losses of
                Resonite.Assets' converter (rotation-linear-nlerp, animation-pointer-channels, channels-without-node), and
                --allow-mesh-loss those of its mesh converter (uv-flip-rounding, custom-attributes and the others it names when it
@@ -192,7 +195,8 @@ public static class Program
         var leaveOut = new HashSet<string>(StringComparer.Ordinal);
         var animationLosses = new HashSet<string>(StringComparer.Ordinal);
         var meshLosses = new HashSet<string>(StringComparer.Ordinal);
-        bool uncompressedTextures = false, subdivideLinearRotations = false;
+        var lightLosses = new HashSet<string>(StringComparer.Ordinal);
+        bool uncompressedTextures = false, subdivideLinearRotations = false, normalizeLightIntensity = false;
         var meshEncoding = Resonite.Assets.Compression.AssetEncoding.Lz4;
         string? materialOverridesPath = null;
         for (var index = 0; index < arguments.Length; index++)
@@ -206,6 +210,7 @@ public static class Program
                 case "--leave": leave.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case "--uncompressed-textures": uncompressedTextures = true; break;
                 case "--subdivide-linear-rotations": subdivideLinearRotations = true; break;
+                case "--normalize-light-intensity": normalizeLightIntensity = true; break;
                 case "--mesh-encoding":
                     meshEncoding = Value(arguments, ref index) switch
                     {
@@ -218,6 +223,7 @@ public static class Program
                 case "--leave-out": leaveOut.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case "--allow-animation-loss": animationLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case "--allow-mesh-loss": meshLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                case "--allow-light-loss": lightLosses.UnionWith(Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case var option when option.StartsWith("--", StringComparison.Ordinal):
                     throw new UsageException($"unknown option {option}");
                 default:
@@ -236,7 +242,7 @@ public static class Program
         if (string.IsNullOrEmpty(catalogPath))
             throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
 
-        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, LeaveOut = leaveOut, AnimationLosses = animationLosses, MeshEncoding = meshEncoding, Mesh = new GltfMeshOptions { AllowedLosses = meshLosses }, UncompressedTextures = uncompressedTextures, SubdivideLinearRotations = subdivideLinearRotations,
+        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, LeaveOut = leaveOut, AnimationLosses = animationLosses, LightLosses = lightLosses, NormalizeLightIntensity = normalizeLightIntensity, MeshEncoding = meshEncoding, Mesh = new GltfMeshOptions { AllowedLosses = meshLosses }, UncompressedTextures = uncompressedTextures, SubdivideLinearRotations = subdivideLinearRotations,
             MaterialOverrides = materialOverridesPath is null ? new Dictionary<int, GltfMaterialOverride>() : GltfMaterialOverrides.Read(materialOverridesPath) };
         var result = GltfPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
         foreach (var warning in result.Warnings)

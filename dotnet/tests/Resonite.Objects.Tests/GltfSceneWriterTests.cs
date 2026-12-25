@@ -168,16 +168,6 @@ public class GltfSceneWriterTests
     }
 
     [Fact]
-    public void A_light_is_refused_until_it_is_left_out()
-    {
-        string variant = GltfFixtures.Variant("clean_triangle", file =>
-            file["nodes"]![0]!["extensions"] = new JsonObject { ["KHR_lights_punctual"] = new JsonObject { ["light"] = 0 } });
-        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, new GltfPackageOptions()));
-        Assert.Contains("1 light", refused.Message, StringComparison.Ordinal);
-        Assert.Contains("MeshRenderer", Text(variant, Without(GltfLeaveOut.Lights)));
-    }
-
-    [Fact]
     public void Images_no_material_samples_are_left_out_when_asked_and_sampled_ones_stay()
     {
         string variant = GltfSceneFixtures.WithUnusedImages("normal_scale");

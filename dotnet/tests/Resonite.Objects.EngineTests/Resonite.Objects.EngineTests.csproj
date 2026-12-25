@@ -31,6 +31,7 @@
     <Compile Include="..\Resonite.Objects.Tests\SaveTestSupport.cs" Link="SaveTestSupport.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfFixtures.cs" Link="GltfFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfSceneFixtures.cs" Link="GltfSceneFixtures.cs" />
+    <Compile Include="..\Resonite.Objects.Tests\GltfLightFixtures.cs" Link="GltfLightFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfMetallicMapFixtures.cs" Link="GltfMetallicMapFixtures.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfTextureCases.cs" Link="GltfTextureCases.cs" />
     <Compile Include="..\Resonite.Objects.Tests\GltfMaterialOverrideFixtures.cs" Link="GltfMaterialOverrideFixtures.cs" />

@@ -79,6 +79,30 @@ A matrix is mirrored the same way and decomposed into position, rotation and sca
 
 The package holds the default scene (`scene`, else the first). A file with no scene holds every node without a parent. A second scene and a node in no scene are refused, since one object holds one tree. Every mesh of the file is a package asset, placed by a `MeshRenderer` (a `SkinnedMeshRenderer` for a mesh with blendshapes or a skin) on each node that names it. A skinned mesh's `Bones` list names the node slots of its skin's joints in the skin's joint order, which is the mesh's bone order, so every joint is kept. The root carries a `Rig` listing the joint slots and a `MeshRendererMaterialRelay` over the skinned renderers, as the engine's import writes them, and the renderer's bounds are `Static`. A MeshX holds the bones and bind poses of one skin, so a mesh with joints that nodes place with different skins, or with a skin and without one, is written once for each: `mesh_N_skin_S` for skin S and `mesh_N_no_skin` for the nodes without one, each converted by `GltfToMesh` from the same primitives and every node rendering the copy for its own skin. The copy without a skin holds no bones or bindings, which a node without a skin does not use, while the skinned copies keep them; its `unskinned-joints` loss is accepted for that copy alone and counted in the mesh losses, and the import report names the split as finding `mesh-written-per-skin`. A mesh with joints that only nodes without a skin place is still refused with `unskinned-joints`. A mesh no node places is an asset with no renderer. An image no material samples gets a `StaticTexture2D` at the engine's defaults, so the object holds it; `--leave-out unsampled-images` writes none of those images (the source of a repacked copy included), so the package holds only what is drawn, and the warning counts them. The assets sit under `Assets/Meshes`, `Assets/Materials` and `Assets/Textures`.
 
+## Lights
+
+A `KHR_lights_punctual` light becomes a `Light` on a child slot of the node that places it, named for the light. Renderite's `LightManager` hands the component to Unity's light, which shines down its slot's +Z (the engine's own exporter writes a Light's direction as `float3.Forward`, `ModelExporter.ProcessLight`), and glTF's light shines down its node's -Z, so the child turns half a turn about Y (`floatQ(0, 1, 0, 0)`). The node's own transform is mirrored as every node's is, which mirrors the direction with it.
+
+The members, from `Light.cs` and `LightsManager.UpdateState` in the decompile and `LightRenderManager.ApplyState` in Renderite.Unity:
+
+- `LightType`: `directional`, `point` and `spot` to `Directional`, `Point` and `Spot`. Any other type is refused.
+- `Color`: the file's linear RGB (default white), written `colorX(r, g, b, 1, Linear)`. `LightsManager` converts it to sRGB for the renderer, so the profile carries the value as the file has it.
+- `Intensity`: the file's value (default 1), unchanged. With `NormalizeLightIntensity` (`--normalize-light-intensity`) every light is multiplied by 1 / the brightest intensity in the file when that is above 1, which is what FrooxEngine's own model import does (`ModelImporter.cs`, the light pass after `ImportNode`): the brightest light lands on 1 and the others keep their ratio to it. A light then never passes the renderer's clamp.
+- `Range`: the file's range for a point or spot light.
+- `SpotAngle`: twice the file's `outerConeAngle` (default pi/4), in degrees. glTF measures the outer angle from the axis to the edge; `SpotAngle` is the whole cone, as Unity's `Light.spotAngle` that the renderer sets from it.
+
+Shadow members keep the engine's defaults, since glTF says nothing about shadows.
+
+What a Light cannot hold is refused by name until accepted: `LightLosses` in the options, `--allow-light-loss` on the command line, each counted per light in the result's `LightLosses`.
+
+- `light-photometric-intensity`, every light: glTF gives candela for a point or spot light and lux for a directional one, with inverse square falloff. `Light.Intensity` has no unit: the renderer passes it to Unity's built-in light as a multiplier with Unity's own falloff to zero at `Range`. The value is written unchanged, so the number survives and its meaning does not. Any scale from candela or lux to this multiplier would be a choice the engine does not make, so none is applied.
+- `light-intensity-clamped`, an intensity past 1024 in size: `LightsManager` clamps `Intensity` to [-1024, 1024] before the renderer sees it. The member holds the file's value.
+- `light-range-infinite`, a point or spot light with no range: glTF reaches to infinity, and `LightsManager` turns a range that is not finite into 0. Accepting it writes no `Range`, so the light keeps the 10 that `Light.OnAwake` sets.
+- `light-range-node-scale`, a point or spot range under a node, or an ancestor, that scales: glTF leaves a light's properties unaffected by node transforms, and `LightsManager` multiplies `Range` by the slot's average global scale.
+- `spot-inner-cone`, every spot light: `Light` has no inner cone angle, and Unity's built-in spot light falls off by its own curve.
+
+`--leave-out lights` still writes the scene without its lights.
+
 ## Animations
 
 Each animation of the file becomes an AnimX asset under `Assets/Animations`, converted by `GltfToAnimation` in Resonite.Assets with every key, time and interpolation kept. The root carries one `Animator` with `Clip` set to the first animation and a `Fields` entry for every track of that clip, in track order, so the Animator's pairing of `Fields[i]` with track `i` holds. A track is bound by the converter's target (node index and path), never by its node name, so two nodes with one name each get their own slot. A joint node keeps its `joint_N` id and any other animated node is written `animated_N`. The other animations are assets the Animator does not play.

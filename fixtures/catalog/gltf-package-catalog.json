@@ -25,6 +25,7 @@
     "Slot": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Slot"},
     "Mesh": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Mesh"},
     "MeshRenderer": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.MeshRenderer"},
+    "LightType": {"kind": "enum", "encoded": "[Renderite.Shared]Renderite.Shared.LightType", "values": ["Point", "Directional", "Spot"]},
     "SkinnedBounds": {"kind": "enum", "encoded": "[FrooxEngine]FrooxEngine.SkinnedBounds", "values": ["Static", "Explicit", "Proxy", "FastDisjointRootApproximate", "MediumPerBoneApproximate", "SlowRealtimeAccurate"]},
     "Material": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.Material"},
     "ITexture2D": {"kind": "reference", "encoded": "[FrooxEngine]FrooxEngine.ITexture2D"},
@@ -176,6 +177,17 @@
         "Bones": {"kind": "referenceList", "target": "Slot"},
         "BoundsComputeMethod": {"kind": "field", "type": "SkinnedBounds"},
         "BlendShapeWeights": {"kind": "list", "type": "float"}
+      }
+    },
+    "Light": {
+      "encoded": "[FrooxEngine]FrooxEngine.Light",
+      "version": 1,
+      "members": {
+        "LightType": {"kind": "field", "type": "LightType"},
+        "Intensity": {"kind": "field", "type": "float"},
+        "Color": {"kind": "field", "type": "colorX"},
+        "Range": {"kind": "field", "type": "float"},
+        "SpotAngle": {"kind": "field", "type": "float"}
       }
     },
     "Rig": {
