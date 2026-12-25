@@ -37,9 +37,9 @@ public static class GltfReportFindings
     public const string AnimationRotationsSubdivided = "animation-rotations-subdivided";
     public const string AnimationOnlyFirstPlays = "animation-only-first-plays";
     public const string AnimatorSavedStopped = "animator-saved-stopped";
+    public const string MeshWrittenPerSkin = "mesh-written-per-skin";
 }
 
-/// <summary>Scene parts the writer has no component for yet, refused unless left out.</summary>
 public static class GltfLeaveOut
 {
     public const string Cameras = "cameras";

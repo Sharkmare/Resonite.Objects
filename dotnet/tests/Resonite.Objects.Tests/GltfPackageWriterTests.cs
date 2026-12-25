@@ -167,16 +167,49 @@ public class GltfPackageWriterTests
     }
 
     [Fact]
-    public void One_mesh_placed_with_two_skins_is_refused()
+    public void One_mesh_placed_with_two_skins_is_written_once_per_skin()
     {
-        string variant = GltfFixtures.Variant("gltf/skinned", file =>
-        {
-            file["skins"]!.AsArray().Add(new JsonObject { ["joints"] = new JsonArray(0, 1, 2), ["inverseBindMatrices"] = file["skins"]![0]!["inverseBindMatrices"]!.DeepClone() });
-            file["nodes"]!.AsArray().Add(new JsonObject { ["name"] = "Second Body", ["mesh"] = 0, ["skin"] = 1 });
-            file["scenes"]![0]!["nodes"]!.AsArray().Add(4);
-        });
+        var (result, meshes) = WriteAndReadMeshes(GltfSceneFixtures.SkinnedTwice());
+        Assert.Contains("SkinnedMeshRenderer as skinned_3 { Mesh = @mesh_0_skin_0;", result.Text, StringComparison.Ordinal);
+        Assert.Contains("Bones = [@joint_0, @joint_1, @joint_2]", result.Text, StringComparison.Ordinal);
+        Assert.Contains("SkinnedMeshRenderer as skinned_4 { Mesh = @mesh_0_skin_1;", result.Text, StringComparison.Ordinal);
+        Assert.Contains("Bones = [@joint_2, @joint_1, @joint_0]", result.Text, StringComparison.Ordinal);
+        Assert.Contains("  MeshRendererMaterialRelay { Renderers = [@skinned_3, @skinned_4] }", result.Text, StringComparison.Ordinal);
+        Assert.Equal(2, meshes.Count);
+        var first = meshes["mesh_0_skin_0"];
+        var second = meshes["mesh_0_skin_1"];
+        Assert.Equal(3, first.Bones.Count);
+        Assert.Equal(first.Bones.Select(bone => bone.Name).Reverse(), second.Bones.Select(bone => bone.Name));
+        Assert.Equal(first.Positions, second.Positions);
+        Assert.Equal(first.BoneBindings, second.BoneBindings);
+        Assert.Contains(result.Warnings, warning => warning.StartsWith(GltfReportFindings.MeshWrittenPerSkin, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void One_mesh_placed_with_a_skin_and_without_one_is_written_both_ways()
+    {
+        var (result, meshes) = WriteAndReadMeshes(GltfSceneFixtures.SkinnedAndStatic());
+        Assert.Contains("SkinnedMeshRenderer as skinned_3 { Mesh = @mesh_0_skin_0;", result.Text, StringComparison.Ordinal);
+        Assert.Contains("MeshRenderer { Mesh = @mesh_0_no_skin;", result.Text, StringComparison.Ordinal);
+        Assert.Contains("  MeshRendererMaterialRelay { Renderers = [@skinned_3] }", result.Text, StringComparison.Ordinal);
+        var skinned = meshes["mesh_0_skin_0"];
+        var unskinned = meshes["mesh_0_no_skin"];
+        Assert.Equal(3, skinned.Bones.Count);
+        Assert.NotNull(skinned.BoneBindings);
+        Assert.Empty(unskinned.Bones);
+        Assert.Null(unskinned.BoneBindings);
+        Assert.Equal(skinned.Positions, unskinned.Positions);
+        Assert.Equal(skinned.Normals, unskinned.Normals);
+        Assert.Contains(result.MeshLosses, loss => loss.Name == Resonite.Assets.Gltf.GltfToMesh.UnskinnedJoints && loss.Count > 0);
+        Assert.Contains(result.Warnings, warning => warning.StartsWith(GltfReportFindings.MeshWrittenPerSkin, StringComparison.Ordinal) && warning.Contains("without a skin", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_mesh_with_joints_placed_only_without_a_skin_is_still_refused()
+    {
+        string variant = GltfFixtures.Variant("gltf/skinned", file => file["nodes"]![3]!.AsObject().Remove("skin"));
         var refused = Assert.Throws<GltfPackageException>(() => Text(variant, fromPath: true));
-        Assert.Contains("different skins", refused.Message, StringComparison.Ordinal);
+        Assert.Contains(Resonite.Assets.Gltf.GltfToMesh.UnskinnedJoints, refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -187,6 +220,23 @@ public class GltfPackageWriterTests
     }
 
     private static JsonObject Material(JsonObject file) => file["materials"]![0]!.AsObject();
+
+    private static (GltfPackageResult Result, Dictionary<string, Resonite.Assets.Meshes.Mesh> Meshes) WriteAndReadMeshes(string path)
+    {
+        var (result, package) = GltfFixtures.WriteFile(path, GltfCatalog, Profile, new GltfPackageOptions());
+        try
+        {
+            using var opened = Resonite.Assets.Packages.ResonitePackage.Open(package);
+            var meshes = System.Text.RegularExpressions.Regex.Matches(result.Text, "StaticMesh as (\\w+) \\{ URL = \"([^\"]+)\" \\}")
+                .ToDictionary(match => match.Groups[1].Value,
+                    match => Resonite.Assets.Meshes.MeshXFormat.Read(new MemoryStream(opened.ReadAsset(Resonite.Assets.Packages.PackageLayout.SignatureFromUrl(match.Groups[2].Value)!))));
+            return (result, meshes);
+        }
+        finally
+        {
+            File.Delete(package);
+        }
+    }
 
     private static string Text(string fixture, params string[] leave) => Text(fixture, fromPath: false, leave);
 

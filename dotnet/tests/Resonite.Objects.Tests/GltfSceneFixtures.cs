@@ -16,6 +16,19 @@ internal static class GltfSceneFixtures
     public static string PlacedNegativeScale() =>
         GltfFixtures.Variant("negative_scale_node", file => file["scenes"]![0]!["nodes"]!.AsArray().Add(2));
 
+    public static string SkinnedTwice() => GltfFixtures.Variant("gltf/skinned", file =>
+    {
+        file["skins"]!.AsArray().Add(new JsonObject { ["joints"] = new JsonArray(2, 1, 0), ["inverseBindMatrices"] = file["skins"]![0]!["inverseBindMatrices"]!.DeepClone() });
+        file["nodes"]!.AsArray().Add(new JsonObject { ["name"] = "Second Body", ["mesh"] = 0, ["skin"] = 1 });
+        file["scenes"]![0]!["nodes"]!.AsArray().Add(4);
+    });
+
+    public static string SkinnedAndStatic() => GltfFixtures.Variant("gltf/skinned", file =>
+    {
+        file["nodes"]!.AsArray().Add(new JsonObject { ["name"] = "Static Body", ["mesh"] = 0, ["translation"] = new JsonArray(2, 0, 0) });
+        file["scenes"]![0]!["nodes"]!.AsArray().Add(4);
+    });
+
     // Two images, so a writer that keeps only the first one no material samples is caught.
     public static string WithUnusedImages(string fixture) => GltfFixtures.Variant(fixture, file =>
     {

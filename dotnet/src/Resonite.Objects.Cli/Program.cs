@@ -26,8 +26,8 @@ public static class Program
                                 [--catalog CATALOG.json] [--object NAME]
           resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]]
-                                [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--subdivide-linear-rotations] [--materials OVERRIDES.json]
-                                [--uncompressed-textures] [--text OUT.rcode]
+                                [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--subdivide-linear-rotations]
+                                [--materials OVERRIDES.json] [--uncompressed-textures] [--text OUT.rcode]
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
@@ -53,8 +53,8 @@ public static class Program
         import-gltf  writes the default scene of a static glTF file as a ResonitePackage: its node tree, every mesh
                and image, and materials, textures and renderers that hold what the file's author wrote. --leave names
                import findings to write as if the file said nothing about them, which is also how a refused material
-               is accepted with that part left out. --leave-out writes the scene without its cameras or lights, which
-               are refused otherwise. Its animations are AnimX assets played by one Animator; --allow-animation-loss accepts the losses of
+               is accepted with that part left out. --leave-out writes the scene without its cameras or lights, which are refused
+               otherwise, or without its lights. Its animations are AnimX assets played by one Animator; --allow-animation-loss accepts the losses of
                Resonite.Assets' converter (rotation-linear-nlerp, animation-pointer-channels, channels-without-node), and
                --allow-mesh-loss those of its mesh converter (uv-flip-rounding, custom-attributes and the others it names when it
                refuses). --subdivide-linear-rotations adds slerp keys inside linear rotation segments so they
