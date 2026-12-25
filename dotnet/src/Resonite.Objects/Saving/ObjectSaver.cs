@@ -73,8 +73,7 @@ public static class ObjectSaver
                 DataTreeFile.Write(path, tree, DataTreeCompression.Brotli);
                 break;
             case SaveFormat.Package:
-                using (var writer = ResonitePackageWriter.Create(path))
-                    writer.WriteMainObject(tree, objectName);
+                StagedPackage.Write(path, writer => writer.WriteMainObject(tree, objectName));
                 break;
         }
     }

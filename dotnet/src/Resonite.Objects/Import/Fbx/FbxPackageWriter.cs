@@ -14,7 +14,6 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Fbx;
 
-/// <summary>Parts of an FBX scene the package can be written without.</summary>
 public static class FbxLeaveOut
 {
     public const string Materials = "materials";
@@ -23,7 +22,6 @@ public static class FbxLeaveOut
     public static IReadOnlyList<string> All { get; } = [Materials, CamerasAndLights];
 }
 
-/// <summary>Findings the FBX import report names, each line starting with its id.</summary>
 public static class FbxReportFindings
 {
     public const string AnimatorSavedStopped = "animator-saved-stopped";
@@ -37,10 +35,8 @@ public sealed class FbxPackageOptions
 {
     public IReadOnlySet<string> LeaveOut { get; init; } = new HashSet<string>();
 
-    /// <summary>Mesh losses to accept, each a <see cref="FbxToMesh"/> loss name.</summary>
     public IReadOnlyCollection<string> MeshLosses { get; init; } = [];
 
-    /// <summary>Animation losses to accept, each an <see cref="FbxSceneFile"/> loss name.</summary>
     public IReadOnlyCollection<string> AnimationLosses { get; init; } = [];
 
     public string? ObjectName { get; init; }
@@ -48,7 +44,6 @@ public sealed class FbxPackageOptions
     internal bool Keeps(string part) => !LeaveOut.Contains(part);
 }
 
-/// <summary>No component can hold what the file asks, each reason saying how to accept the loss.</summary>
 public sealed class FbxPackageException(IReadOnlyList<string> reasons)
     : Exception("the FBX file cannot be written as a package without losing what its author wrote:\n" + string.Join("\n", reasons))
 {
@@ -57,7 +52,6 @@ public sealed class FbxPackageException(IReadOnlyList<string> reasons)
 
 public sealed record FbxPackageResult(string Text, CheckResult Check, IReadOnlyList<ConversionLoss> MeshLosses, IReadOnlyList<ConversionLoss> AnimationLosses, IReadOnlyList<string> Warnings);
 
-/// <summary>Writes an FBX scene as a ResonitePackage: one slot per model, its meshes, skins and animations.</summary>
 public static class FbxPackageWriter
 {
     private const double IdentityTolerance = 1e-9;
@@ -80,62 +74,64 @@ public static class FbxPackageWriter
         if (refusals.Count > 0)
             throw new FbxPackageException(refusals);
 
-        using var package = ResonitePackageWriter.Create(packagePath);
-        var meshLosses = new List<ConversionLoss>();
-        var meshes = new Dictionary<FbxModel, WrittenMesh>();
-        foreach (FbxModel model in scene.Models.Where(model => model.Geometry is not null))
+        return StagedPackage.Write(packagePath, package =>
         {
-            try
+            var meshLosses = new List<ConversionLoss>();
+            var meshes = new Dictionary<FbxModel, WrittenMesh>();
+            foreach (FbxModel model in scene.Models.Where(model => model.Geometry is not null))
             {
-                var conversion = scene.ConvertMesh(model, new FbxMeshOptions { AllowedLosses = options.MeshLosses });
-                IReadOnlyList<FbxModel> joints = JointsOf(scene, model, conversion.Mesh, refusals);
-                string url = PackageLayout.AssetUrl(package.WriteAsset(MeshXFormat.ToArray(conversion.Mesh)));
-                meshes[model] = new WrittenMesh(model, url, conversion.Mesh.BlendShapes.Count, conversion.Mesh.Submeshes.Count, joints);
-                meshLosses.AddRange(conversion.Losses);
-                warnings.AddRange(conversion.Warnings);
+                try
+                {
+                    var conversion = scene.ConvertMesh(model, new FbxMeshOptions { AllowedLosses = options.MeshLosses });
+                    IReadOnlyList<FbxModel> joints = JointsOf(scene, model, conversion.Mesh, refusals);
+                    string url = PackageLayout.AssetUrl(package.WriteAsset(MeshXFormat.ToArray(conversion.Mesh)));
+                    meshes[model] = new WrittenMesh(model, url, conversion.Mesh.BlendShapes.Count, conversion.Mesh.Submeshes.Count, joints);
+                    meshLosses.AddRange(conversion.Losses);
+                    warnings.AddRange(conversion.Warnings);
+                }
+                catch (LossRefusedException refused)
+                {
+                    refusals.Add($"mesh of model {model.Name}: {refused.Message} Accept them with their names in MeshLosses.");
+                }
+                catch (InvalidDataException invalid)
+                {
+                    refusals.Add($"mesh of model {model.Name}: {invalid.Message}");
+                }
             }
-            catch (LossRefusedException refused)
+
+            var animationLosses = new List<ConversionLoss>();
+            IReadOnlyList<WrittenStack> stacks = WriteStacks(scene, package, options, animationLosses, refusals);
+            RefuseTargetsWithNoSlotMember(scene, stacks, meshes, refusals);
+            if (refusals.Count > 0)
+                throw new FbxPackageException(refusals);
+            warnings.AddRange(Findings(stacks));
+
+            var ids = new Dictionary<FbxModel, string>(ReferenceEqualityComparer.Instance as IEqualityComparer<FbxModel>);
+            for (int index = 0; index < scene.Models.Count; index++)
+                ids[scene.Models[index]] = ModelId(index);
+            string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(fbxPath);
+            var text = new StringBuilder();
+            text.AppendLine($"object {String(objectName)} {{");
+            var skinned = meshes.Values.Where(mesh => mesh.Joints.Count > 0).ToList();
+            if (skinned.Count > 0)
             {
-                refusals.Add($"mesh of model {model.Name}: {refused.Message} Accept them with their names in MeshLosses.");
+                var joints = skinned.SelectMany(mesh => mesh.Joints).Distinct(ReferenceEqualityComparer.Instance as IEqualityComparer<FbxModel>).ToList();
+                text.AppendLine($"  Rig {{ Bones = [{string.Join(", ", joints.Select(joint => "@" + ids[joint]))}] }}");
+                text.AppendLine($"  MeshRendererMaterialRelay {{ Renderers = [{string.Join(", ", skinned.Select(mesh => "@" + RendererId(ids[mesh.Model])))}] }}");
             }
-            catch (InvalidDataException invalid)
-            {
-                refusals.Add($"mesh of model {model.Name}: {invalid.Message}");
-            }
-        }
+            if (stacks.Count > 0)
+                text.AppendLine(AnimatorLine(stacks[0], ids));
+            foreach (FbxModel root in scene.Roots)
+                ModelText(root, 1, ids, meshes, text);
+            AssetsText(text, meshes, ids, stacks);
+            text.AppendLine("}");
 
-        var animationLosses = new List<ConversionLoss>();
-        IReadOnlyList<WrittenStack> stacks = WriteStacks(scene, package, options, animationLosses, refusals);
-        RefuseTargetsWithNoSlotMember(scene, stacks, meshes, refusals);
-        if (refusals.Count > 0)
-            throw new FbxPackageException(refusals);
-        warnings.AddRange(Findings(stacks));
-
-        var ids = new Dictionary<FbxModel, string>(ReferenceEqualityComparer.Instance as IEqualityComparer<FbxModel>);
-        for (int index = 0; index < scene.Models.Count; index++)
-            ids[scene.Models[index]] = ModelId(index);
-        string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(fbxPath);
-        var text = new StringBuilder();
-        text.AppendLine($"object {String(objectName)} {{");
-        var skinned = meshes.Values.Where(mesh => mesh.Joints.Count > 0).ToList();
-        if (skinned.Count > 0)
-        {
-            var joints = skinned.SelectMany(mesh => mesh.Joints).Distinct(ReferenceEqualityComparer.Instance as IEqualityComparer<FbxModel>).ToList();
-            text.AppendLine($"  Rig {{ Bones = [{string.Join(", ", joints.Select(joint => "@" + ids[joint]))}] }}");
-            text.AppendLine($"  MeshRendererMaterialRelay {{ Renderers = [{string.Join(", ", skinned.Select(mesh => "@" + RendererId(ids[mesh.Model])))}] }}");
-        }
-        if (stacks.Count > 0)
-            text.AppendLine(AnimatorLine(stacks[0], ids));
-        foreach (FbxModel root in scene.Roots)
-            ModelText(root, 1, ids, meshes, text);
-        AssetsText(text, meshes, ids, stacks);
-        text.AppendLine("}");
-
-        var outcome = ObjectSaver.Build(text.ToString(), catalog, profile);
-        if (outcome.Check.HasErrors)
-            throw new ObjectSaveException("the object written from the FBX file does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
-        package.WriteMainObject(outcome.Tree!, objectName);
-        return new FbxPackageResult(text.ToString(), outcome.Check, meshLosses, animationLosses, warnings);
+            var outcome = ObjectSaver.Build(text.ToString(), catalog, profile);
+            if (outcome.Check.HasErrors)
+                throw new ObjectSaveException("the object written from the FBX file does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
+            package.WriteMainObject(outcome.Tree!, objectName);
+            return new FbxPackageResult(text.ToString(), outcome.Check, meshLosses, animationLosses, warnings);
+        });
     }
 
     private static string ModelId(int index) => $"model_{index.ToString(CultureInfo.InvariantCulture)}";

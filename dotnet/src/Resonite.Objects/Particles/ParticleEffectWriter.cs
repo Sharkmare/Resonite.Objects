@@ -5,10 +5,8 @@ using Resonite.Objects.Saving;
 
 namespace Resonite.Objects.Particles;
 
-/// <summary>What was written: the Resonite Code, the effect with images as package URLs, check and warnings.</summary>
 public sealed record ParticleWriteResult(string Text, ParticleEffect Written, CheckResult Check, IReadOnlyList<ParticleRuleFinding> Warnings);
 
-/// <summary>Writes a particle effect as a package or BRSON record once ParticleRules and the checker pass.</summary>
 public static class ParticleEffectWriter
 {
     public const string UrlMember = "URL";
@@ -36,10 +34,12 @@ public static class ParticleEffectWriter
             ObjectSaver.Write(outcome.Tree!, effect.Name, path);
         else
         {
-            using var package = ResonitePackageWriter.Create(path);
-            foreach (var part in images)
-                package.WriteAsset(part.Image);
-            package.WriteMainObject(outcome.Tree!, effect.Name);
+            StagedPackage.Write(path, package =>
+            {
+                foreach (var part in images)
+                    package.WriteAsset(part.Image);
+                package.WriteMainObject(outcome.Tree!, effect.Name);
+            });
         }
         return new ParticleWriteResult(text, written, outcome.Check, ParticleRules.Warnings(effect));
     }

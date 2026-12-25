@@ -12,19 +12,15 @@ namespace Resonite.Objects.Atlas;
 
 public enum AtlasForm
 {
-    /// <summary>A quad with an UnlitMaterial, whose TextureScale and TextureOffset the animator drives.</summary>
     World,
 
-    /// <summary>A RawImage on a UI_UnlitMaterial, since RawImage.UVRect is a Rect the animator cannot drive.</summary>
     Ui,
 }
 
 public enum AtlasTiming
 {
-    /// <summary>A Panner1D over world time drives the frame, so every client agrees with nothing to start.</summary>
     Always,
 
-    /// <summary>An Animator plays an AnimX clip into the frame, saved stopped, for playback that is controlled.</summary>
     Clip,
 }
 
@@ -34,7 +30,6 @@ public sealed class AtlasObjectOptions
 
     public AtlasTiming Timing { get; init; } = AtlasTiming.Always;
 
-    /// <summary>The picture height, with the width following the frame aspect.</summary>
     public float Height { get; init; } = 1f;
 
     public string? ObjectName { get; init; }
@@ -42,12 +37,10 @@ public sealed class AtlasObjectOptions
     public int MaxSide { get; init; } = AnimationAtlas.EngineMaxSide;
 }
 
-/// <summary>The object as Resonite Code, its check and the atlas it was written from.</summary>
 public sealed record AtlasObjectResult(string Text, CheckResult Check, AnimationAtlas Atlas);
 
 public sealed class AtlasObjectException(string message) : Exception(message);
 
-/// <summary>Writes an animated image as one object: the atlas texture, its grid, the animator and the timing.</summary>
 public static class AtlasObjectWriter
 {
     private const string UiCanvasName = "Canvas";
@@ -80,19 +73,21 @@ public static class AtlasObjectWriter
             throw new AtlasObjectException(tooLarge.Message);
         }
 
-        using var package = ResonitePackageWriter.Create(packagePath);
-        string textureUrl = PackageLayout.AssetUrl(package.WriteAsset(PngFormat.Write(atlas.Image)));
-        string? clipUrl = options.Timing == AtlasTiming.Clip
-            ? PackageLayout.AssetUrl(package.WriteAsset(AnimXFormat.ToArray(atlas.AnimXClip("Frames", "Frame"))))
-            : null;
-        string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(imagePath);
-        string text = Text(objectName, atlas, textureUrl, clipUrl, options);
+        return StagedPackage.Write(packagePath, package =>
+        {
+            string textureUrl = PackageLayout.AssetUrl(package.WriteAsset(PngFormat.Write(atlas.Image)));
+            string? clipUrl = options.Timing == AtlasTiming.Clip
+                ? PackageLayout.AssetUrl(package.WriteAsset(AnimXFormat.ToArray(atlas.AnimXClip("Frames", "Frame"))))
+                : null;
+            string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(imagePath);
+            string text = Text(objectName, atlas, textureUrl, clipUrl, options);
 
-        var outcome = ObjectSaver.Build(text, catalog, profile);
-        if (outcome.Check.HasErrors)
-            throw new ObjectSaveException("the object written from the animated image does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
-        package.WriteMainObject(outcome.Tree!, objectName);
-        return new AtlasObjectResult(text, outcome.Check, atlas);
+            var outcome = ObjectSaver.Build(text, catalog, profile);
+            if (outcome.Check.HasErrors)
+                throw new ObjectSaveException("the object written from the animated image does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
+            package.WriteMainObject(outcome.Tree!, objectName);
+            return new AtlasObjectResult(text, outcome.Check, atlas);
+        });
     }
 
     private static string Text(string objectName, AnimationAtlas atlas, string textureUrl, string? clipUrl, AtlasObjectOptions options)

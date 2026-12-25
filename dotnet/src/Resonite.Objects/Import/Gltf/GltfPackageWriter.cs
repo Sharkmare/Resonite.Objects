@@ -12,10 +12,8 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Gltf;
 
-/// <summary>The object as Resonite Code, its check, the mesh and animation conversion losses and the warnings.</summary>
 public sealed record GltfPackageResult(string Text, CheckResult Check, IReadOnlyList<ConversionLoss> MeshLosses, IReadOnlyList<string> Warnings, IReadOnlyList<ConversionLoss>? AnimationLosses = null, IReadOnlyList<ConversionLoss>? LightLosses = null);
 
-/// <summary>Writes a static glTF scene as a ResonitePackage, every mesh and image included.</summary>
 public static class GltfPackageWriter
 {
     private const int TrianglesMode = 4, TriangleStripMode = 5, TriangleFanMode = 6, PointsMode = 0;
@@ -28,7 +26,6 @@ public static class GltfPackageWriter
         string baseDirectory = Path.GetDirectoryName(Path.GetFullPath(gltfPath))!;
         var refusals = new List<string>();
         var warnings = new List<string>();
-        // What this version cannot carry is refused before any conversion, so the reasons come together.
         RefuseWhatTheSceneCannotCarry(file, options, refusals, warnings);
         IReadOnlyList<int> roots = SceneRoots(file, refusals);
         refusals.AddRange(GltfMaterialOverrides.Check(options.MaterialOverrides, catalog, file.Count("materials"), file.Count("textures")));
@@ -37,53 +34,55 @@ public static class GltfPackageWriter
         if (refusals.Count > 0)
             throw new GltfPackageException(refusals);
 
-        using var package = ResonitePackageWriter.Create(packagePath);
-        var meshes = new List<MeshCopies>();
-        var losses = new List<ConversionLoss>();
-        for (int mesh = 0; mesh < file.Count("meshes"); mesh++)
-            meshes.Add(WriteMesh(file, mesh, baseDirectory, options, package, losses, refusals, warnings));
+        return StagedPackage.Write(packagePath, package =>
+        {
+            var meshes = new List<MeshCopies>();
+            var losses = new List<ConversionLoss>();
+            for (int mesh = 0; mesh < file.Count("meshes"); mesh++)
+                meshes.Add(WriteMesh(file, mesh, baseDirectory, options, package, losses, refusals, warnings));
 
-        var animationLosses = new List<ConversionLoss>();
-        IReadOnlyList<WrittenAnimation> animations = GltfAnimationText.Write(file, package, options, animationLosses, refusals);
-        GltfAnimationText.RefuseMorphWeightsWithNoBlendShape(file, animations, [.. meshes.Select(copies => copies.All.FirstOrDefault()?.BlendShapes ?? 0)], refusals);
-        var textures = new GltfTextureTable(file, baseDirectory, package, options);
-        var materials = new Dictionary<string, (string Label, string Line)>(StringComparer.Ordinal);
-        var meshMaterials = Enumerable.Range(0, file.Count("meshes")).Select(mesh => MaterialIds(file, mesh, materials, options, textures, refusals)).ToList();
-        if (refusals.Count > 0)
-            throw new GltfPackageException(refusals);
-        textures.AddImagesNoMaterialSamples();
-        if (textures.UnsampledImagesLeftOut > 0)
-            warnings.Add($"{Count(textures.UnsampledImagesLeftOut, "image")} no material samples left out, as asked");
-        warnings.AddRange(textures.Findings);
-        warnings.AddRange(GltfAnimationText.Findings(file, animations));
+            var animationLosses = new List<ConversionLoss>();
+            IReadOnlyList<WrittenAnimation> animations = GltfAnimationText.Write(file, package, options, animationLosses, refusals);
+            GltfAnimationText.RefuseMorphWeightsWithNoBlendShape(file, animations, [.. meshes.Select(copies => copies.All.FirstOrDefault()?.BlendShapes ?? 0)], refusals);
+            var textures = new GltfTextureTable(file, baseDirectory, package, options);
+            var materials = new Dictionary<string, (string Label, string Line)>(StringComparer.Ordinal);
+            var meshMaterials = Enumerable.Range(0, file.Count("meshes")).Select(mesh => MaterialIds(file, mesh, materials, options, textures, refusals)).ToList();
+            if (refusals.Count > 0)
+                throw new GltfPackageException(refusals);
+            textures.AddImagesNoMaterialSamples();
+            if (textures.UnsampledImagesLeftOut > 0)
+                warnings.Add($"{Count(textures.UnsampledImagesLeftOut, "image")} no material samples left out, as asked");
+            warnings.AddRange(textures.Findings);
+            warnings.AddRange(GltfAnimationText.Findings(file, animations));
 
-        string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(gltfPath);
-        var text = new StringBuilder();
-        text.AppendLine($"object {String(objectName)} {{");
-        var rig = new SceneRig();
-        foreach (var mesh in meshes.SelectMany(copies => copies.All))
-            foreach (int joint in mesh.JointNodes)
-                rig.JointSet.Add(joint);
-        var scene = new StringBuilder();
-        var placedRig = new SceneRig();
-        IReadOnlySet<int> animatedNodes = GltfAnimationText.AnimatedNodes(animations), morphAnimatedNodes = GltfAnimationText.MorphAnimatedNodes(animations);
-        var placing = new ScenePlacing(meshes, meshMaterials, lights, rig.JointSet, placedRig, animatedNodes, morphAnimatedNodes);
-        foreach (int root in roots)
-            NodeText(file, root, 1, placing, options, scene, refusals, warnings);
-        if (refusals.Count > 0)
-            throw new GltfPackageException(refusals);
-        RigText(text, placedRig);
-        if (animations.Count > 0)
-            text.AppendLine(GltfAnimationText.AnimatorLine(animations, rig.JointSet));
-        text.Append(scene);
-        AssetsText(text, meshes, materials, textures, animations);
-        text.AppendLine("}");
+            string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(gltfPath);
+            var text = new StringBuilder();
+            text.AppendLine($"object {String(objectName)} {{");
+            var rig = new SceneRig();
+            foreach (var mesh in meshes.SelectMany(copies => copies.All))
+                foreach (int joint in mesh.JointNodes)
+                    rig.JointSet.Add(joint);
+            var scene = new StringBuilder();
+            var placedRig = new SceneRig();
+            IReadOnlySet<int> animatedNodes = GltfAnimationText.AnimatedNodes(animations), morphAnimatedNodes = GltfAnimationText.MorphAnimatedNodes(animations);
+            var placing = new ScenePlacing(meshes, meshMaterials, lights, rig.JointSet, placedRig, animatedNodes, morphAnimatedNodes);
+            foreach (int root in roots)
+                NodeText(file, root, 1, placing, options, scene, refusals, warnings);
+            if (refusals.Count > 0)
+                throw new GltfPackageException(refusals);
+            RigText(text, placedRig);
+            if (animations.Count > 0)
+                text.AppendLine(GltfAnimationText.AnimatorLine(animations, rig.JointSet));
+            text.Append(scene);
+            AssetsText(text, meshes, materials, textures, animations);
+            text.AppendLine("}");
 
-        var outcome = ObjectSaver.Build(text.ToString(), catalog, profile);
-        if (outcome.Check.HasErrors)
-            throw new ObjectSaveException("the object written from the glTF file does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
-        package.WriteMainObject(outcome.Tree!, objectName);
-        return new GltfPackageResult(text.ToString(), outcome.Check, losses, warnings, animationLosses, lightLosses);
+            var outcome = ObjectSaver.Build(text.ToString(), catalog, profile);
+            if (outcome.Check.HasErrors)
+                throw new ObjectSaveException("the object written from the glTF file does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
+            package.WriteMainObject(outcome.Tree!, objectName);
+            return new GltfPackageResult(text.ToString(), outcome.Check, losses, warnings, animationLosses, lightLosses);
+        });
     }
 
     private sealed record WrittenMesh(string Id, string Label, string Url, int BlendShapes, IReadOnlyList<int> JointNodes);
@@ -149,7 +148,6 @@ public static class GltfPackageWriter
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>The skinned renderers of the scene and the joint nodes they list.</summary>
     private sealed class SceneRig
     {
         public List<string> Renderers { get; } = [];
