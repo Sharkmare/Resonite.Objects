@@ -1,4 +1,7 @@
 using Resonite.Assets.DataTrees;
+using Resonite.Code.Checking;
+using Resonite.Code.Layout;
+using Resonite.Code.Lowering;
 using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
 
@@ -81,6 +84,46 @@ public class GraphReadTests
 
         Assert.Empty(RecordEquality.DifferencesBesideGraphLayout(saved, regrouped, GraphFixtures.LoadedCatalog).Differences);
         Assert.NotEmpty(RecordEquality.DifferencesBesideGraphLayout(saved, reordered, GraphFixtures.LoadedCatalog).Differences);
+    }
+
+    private static string TwoTargets(string body) =>
+        "object Probe {\n  ValueField<float> as target\n  ValueField<float> as other\n  graph Graph {\n" + body + "\n  }\n}\n";
+
+    private static DataTreeDictionary SavedWithSharedSources(string text)
+    {
+        var check = Checker.Check(text, GraphFixtures.LoadedCatalog);
+        return ObjectSaver.Build(text, GraphFixtures.LoadedCatalog, SaveTestSupport.Profile, lowerGraphs: model => model.Root.Graphs.ToDictionary(
+            graph => graph,
+            graph => GraphLayout.LayOut(GraphLowering.Lower(graph, check, GraphFixtures.LoadedCatalog, model), new LayoutOptions { Inputs = InputSources.Shared, Relays = false }))).Tree!;
+    }
+
+    [Fact]
+    public void A_node_read_by_several_consumers_reads_back_as_one_let()
+    {
+        var record = Saved(TwoTargets("""
+            let n = ValueAdd<float>(A = 1, B = 2)
+            drive @target.Value = n
+            drive @other.Value = ValueAdd<float>(A = n, B = n)
+        """));
+
+        var readBack = RecordEquality.ReadAndSaveAgain(record, GraphFixtures.LoadedCatalog);
+
+        Assert.True(readBack.Differences.Count == 0, string.Join("\n", readBack.Differences) + "\n" + readBack.Text);
+        Assert.Contains("let n = ValueAdd<float>(A = 1, B = 2)", readBack.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_hand_built_source_feeding_several_nodes_is_refused_even_with_the_layout_given_up()
+    {
+        var record = SavedWithSharedSources(TwoTargets("""
+            let n = ValueInput<float>(Value = 2)
+            drive @target.Value = ValueAdd<float>(A = n, B = n)
+            drive @other.Value = ValueAdd<float>(A = n, B = 1)
+        """));
+
+        var readBack = RecordEquality.ReadAndSaveAgain(record, GraphFixtures.LoadedCatalog, discardGraphLayout: true);
+
+        Assert.Contains("6 items became 8", Assert.Single(readBack.Differences), StringComparison.Ordinal);
     }
 
     [Theory]
