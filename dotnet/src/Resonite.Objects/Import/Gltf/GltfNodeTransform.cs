@@ -3,7 +3,6 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Gltf;
 
-/// <summary>A glTF node's local transform as slot properties, mirrored on X into Resonite's left-handed space.</summary>
 internal static class GltfNodeTransform
 {
     // A matrix whose rotation part drifts this far from orthonormal has shear, which a slot cannot hold.
@@ -12,7 +11,6 @@ internal static class GltfNodeTransform
     // Float rounding of the decomposed parts stays far below this share of the matrix's largest element.
     private const double RecomposeTolerance = 1e-6;
 
-    /// <summary>The slot property lines, none at the parent's origin, or why a slot cannot hold it.</summary>
     public static IReadOnlyList<string> Lines(JsonElement node, string label, List<string> refusals)
     {
         bool hasMatrix = node.TryGetProperty("matrix", out JsonElement matrix);
@@ -32,12 +30,12 @@ internal static class GltfNodeTransform
         if (node.TryGetProperty("translation", out JsonElement translation))
         {
             float[] parts = Floats(translation);
-            lines.Add($"Position = {Float3(Negate(parts[0]), parts[1], parts[2])}");
+            lines.Add($"Position = {Float3(-parts[0], parts[1], parts[2])}");
         }
         if (node.TryGetProperty("rotation", out JsonElement rotation))
         {
             float[] parts = Floats(rotation);
-            lines.Add($"Rotation = {FloatQ(parts[0], Negate(parts[1]), Negate(parts[2]), parts[3])}");
+            lines.Add($"Rotation = {FloatQ(parts[0], -parts[1], -parts[2], parts[3])}");
         }
         if (node.TryGetProperty("scale", out JsonElement scale))
         {
@@ -165,9 +163,6 @@ internal static class GltfNodeTransform
                 worst = Math.Max(worst, Math.Abs(rotation[row, column] * scale[column] - expected[row, column]));
         return worst;
     }
-
-    // Negating 0 would write -0, which the engine holds as a different bit pattern from the file's 0.
-    private static float Negate(float value) => value == 0 ? value : -value;
 
     private static float[] Floats(JsonElement list) => [.. list.EnumerateArray().Select(item => item.GetSingle())];
 

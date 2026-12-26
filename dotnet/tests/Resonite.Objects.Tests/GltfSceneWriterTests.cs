@@ -20,7 +20,7 @@ public class GltfSceneWriterTests
         Assert.Equal(Indent(lines[root]) + 2, Indent(lines[holder]));
         Assert.Equal(Indent(lines[root]), Indent(lines[camera]));
         Assert.Contains("MeshRenderer { Mesh = @mesh_0; Materials = [@material_0] }", lines[root + 1]);
-        Assert.Contains("Position = float3(0, 3, 0)", lines[holder + 1]);
+        Assert.Contains("Position = float3(-0.0, 3, 0)", lines[holder + 1]);
         Assert.Contains("MeshRenderer { Mesh = @mesh_1; Materials = [@material_1] }", lines[holder + 2]);
     }
 
@@ -81,6 +81,19 @@ public class GltfSceneWriterTests
     {
         string variant = GltfFixtures.Variant("clean_triangle", file => file["nodes"]![0]!["translation"] = new JsonArray(3e38f, 1e-30f, -0.0));
         Assert.Contains("Position = float3(-3E+38, 1E-30, -0.0)", Text(variant, new GltfPackageOptions()), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_zero_is_mirrored_as_the_mesh_and_animation_conversions_mirror_it()
+    {
+        string variant = GltfFixtures.Variant("clean_triangle", file =>
+        {
+            file["nodes"]![0]!["translation"] = new JsonArray(0, 1, 0);
+            file["nodes"]![0]!["rotation"] = new JsonArray(0, 0, 0, 1);
+        });
+        string text = Text(variant, new GltfPackageOptions());
+        Assert.Contains("Position = float3(-0.0, 1, 0)", text, StringComparison.Ordinal);
+        Assert.Contains("Rotation = floatQ(0, -0.0, -0.0, 1)", text, StringComparison.Ordinal);
     }
 
     [Fact]
