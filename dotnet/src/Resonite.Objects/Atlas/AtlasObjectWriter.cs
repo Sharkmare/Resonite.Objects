@@ -62,7 +62,7 @@ public static class AtlasObjectWriter
     {
         options ??= new AtlasObjectOptions();
         if (!float.IsFinite(options.Height) || options.Height <= 0f)
-            throw new AtlasObjectException("the height is a positive number");
+            throw new AtlasObjectException(string.Create(CultureInfo.InvariantCulture, $"the height is a positive number, not {options.Height}"));
         AnimationAtlas atlas;
         try
         {
@@ -72,6 +72,9 @@ public static class AtlasObjectWriter
         {
             throw new AtlasObjectException(tooLarge.Message);
         }
+
+        if (atlas.Timing.Total.Seconds <= 0)
+            throw new AtlasObjectException($"{Path.GetFileName(imagePath)}: every frame has a delay of 0, so there is no time to play it in");
 
         return StagedPackage.Write(packagePath, package =>
         {
@@ -93,6 +96,9 @@ public static class AtlasObjectWriter
     private static string Text(string objectName, AnimationAtlas atlas, string textureUrl, string? clipUrl, AtlasObjectOptions options)
     {
         float width = options.Height * atlas.FrameWidth / atlas.FrameHeight;
+        if (!float.IsFinite(width) || width <= 0f)
+            throw new AtlasObjectException(string.Create(CultureInfo.InvariantCulture,
+                $"the height {options.Height} gives a picture {width} wide for frames of {atlas.FrameWidth}x{atlas.FrameHeight}"));
         string material = options.Form == AtlasForm.World ? "material" : "ui_material";
         var text = new StringBuilder();
         text.AppendLine($"object {RcodeText.String(objectName)} {{");

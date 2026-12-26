@@ -34,4 +34,23 @@ public sealed record BodyProportions
     public Proportion EyeApart { get; init; } = new(0.044, 0.02);
 
     public static BodyProportions Default { get; } = new();
+
+    internal void Validate()
+    {
+        foreach (var (name, proportion, comparedInLog) in new[]
+        {
+            (nameof(ThighToShin), ThighToShin, true), (nameof(LegToHeight), LegToHeight, true),
+            (nameof(UpperArmToForearm), UpperArmToForearm, true), (nameof(ArmToLeg), ArmToLeg, true),
+            (nameof(ShoulderOut), ShoulderOut, false), (nameof(HeadFraction), HeadFraction, false), (nameof(EyeApart), EyeApart, false),
+        })
+        {
+            if (!double.IsFinite(proportion.Centre) || (comparedInLog && proportion.Centre <= 0))
+                throw new ArgumentException(FormattableString.Invariant($"proportion {name}: centre {proportion.Centre} cannot be compared with"));
+            if (!double.IsFinite(proportion.Spread) || proportion.Spread <= 0)
+                throw new ArgumentException(FormattableString.Invariant($"proportion {name}: spread {proportion.Spread} is not above 0"));
+        }
+        foreach (var (name, bound) in new[] { (nameof(AnkleHeightLow), AnkleHeightLow), (nameof(AnkleHeightHigh), AnkleHeightHigh) })
+            if (!double.IsFinite(bound))
+                throw new ArgumentException(FormattableString.Invariant($"proportion {name}: {bound} is not a finite number"));
+    }
 }

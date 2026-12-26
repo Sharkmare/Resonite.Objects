@@ -218,12 +218,15 @@ public static class FbxPackageWriter
         string indent = new(' ', depth * 2);
         text.AppendLine($"{indent}slot {String(model.Name)} as {ids[model]} {{");
         FbxEngineTransform transform = model.EngineTransform;
-        if (transform.Position != default)
-            text.AppendLine($"{indent}  Position = {Float3(transform.Position.X, transform.Position.Y, transform.Position.Z)}");
-        if (transform.Rotation != new AssetsFloatQ(0, 0, 0, 1))
-            text.AppendLine($"{indent}  Rotation = {FloatQ(transform.Rotation.X, transform.Rotation.Y, transform.Rotation.Z, transform.Rotation.W)}");
-        if (transform.Scale != new AssetsFloat3(1, 1, 1))
-            text.AppendLine($"{indent}  Scale = {Float3(transform.Scale.X, transform.Scale.Y, transform.Scale.Z)}");
+        Named($"model {model.Name}", () =>
+        {
+            if (transform.Position != default)
+                text.AppendLine($"{indent}  Position = {Float3(transform.Position.X, transform.Position.Y, transform.Position.Z)}");
+            if (transform.Rotation != new AssetsFloatQ(0, 0, 0, 1))
+                text.AppendLine($"{indent}  Rotation = {FloatQ(transform.Rotation.X, transform.Rotation.Y, transform.Rotation.Z, transform.Rotation.W)}");
+            if (transform.Scale != new AssetsFloat3(1, 1, 1))
+                text.AppendLine($"{indent}  Scale = {Float3(transform.Scale.X, transform.Scale.Y, transform.Scale.Z)}");
+        });
         if (meshes.TryGetValue(model, out WrittenMesh? mesh))
         {
             string materials = string.Join(", ", Enumerable.Repeat("@default_material", Math.Max(1, mesh.Submeshes)));

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Resonite.Assets.DataTrees;
 using Resonite.Code.Catalogs;
@@ -53,8 +54,8 @@ public static partial class ValueEncoder
         "uint" => new DataTreeValue(unchecked((int)checked((uint)Whole(literal)))),
         "long" => new DataTreeValue(checked((long)Whole(literal))),
         "ulong" => new DataTreeValue(unchecked((long)checked((ulong)Whole(literal)))),
-        "float" => new DataTreeValue((double)(float)Number(literal)),
-        "double" => new DataTreeValue(Number(literal)),
+        "float" => new DataTreeValue((double)Single(literal)),
+        "double" => new DataTreeValue(Double(literal)),
         _ => throw new ObjectSaveException($"version 1 cannot save a {type} value"),
     };
 
@@ -86,7 +87,7 @@ public static partial class ValueEncoder
     {
         if (call.Type.Name != "euler")
             return EncodeElements(call.Arguments, element, catalog);
-        var angles = call.Arguments.Select(argument => (float)Number((LiteralExpression)argument.Value)).ToArray();
+        var angles = call.Arguments.Select(argument => Single((LiteralExpression)argument.Value)).ToArray();
         var (x, y, z, w) = EulerToQuaternion(angles[0], angles[1], angles[2]);
         var list = new DataTreeList();
         foreach (var component in new[] { x, y, z, w })
@@ -121,6 +122,21 @@ public static partial class ValueEncoder
             Collect(flags.Left, names);
             Collect(flags.Right, names);
         }
+    }
+
+    internal static float Single(LiteralExpression literal)
+    {
+        double number = Double(literal);
+        float narrowed = (float)number;
+        return float.IsFinite(narrowed) && (narrowed != 0 || number == 0) ? narrowed
+            : throw new ObjectSaveException(string.Create(CultureInfo.InvariantCulture, $"{number} does not fit a float, which would save it as {narrowed}"));
+    }
+
+    internal static double Double(LiteralExpression literal)
+    {
+        double number = Number(literal);
+        return double.IsFinite(number) ? number
+            : throw new ObjectSaveException(string.Create(CultureInfo.InvariantCulture, $"the number is too large for a double and would save as {number}"));
     }
 
     private static decimal Whole(LiteralExpression literal) => (decimal)literal.Value!;

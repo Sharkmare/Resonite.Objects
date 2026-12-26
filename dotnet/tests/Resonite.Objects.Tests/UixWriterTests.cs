@@ -216,7 +216,7 @@ public class UixWriterTests
     {
         string text = UixWriter.Write(UixSpec.Parse(Spec("""
             { "type": "text", "id": "title" },
-            { "type": "slider", "id": "level", "props": { "valueType": "int", "value": 2.9 }, "bind": { "dynvar": "Mix/Level" } },
+            { "type": "slider", "id": "level", "props": { "valueType": "int", "value": 2 }, "bind": { "dynvar": "Mix/Level" } },
             { "type": "progressBar", "bind": { "targetId": "#level", "member": "Value" } },
             { "type": "checkbox", "bind": { "targetId": "#title:slot", "member": "ActiveSelf" } },
             { "type": "textField", "bind": { "targetId": "#title", "member": "Content" } }

@@ -86,6 +86,18 @@ public sealed class FingerCurlFitter
     {
         if (!options.Steps.Contains(1.0))
             throw new ArgumentException("The steps must include 1, the flat hand every finger is measured against.");
+        static void RequireFinite(double value, string option)
+        {
+            if (!double.IsFinite(value))
+                throw new ArgumentException(FormattableString.Invariant($"{option} {value} is not a finite number"));
+        }
+        foreach (double step in options.Steps)
+            RequireFinite(step, "the step");
+        RequireFinite(options.DepthTolerance, "the depth tolerance");
+        RequireFinite(options.CrossingTolerance, "the crossing tolerance");
+        RequireFinite(options.TuneStep, "the tune step");
+        if (options.TuneStep <= 0)
+            throw new ArgumentException(FormattableString.Invariant($"the tune step {options.TuneStep} is not above 0"));
         var clock = Stopwatch.StartNew();
         double[] steps = [.. options.Steps.Distinct().Order()];
         var sweep = steps.ToDictionary(t => t, t => Measure(Posed(options.Preset, (_, _) => t)));

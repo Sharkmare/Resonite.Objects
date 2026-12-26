@@ -729,11 +729,12 @@ public static class UixWriter
             double min = DoubleProp(element, "min");
             double max = DoubleProp(element, "max");
             double value = element.Prop("value") is { } valueNode ? Double(valueNode, element.Context("value")) : min;
+            string Typed(double number, string key) => TypedNumber(valueType, number, element.Context(key));
             bool integers = BoolProp(element, "integers");
-            var slider = ui.Slider(valueType, height, TypedNumber(valueType, value), TypedNumber(valueType, min), TypedNumber(valueType, max), integers);
+            var slider = ui.Slider(valueType, height, Typed(value, "value"), Typed(min, "min"), Typed(max, "max"), integers);
             if (element.Bind is not null)
             {
-                var field = BindField(element, slider.Slot, valueType, TypedNumber(valueType, value));
+                var field = BindField(element, slider.Slot, valueType, Typed(value, "value"));
                 ValueCopy(slider.Slot, valueType, slider.Field("Value"), field, writeBack: true);
             }
             return slider;
@@ -781,6 +782,8 @@ public static class UixWriter
         {
             float height = NumberProp(element, "height");
             float value = NumberProp(element, "value");
+            if (value is < 0f or > 1f)
+                throw new UixSpecException([string.Create(CultureInfo.InvariantCulture, $"{element.Context("value")} {value} is outside 0 to 1")]);
             var color = ColorProp(element, "color");
             var fillColor = ColorProp(element, "fillColor");
             ui.PushStyle();
@@ -791,7 +794,7 @@ public static class UixWriter
             ui.PopStyle();
             var fill = ui.Image(fillColor).Set("InteractionTarget", "false");
             ui.SetRect(fill.Slot, "AnchorMin", UiFloat2.Zero);
-            ui.SetRect(fill.Slot, "AnchorMax", new UiFloat2(Math.Clamp(value, 0f, 1f), 1f));
+            ui.SetRect(fill.Slot, "AnchorMax", new UiFloat2(value, 1f));
             ui.SetRect(fill.Slot, "OffsetMin", UiFloat2.Zero);
             ui.SetRect(fill.Slot, "OffsetMax", UiFloat2.Zero);
             var fillRect = fill.Slot.Get("RectTransform")!;
@@ -873,16 +876,28 @@ public static class UixWriter
             return built.Main.Field(member);
         }
 
-        private static string TypedNumber(string valueType, double value) => valueType switch
-        {
-            "float" => Float((float)value),
-            "double" => RcodeText.Double(value) ?? throw new UixSpecException([$"{value} is not a finite number"]),
-            "int" => ((int)value).ToString(CultureInfo.InvariantCulture),
-            _ => ((long)value).ToString(CultureInfo.InvariantCulture),
-        };
+        private const double LargestExactInteger = 9007199254740992;
 
-        private static double Double(JsonNode node, string context) =>
-            node.GetValueKind() == JsonValueKind.Number ? node.GetValue<double>() : throw new UixSpecException([$"{context} is a number"]);
+        private static string TypedNumber(string valueType, double value, string context = "")
+        {
+            UixSpecException Refused() => new([string.Create(CultureInfo.InvariantCulture, $"{context}: {value} cannot be held exactly by a {valueType}")]);
+            bool whole = value == Math.Truncate(value);
+            return valueType switch
+            {
+                "float" => float.IsFinite((float)value) && ((float)value != 0 || value == 0) ? Float((float)value) : throw Refused(),
+                "double" => RcodeText.Double(value) ?? throw Refused(),
+                "int" => whole && value is >= int.MinValue and <= int.MaxValue ? ((int)value).ToString(CultureInfo.InvariantCulture) : throw Refused(),
+                _ => whole && Math.Abs(value) <= LargestExactInteger ? ((long)value).ToString(CultureInfo.InvariantCulture) : throw Refused(),
+            };
+        }
+
+        private static double Double(JsonNode node, string context)
+        {
+            if (node.GetValueKind() != JsonValueKind.Number)
+                throw new UixSpecException([$"{context} is a number"]);
+            double number = node.GetValue<double>();
+            return double.IsFinite(number) ? number : throw new UixSpecException([$"{context}: {node.ToJsonString()} does not fit a double"]);
+        }
 
         // A radio's option, as its value type writes it.
         private static string Literal(string valueType, JsonNode node, string context)
@@ -898,7 +913,7 @@ public static class UixWriter
                         return whole.ToString(CultureInfo.InvariantCulture);
                     throw new UixSpecException([$"{context} is not an {valueType}"]);
                 default:
-                    return TypedNumber(valueType, Double(node, context));
+                    return TypedNumber(valueType, Double(node, context), context);
             }
         }
 

@@ -159,8 +159,14 @@ public static class UixValues
             ?? throw Problem(context, $"unknown {what} '{text}'; valid: {string.Join(", ", names)}");
     }
 
-    public static float Number(JsonNode? node, string context) =>
-        node?.GetValueKind() == JsonValueKind.Number ? node.GetValue<float>() : throw Problem(context, "expected a number");
+    public static float Number(JsonNode? node, string context)
+    {
+        if (node?.GetValueKind() != JsonValueKind.Number)
+            throw Problem(context, "expected a number");
+        float narrowed = node.GetValue<float>();
+        return float.IsFinite(narrowed) && (narrowed != 0 || node.GetValue<double>() == 0) ? narrowed
+            : throw Problem(context, $"{node.ToJsonString()} does not fit a float");
+    }
 
     public static bool Bool(JsonNode? node, string context) => node?.GetValueKind() switch
     {

@@ -28,11 +28,23 @@ public sealed class Skeleton
             int parent = nodes[index].Parent;
             if (parent >= nodes.Count || parent == index)
                 throw new ArgumentException($"node {index} ({nodes[index].Name}) names parent {parent}, which is not a node");
+            SkeletonNode node = nodes[index];
+            Require(float.IsFinite(node.Position.LengthSquared()), index, "position", node.Position);
+            Require(float.IsFinite(node.Rotation.LengthSquared()), index, "rotation", node.Rotation);
+            Require(float.IsFinite(node.Scale.LengthSquared()), index, "scale", node.Scale);
             if (parent >= 0)
                 Children[parent].Add(index);
         }
         Depth = new int[nodes.Count];
         WorldPositions = ComputeWorldPositions();
+        for (int index = 0; index < nodes.Count; index++)
+            Require(float.IsFinite(WorldPositions[index].LengthSquared()), index, "world position", WorldPositions[index]);
+    }
+
+    private void Require(bool measurable, int index, string member, object value)
+    {
+        if (!measurable)
+            throw new ArgumentException(FormattableString.Invariant($"node {index} ({Nodes[index].Name}): its {member} {value} is too large or not a number"));
     }
 
     public string Name { get; }

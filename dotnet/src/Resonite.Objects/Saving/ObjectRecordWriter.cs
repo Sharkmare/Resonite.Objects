@@ -102,7 +102,7 @@ public sealed partial class ObjectRecordWriter
         var componentsId = MemberIdOf(slot, "Components");
         var components = new DataTreeList();
         foreach (var component in slot.Components)
-            components.Add(WriteComponent(component));
+            components.Add(Named($"slot {slot.Name}", () => WriteComponent(component)));
         dictionary.Add("Components", Field(componentsId, components));
 
         var properties = slot.Properties.ToDictionary(property => property.Name, property => property.Value);
@@ -110,7 +110,7 @@ public sealed partial class ObjectRecordWriter
         {
             dictionary.Add(name, Field(MemberIdOf(slot, name), name == "Name"
                 ? new DataTreeValue(ValueEncoder.EscapeString(slot.Name))
-                : properties.TryGetValue(name, out var written) ? EncodeSlotProperty(name, written, type) : DefaultSlotField(name)));
+                : properties.TryGetValue(name, out var written) ? Named($"slot {slot.Name}, member {name}", () => EncodeSlotProperty(name, written, type)) : DefaultSlotField(name)));
             _writtenMembers.Add((slot, name));
         }
 
@@ -165,6 +165,18 @@ public sealed partial class ObjectRecordWriter
         return ValueEncoder.Encode(value, type, _catalog);
     }
 
+    private static T Named<T>(string where, Func<T> encode)
+    {
+        try
+        {
+            return encode();
+        }
+        catch (ObjectSaveException refused)
+        {
+            throw new ObjectSaveException($"{where}: {refused.Message}");
+        }
+    }
+
     private DataTreeDictionary WriteComponent(ObjectComponent component)
     {
         var binding = component.Binding ?? throw new ObjectSaveException($"component {TypeText.Format(component.Type)} is not in the catalog");
@@ -172,7 +184,8 @@ public sealed partial class ObjectRecordWriter
         data.Add("ID", new DataTreeValue(IdOf(component)));
         foreach (var member in component.Members)
         {
-            data.Add(member.Member.Name, SaveMember(member.Member, member.Value, MemberIdOf(component, member.Member.Name), component, member.Member.Name));
+            data.Add(member.Member.Name, Named($"component {TypeText.Format(component.Type)}, member {member.Member.Name}",
+                () => SaveMember(member.Member, member.Value, MemberIdOf(component, member.Member.Name), component, member.Member.Name)));
             _writtenMembers.Add((component, member.Member.Name));
         }
 

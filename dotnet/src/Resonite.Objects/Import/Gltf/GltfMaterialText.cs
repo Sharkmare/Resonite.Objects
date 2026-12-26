@@ -186,7 +186,7 @@ internal sealed class GltfMaterialText
         if (slot == OcclusionSlot && Number(textureInfo, "strength") is { } occlusionStrength && occlusionStrength != 1)
             Refuse(GltfFindings.OcclusionTexture, null, $"its occlusion strength is {Float(occlusionStrength)}, and the engine's materials have no occlusion strength");
 
-        int uvSet = (int)(Number(textureInfo, "texCoord") ?? 0);
+        int uvSet = UvSet(Number(textureInfo, "texCoord") ?? 0, slot);
         var transform = MapTransform.Identity;
         if (Child(Child(textureInfo, "extensions"), "KHR_texture_transform") is { } transformInfo && _options.Follows(GltfFindings.TextureTransform))
         {
@@ -196,11 +196,18 @@ internal sealed class GltfMaterialText
             float[] scale = Numbers(transformInfo, "scale") ?? [1, 1];
             transform = new MapTransform(offset[0], offset[1], scale[0], scale[1]);
             if (Number(transformInfo, "texCoord") is { } transformUvSet)
-                uvSet = (int)transformUvSet;
+                uvSet = UvSet(transformUvSet, slot);
         }
         if (!_options.Follows(GltfFindings.TextureUvSet))
             uvSet = 0;
         maps.Add(new MapRead(slot, id, uvSet, transform, texture, repack));
+    }
+
+    private int UvSet(float written, string slot)
+    {
+        if (written != MathF.Truncate(written) || written is < 0 or > int.MaxValue)
+            _refusals.Add($"material {_label}: its {slot} texCoord {Float(written)} is not a UV set index");
+        return (int)written;
     }
 
     // PBS_Metallic reads occlusion from green and the other types from red, where glTF keeps it.

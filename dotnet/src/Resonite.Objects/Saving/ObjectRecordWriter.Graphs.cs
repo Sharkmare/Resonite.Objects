@@ -153,7 +153,7 @@ public sealed partial class ObjectRecordWriter
         switch (value)
         {
             case LiteralNodeValue literal:
-                return ValueEncoder.Encode(literal.Value, literal.Type, _catalog);
+                return Named($"graph {declaration.Name}: {node.Id}.{member}", () => ValueEncoder.Encode(literal.Value, literal.Type, _catalog));
             case ElementNodeValue element:
                 return ReferenceValue(element.Reference);
             case GlobalNodeValue global:
@@ -163,7 +163,7 @@ public sealed partial class ObjectRecordWriter
                 var (family, held) = global.HoldsValue ? (GlobalValueType, HeldValue) : (GlobalReferenceType, HeldReference);
                 var definition = _catalog.FindComponent(family, 1)
                     ?? throw new ObjectSaveException($"graph {declaration.Name}: the catalog has no component {family}<T> for {node.Id}.{member}");
-                DataTreeNode heldValue = global.HoldsValue ? ValueEncoder.Encode(global.Value!, global.Type, _catalog)
+                DataTreeNode heldValue = global.HoldsValue ? Named($"graph {declaration.Name}: {node.Id}.{member}", () => ValueEncoder.Encode(global.Value!, global.Type, _catalog))
                     : global.Reference is null ? DataTreeValue.Null : ReferenceValue(global.Reference);
                 var data = new DataTreeDictionary();
                 data.Add("ID", new DataTreeValue(IdOf(companion)));

@@ -176,6 +176,8 @@ internal sealed class LayerPlan
         {
             if (!(weight is >= 0f and <= 1f))
                 problems.Add($"{label}: mask weight {weight} for {key} is outside 0 to 1");
+            else if (weight > 0f && !float.IsFinite(1f / weight))
+                problems.Add($"{label}: mask weight {weight} for {key} is too small, 1 / weight is not a finite float");
             if (boneIndex.TryGetValue(key, out int bone))
             {
                 if (!clipChannels.Any(channel => channel.Bone == bone))

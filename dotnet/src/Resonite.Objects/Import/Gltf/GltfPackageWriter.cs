@@ -23,6 +23,9 @@ public static class GltfPackageWriter
         options ??= new GltfPackageOptions();
         options.Validate();
         using GltfFile file = GltfFile.Read(gltfPath);
+        IReadOnlyList<string> unfit = [.. GltfNumbers.Unfit(file.Root)];
+        if (unfit.Count > 0)
+            throw new GltfPackageException(unfit);
         string baseDirectory = Path.GetDirectoryName(Path.GetFullPath(gltfPath))!;
         var refusals = new List<string>();
         var warnings = new List<string>();
@@ -275,8 +278,11 @@ public static class GltfPackageWriter
         string indent = new(' ', depth * 2);
         bool named = placing.JointNodes.Contains(nodeIndex) || placing.AnimatedNodes.Contains(nodeIndex);
         text.AppendLine($"{indent}slot {String(label)}{(named ? $" as {GltfAnimationText.AnimatedNodeId(nodeIndex, placing.JointNodes)}" : "")} {{");
-        foreach (string line in GltfNodeTransform.Lines(node, label, refusals))
-            text.AppendLine($"{indent}  {line}");
+        RcodeLiterals.Named($"node {label}", () =>
+        {
+            foreach (string line in GltfNodeTransform.Lines(node, label, refusals))
+                text.AppendLine($"{indent}  {line}");
+        });
         if (node.TryGetProperty("mesh", out JsonElement meshElement))
         {
             int meshIndex = meshElement.GetInt32();

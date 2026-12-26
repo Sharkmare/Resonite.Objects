@@ -84,7 +84,13 @@ public static class GltfLightText
         }
 
         float[] color = light.TryGetProperty("color", out JsonElement colorElement) ? [.. colorElement.EnumerateArray().Select(channel => channel.GetSingle())] : [1, 1, 1];
-        float intensity = (light.TryGetProperty("intensity", out JsonElement intensityElement) ? intensityElement.GetSingle() : 1f) * intensityScale;
+        float authored = light.TryGetProperty("intensity", out JsonElement intensityElement) ? intensityElement.GetSingle() : 1f;
+        float intensity = authored * intensityScale;
+        if (intensity == 0 && authored != 0)
+        {
+            refusals.Add($"light {label}: intensity {Float(authored)} normalizes to 0 beside the brightest light; import without normalizing");
+            return null;
+        }
         if (color.Length != 3)
         {
             refusals.Add($"light {label} has a colour of {color.Length} channels; KHR_lights_punctual gives three");

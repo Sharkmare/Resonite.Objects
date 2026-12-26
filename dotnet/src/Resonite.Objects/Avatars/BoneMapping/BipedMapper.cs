@@ -16,6 +16,7 @@ public static class BipedMapper
         BoneName[] names = skeleton.Nodes.Select(node => BoneName.Read(node.Name)).ToArray();
         if (!evidence.HasFlag(BoneEvidence.Structure))
             return NameMapper.Map(skeleton, names);
+        proportions?.Validate();
         var solver = new StructureSolver(skeleton, names, evidence.HasFlag(BoneEvidence.Names), proportions ?? BodyProportions.Default);
         BipedMapping? mapped = solver.Solve();
         if (mapped is not null)

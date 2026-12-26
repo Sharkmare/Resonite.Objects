@@ -24,12 +24,14 @@ public static class BoneMappingJson
         {
             if (node is null)
                 throw new FormatException($"node {list.Count} is null");
+            string nodeName = node["name"]?.GetValue<string>() ?? "";
+            string where = $"node {list.Count} ({nodeName})";
             list.Add(new SkeletonNode(
-                node["name"]?.GetValue<string>() ?? "",
+                nodeName,
                 node["parent"]?.GetValue<int>() ?? -1,
-                Vector(node["position"], 3, 0),
-                Rotation(node["rotation"]),
-                Vector(node["scale"], 3, 1)));
+                Vector(node["position"], 3, 0, $"{where} position"),
+                Rotation(node["rotation"], $"{where} rotation"),
+                Vector(node["scale"], 3, 1, $"{where} scale")));
         }
         return new Skeleton(name, list, hand);
     }
@@ -135,30 +137,36 @@ public static class BoneMappingJson
 
     private static JsonNode Round(float value) => JsonValue.Create(Math.Round(value, 5));
 
-    private static Vector3 Vector(JsonNode? node, int count, float fallback)
+    private static Vector3 Vector(JsonNode? node, int count, float fallback, string where)
     {
         if (node is null)
             return new Vector3(fallback);
-        float[] values = Floats(node, count);
+        float[] values = Floats(node, count, where);
         return new Vector3(values[0], values[1], values[2]);
     }
 
-    private static Quaternion Rotation(JsonNode? node)
+    private static Quaternion Rotation(JsonNode? node, string where)
     {
         if (node is null)
             return Quaternion.Identity;
-        float[] values = Floats(node, 4);
+        float[] values = Floats(node, 4, where);
         return new Quaternion(values[0], values[1], values[2], values[3]);
     }
 
-    private static float[] Floats(JsonNode node, int count)
+    private static float[] Floats(JsonNode node, int count, string where)
     {
         JsonArray array = node.AsArray();
         if (array.Count != count)
             throw new FormatException($"expected {count} numbers, found {array.Count}: {node.ToJsonString()}");
-        return array.Select(item => item is null
-            ? throw new FormatException("a number is null")
-            : (float)item.GetValue<double>()).ToArray();
+        return array.Select(item =>
+        {
+            if (item is null)
+                throw new FormatException($"{where}: a number is null");
+            double number = item.GetValue<double>();
+            float narrowed = (float)number;
+            return float.IsFinite(narrowed) && (narrowed != 0 || number == 0) ? narrowed
+                : throw new FormatException($"{where}: {item.ToJsonString()} does not fit a float");
+        }).ToArray();
     }
 
 }

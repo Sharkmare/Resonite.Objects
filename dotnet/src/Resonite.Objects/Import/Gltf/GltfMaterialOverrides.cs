@@ -100,6 +100,9 @@ public static partial class GltfMaterialOverrides
 
     private static GltfOverrideValue Value(JsonElement value, string where)
     {
+        IReadOnlyList<string> unfit = [.. GltfNumbers.Unfit(value, where)];
+        if (unfit.Count > 0)
+            throw new GltfMaterialOverrideException(unfit);
         switch (value.ValueKind)
         {
             case JsonValueKind.Number:

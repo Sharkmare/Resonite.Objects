@@ -132,8 +132,8 @@ public sealed partial class ObjectRecordWriter
             "string" => (string)literal.Value!,
             "bool" => ((bool)literal.Value!).ToString(),
             "byte" or "sbyte" or "short" or "ushort" or "int" or "uint" or "long" or "ulong" => ((decimal)literal.Value!).ToString(CultureInfo.InvariantCulture),
-            "float" => ((float)Number(literal)).ToString(CultureInfo.InvariantCulture),
-            "double" => Number(literal).ToString(CultureInfo.InvariantCulture),
+            "float" => ValueEncoder.Single(literal).ToString(CultureInfo.InvariantCulture),
+            "double" => ValueEncoder.Double(literal).ToString(CultureInfo.InvariantCulture),
             _ => throw new ObjectSaveException($"version 1 cannot save a dictionary keyed by {keyType}"),
         };
     }

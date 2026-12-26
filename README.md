@@ -214,7 +214,7 @@ The presets are `fire`, `smoke`, `sparks`, `magic`, `dust` and `trails`. Each dr
 | `fixtures/uix/` | UIX specs the UI tests write, and `uix-vocabulary.json`, the names a spec may use |
 | `fixtures/fonts/` | Poppins Medium, the engine's default main font, with its OFL license, for the UIX font test |
 | `examples/` | objects that must save |
-| `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed; `python checks/changelog.py --write` writes CHANGELOG.md; `mutate_finger_contacts.py` proves the hand tests catch a broken contact measure; `extract_finger_pose_presets.py` reads the finger pose presets from the decompile |
+| `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed; `python checks/changelog.py --write` writes CHANGELOG.md; `mutate_finger_contacts.py` proves the hand tests catch a broken contact measure; `mutate_number_edges.py` proves the number tests catch a removed refusal; `extract_finger_pose_presets.py` reads the finger pose presets from the decompile |
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is layered, [CONTRIBUTING.md](CONTRIBUTING.md) for changes and [AI_POLICY.md](AI_POLICY.md) for using AI tools.
 

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Resonite.Assets.Gltf;
 using Resonite.Assets.Meshes;
 using Resonite.Assets.Values;
+using Resonite.Objects.Import.Gltf;
 
 namespace Resonite.Objects.Hands;
 
@@ -97,6 +98,9 @@ public static class GltfSkinnedAvatar
     /// <summary>The engine's import starts blend shapes at 0, so pass the in-world weights by name.</summary>
     public static SkinnedAvatar Load(GltfFile file, int? meshIndex = null, IReadOnlyDictionary<string, double>? blendShapeWeights = null)
     {
+        IReadOnlyList<string> unfit = [.. GltfNumbers.Unfit(file.Root)];
+        if (unfit.Count > 0)
+            throw new InvalidDataException(string.Join("\n", unfit));
         Skeleton skeleton = ReadSkeleton(file);
         int mesh = meshIndex ?? LargestSkinnedMesh(file);
         int node = Enumerable.Range(0, file.Count("nodes")).FirstOrDefault(n => SkinnedNodeOf(file, n, mesh), -1);
