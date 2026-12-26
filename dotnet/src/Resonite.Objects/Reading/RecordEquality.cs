@@ -4,9 +4,8 @@ using Resonite.Objects.Saving;
 
 namespace Resonite.Objects.Reading;
 
-public sealed record ReadBack(string Text, IReadOnlyList<string> Differences);
+public sealed record ReadBack(string Text, IReadOnlyList<string> Differences, int NodesLaidOutAnew = 0);
 
-/// <summary>Two records are the same object when only the ids ReferenceTranslator reassigns differ.</summary>
 public static class RecordEquality
 {
     private const string IdKey = "ID";
@@ -14,14 +13,30 @@ public static class RecordEquality
     private const string ParentField = "ParentReference";
     private const int ReportedDifferences = 20;
 
-    /// <summary>Reads the record as text, saves the text again with the record's own header, and compares the two.</summary>
-    public static ReadBack ReadAndSaveAgain(DataTreeDictionary record, Catalog catalog)
+    public const string DiscardGraphLayout = "--discard-graph-layout";
+
+    public static ReadBack ReadAndSaveAgain(DataTreeDictionary record, Catalog catalog, bool discardGraphLayout = false)
     {
         string text = RecordReader.Read(record, catalog);
         var outcome = ObjectSaver.Build(text, catalog, SaveProfile.FromRecord(record));
         if (outcome.Tree is null)
             return new ReadBack(text, [.. outcome.Check.Findings.Select(finding => $"the text does not check: {finding}")]);
-        return new ReadBack(text, Differences(record, outcome.Tree));
+        var differences = Differences(record, outcome.Tree);
+        if (differences.Count == 0)
+            return new ReadBack(text, differences);
+        var (beyondLayout, moved) = DifferencesBesideGraphLayout(record, outcome.Tree, catalog);
+        if (beyondLayout.Count > 0)
+            return new ReadBack(text, beyondLayout);
+        return discardGraphLayout
+            ? new ReadBack(text, [], moved)
+            : new ReadBack(text, [$"{moved} graph nodes would lose their place; {DiscardGraphLayout} reads the object and lays them out anew"], moved);
+    }
+
+    public static (IReadOnlyList<string> Differences, int NodesMoved) DifferencesBesideGraphLayout(DataTreeDictionary expected, DataTreeDictionary actual, Catalog catalog)
+    {
+        var (left, leftPlaces) = GraphLayoutRemoved.From(expected, catalog);
+        var (right, rightPlaces) = GraphLayoutRemoved.From(actual, catalog);
+        return (Differences(left, right), leftPlaces.Zip(rightPlaces).Count(pair => pair.First != pair.Second));
     }
 
     public static IReadOnlyList<string> Differences(DataTreeDictionary expected, DataTreeDictionary actual)
@@ -31,7 +46,6 @@ public static class RecordEquality
         return differences;
     }
 
-    // The record with each id replaced by its order of first appearance in the tree.
     public static DataTreeNode Canonical(DataTreeDictionary record)
     {
         var declared = new HashSet<string>(StringComparer.Ordinal);

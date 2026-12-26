@@ -70,6 +70,8 @@ The decompiled types each rule rests on (`Animator`, `LinearRotationMapper`, `Li
 - a drive keeps its target on the catalog's `FieldDriveBase.Proxy<T>` or `ReferenceDrive.Proxy<T>` component beside the node, saved as `FieldDriveBase<T>+Proxy`: a field of the object, or the member another node's companion holds;
 - a global port (one the catalog lists in the node's `globals`) points at a companion beside the node, `GlobalReference<T>` holding an element (or nothing, for a drive to fill) or `GlobalValue<T>` holding a constant.
 
+`RecordReader` turns such a graph slot back into a `graph` block through `GraphText` of Resonite.Code.Link. `RecordEquality` then holds the saved text to the record; where only node placement differs, `GraphLayoutRemoved` compares the two without position, rotation and scale and with drives grouped before other nodes, the order `ProtoFluxNodeGroup` runs them in.
+
 This is how `Slot.SaveObject` saves a graph the engine built itself; `GraphRecordEngineTests` holds the two equal and watches the written graph run, and `DoorFromTextEngineTests` does the same for Resonite.Code's sliding door saved from its text, pressing its button. The record's feature flags, copied from the save profile, include `ProtoFlux`, so the engine does not run its legacy converter on it.
 
 **Member kinds** (`ObjectRecordWriter.Members`) are saved as `ISyncMember.Save` saves them. A sync element is `{ ID, Data }` with Data from its `InternalSave`; a structure is a `SyncObject`, saved as a Worker, `{ ID, members }`, with only the members the text sets, as for a component. In Data:

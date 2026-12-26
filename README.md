@@ -99,11 +99,12 @@ The engine's `Animator` plays one clip into a list of fields, with no layers. `l
 
 ## Reading a record back as text
 
-`resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]`
+`resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode] [--discard-graph-layout]`
 
 `read` writes the object of a saved record as Resonite Code:
 - the slot tree, with the slot properties that differ from a new slot's;
 - every component, with every member the record holds;
+- every ProtoFlux graph, as a `graph` block;
 - a reference written against an `as` name the text gives the element it lands on.
 
 A dynamic variable space or variable holding exactly what `space` or `var` writes reads back in that form. Before it writes anything, `read` saves the text again with the record's own header and compares the two records. The only difference allowed is the ids, which the engine assigns again on every save.
@@ -114,6 +115,8 @@ Whatever the text cannot say stops the read, listed together:
 - a reference to an element outside the record, or to an item of a list of plain values;
 - a value with no literal (NaN, a URL saved as a plain string);
 - a member kind the reader does not read yet: a type, an array, a dictionary or a delegate. A structure and a list of structures are read, with a reference to one of their members written as `@id.ColorDrivers[0].NormalColor`.
+
+Graph text holds no node positions, so a graph reads only when the automatic layout puts every node where the record has it. A hand-arranged graph is refused with the number of nodes that would lose their place; `--discard-graph-layout` reads it, and the nodes are laid out anew when the text is saved. Node types, type arguments, values, references, wires, slot names and the order of the nodes still have to match exactly, and the engine's node order (drives first, then slot order) is what is held. A node slot with a tag, an inactive state or a component of its own stays refused.
 
 A record the engine saved holds every member of every component, so reading one needs a catalog that lists them all. That is the catalog Resonite.Code generates from an install, not the test catalog.
 

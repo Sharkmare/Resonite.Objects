@@ -62,6 +62,7 @@ public sealed partial class RecordReader
         public DataTreeDictionary Fields { get; } = new();
         public List<ComponentEntry> Components { get; } = [];
         public List<SlotEntry> Children { get; } = [];
+        public List<GraphEntry> Graphs { get; } = [];
         public List<string> Lines { get; } = [];
     }
 
@@ -84,12 +85,11 @@ public sealed partial class RecordReader
             _componentsByEncoding[(component.Encoded, component.TypeParameters.Count)] = component;
         foreach (var type in catalog.Types.Values)
             _typesByEncoding.TryAdd(type.Encoded, type.Name);
+        IndexNodeDefinitions();
     }
 
-    /// <summary>The record's object as Resonite Code, or <see cref="RecordReadException"/> with every reason it cannot be.</summary>
     public static string Read(DataTreeDictionary record, Catalog catalog) => new RecordReader(catalog).ReadRecord(record);
 
-    /// <summary>One value as the literal <see cref="Read"/> writes, so a written and a read-back value compare as text.</summary>
     public static string Literal(Code.Syntax.Expression value, string typeName, Catalog catalog)
     {
         var reader = new RecordReader(catalog);
@@ -147,7 +147,13 @@ public sealed partial class RecordReader
                     break;
                 case "Children":
                     foreach (var child in ((DataTreeList)value).Children.Cast<DataTreeDictionary>())
-                        slot.Children.Add(IndexSlot(child, $"{path}/{SlotName(child)}"));
+                    {
+                        if (IndexGraph(child, $"{path}/{SlotName(child)}") is { } graph)
+                            slot.Graphs.Add(graph);
+                        else
+                            slot.Children.Add(IndexSlot(child, $"{path}/{SlotName(child)}"));
+                    }
+
                     break;
                 case ComponentsField:
                     var bag = (DataTreeDictionary)value;
@@ -288,7 +294,7 @@ public sealed partial class RecordReader
         return new Resonite.Code.Syntax.TypeName(name, inner, nullable, default);
     }
 
-    private static bool SplitGeneric(string encoded, out string baseName, out List<string> arguments)
+    internal static bool SplitGeneric(string encoded, out string baseName, out List<string> arguments)
     {
         arguments = [];
         int open = encoded.IndexOf('<');
@@ -298,26 +304,30 @@ public sealed partial class RecordReader
             return true;
         }
 
-        baseName = encoded[..open];
-        if (!encoded.EndsWith('>'))
-            return false;
+        // The arguments may sit inside the name, as in FieldDriveBase<float>+Proxy.
         int depth = 0, start = open + 1;
-        for (int index = start; index < encoded.Length - 1; index++)
+        for (int index = start; index < encoded.Length; index++)
         {
             char character = encoded[index];
             if (character == '<')
                 depth++;
-            else if (character == '>')
+            else if (character == '>' && depth > 0)
                 depth--;
             else if (character == ',' && depth == 0)
             {
                 arguments.Add(encoded[start..index]);
                 start = index + 1;
             }
+            else if (character == '>')
+            {
+                arguments.Add(encoded[start..index]);
+                baseName = encoded[..open] + encoded[(index + 1)..];
+                return true;
+            }
         }
 
-        arguments.Add(encoded[start..^1]);
-        return depth == 0;
+        baseName = encoded;
+        return false;
     }
 
     private void ReadValues(SlotEntry slot)
@@ -333,6 +343,8 @@ public sealed partial class RecordReader
 
         foreach (var component in slot.Components)
             ReadMembers(component);
+        foreach (var graph in slot.Graphs)
+            ReadGraph(graph);
         foreach (var child in slot.Children)
             ReadValues(child);
     }
@@ -364,7 +376,7 @@ public sealed partial class RecordReader
         string indent = new(' ', depth * 2);
         string head = $"{(depth == 0 ? "object" : "slot")} {RcodeText.Name(slot.Name)}{AliasText(slot)}";
         var lines = slot.Lines.Concat(slot.Components.Select(ComponentLine)).ToList();
-        if (lines.Count == 0 && slot.Children.Count == 0 && depth > 0)
+        if (lines.Count == 0 && slot.Children.Count == 0 && slot.Graphs.Count == 0 && depth > 0)
         {
             text.Append(indent).Append(head).Append('\n');
             return;
@@ -375,6 +387,8 @@ public sealed partial class RecordReader
             text.Append(indent).Append("  ").Append(line).Append('\n');
         foreach (var child in slot.Children)
             WriteSlot(text, child, depth + 1);
+        foreach (var graph in slot.Graphs)
+            WriteGraph(text, graph, depth + 1);
         text.Append(indent).Append("}\n");
     }
 

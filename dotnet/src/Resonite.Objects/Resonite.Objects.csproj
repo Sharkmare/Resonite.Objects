@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\external\Resonite.Assets\dotnet\src\Resonite.Assets\Resonite.Assets.csproj" />
     <ProjectReference Include="..\..\..\external\Resonite.Code\dotnet\src\Resonite.Code\Resonite.Code.csproj" />
+    <ProjectReference Include="..\..\..\external\Resonite.Code\dotnet\src\Resonite.Code.Link\Resonite.Code.Link.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Hands\finger-pose-presets.json" LogicalName="Resonite.Objects.Hands.finger-pose-presets.json" />

@@ -28,7 +28,7 @@ public static class Program
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]]
                                 [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--allow-light-loss LOSS[,LOSS]] [--normalize-light-intensity] [--mesh-encoding lz4|lzma] [--subdivide-linear-rotations]
                                 [--materials OVERRIDES.json] [--uncompressed-textures] [--text OUT.rcode]
-          resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode]
+          resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode] [--discard-graph-layout]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--text OUT.rcode]
           resonite-objects import-fbx FILE.fbx --out OUT.resonitepackage --profile PROFILE.json
@@ -453,12 +453,14 @@ public static class Program
     private static int RunRead(string[] arguments, TextWriter output)
     {
         string? source = null, outPath = null, catalogPath = null;
+        bool discardGraphLayout = false;
         for (var index = 0; index < arguments.Length; index++)
         {
             switch (arguments[index])
             {
                 case "--out": outPath = Value(arguments, ref index); break;
                 case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case RecordEquality.DiscardGraphLayout: discardGraphLayout = true; break;
                 case var option when option.StartsWith("--", StringComparison.Ordinal):
                     throw new UsageException($"unknown option {option}");
                 default:
@@ -486,13 +488,16 @@ public static class Program
             throw new UsageException(exception.Message);
         }
 
-        var readBack = RecordEquality.ReadAndSaveAgain(record, Catalog.Load(catalogPath));
+        var readBack = RecordEquality.ReadAndSaveAgain(record, Catalog.Load(catalogPath), discardGraphLayout);
         if (readBack.Differences.Count > 0)
         {
             foreach (string difference in readBack.Differences)
                 output.WriteLine($"{source}: saved again, {difference}");
             return FoundErrors;
         }
+
+        if (readBack.NodesLaidOutAnew > 0)
+            Console.Error.WriteLine($"{source}: {readBack.NodesLaidOutAnew} graph nodes are laid out anew");
 
         if (outPath is null)
             output.Write(readBack.Text);
