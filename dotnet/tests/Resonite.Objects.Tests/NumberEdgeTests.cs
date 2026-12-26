@@ -29,7 +29,7 @@ public class NumberEdgeTests
     [Theory]
     [InlineData("Position = float3(1e39, 0, 0)", "slot Probe, member Position: 1E+39 does not fit a float")]
     [InlineData("Scale = 1e39", "slot Probe, member Scale: 1E+39 does not fit a float")]
-    [InlineData("Position = float3(1e-50, 0, 0)", "slot Probe, member Position: 1E-50 does not fit a float")]
+    [InlineData("Position = float3(1e-50, 0, 0)", "")]
     [InlineData("Position = float3(1e400, 0, 0)", "slot Probe, member Position: the number is too large for a double")]
     [InlineData("Rotation = euler(1e39, 0, 0)", "slot Probe, member Rotation: 1E+39 does not fit a float")]
     [InlineData("ValueField<float> { Value = -1e39 }", "slot Probe: component ValueField<float>, member Value: -1E+39 does not fit a float")]
@@ -54,7 +54,7 @@ public class NumberEdgeTests
 
     [Theory]
     [InlineData("""{ "type": "text", "props": { "fontSize": 1e39 } }""", "props.fontSize: 1e39 does not fit a float")]
-    [InlineData("""{ "type": "text", "props": { "fontSize": 1e-50 } }""", "props.fontSize: 1e-50 does not fit a float")]
+    [InlineData("""{ "type": "text", "props": { "fontSize": 1e-50 } }""", "")]
     [InlineData("""{ "type": "slider", "props": { "valueType": "int", "value": 2.5 } }""", "props.value: 2.5 cannot be held exactly by a int")]
     [InlineData("""{ "type": "slider", "props": { "valueType": "int", "max": 3000000000 } }""", "props.max: 3000000000 cannot be held")]
     [InlineData("""{ "type": "slider", "props": { "valueType": "long", "max": 1e19 } }""", "props.max: 1E+19 cannot be held")]
@@ -77,8 +77,8 @@ public class NumberEdgeTests
 
     [Theory]
     [InlineData(""" "weight": 1e39 """, "layer Reach: weight 1e39 does not fit a float")]
-    [InlineData(""" "weight": 1e-50 """, "layer Reach: weight 1e-50 does not fit a float")]
-    [InlineData(""" "mask": { "Arm": 1e-50 } """, "layer Reach: mask weight for Arm 1e-50 does not fit a float")]
+    [InlineData(""" "weight": 1e-50 """, "")]
+    [InlineData(""" "mask": { "Arm": 1e-50 } """, "")]
     public void A_layer_spec_number_is_refused_by_layer(string member, string expected) =>
         Holds(expected, () => ReadSpec($$"""{ "name": "n", "space": "s", "bones": [], "layers": [ { "name": "Reach", "blend": "override", "clip": "c.animx", {{member}} } ] }"""));
 
@@ -117,7 +117,7 @@ public class NumberEdgeTests
 
     [Theory]
     [InlineData("""[0, 1e39, 0]""", "node 1 (child) position: 1e39 does not fit a float")]
-    [InlineData("""[0, 1e-50, 0]""", "node 1 (child) position: 1e-50 does not fit a float")]
+    [InlineData("""[0, 1e-50, 0]""", "")]
     [InlineData("""[0, 1e30, 0]""", "node 1 (child): its position")]
     [InlineData("""[0, 0, 0]""", "")]
     public void A_skeleton_coordinate_is_mapped_or_refused_by_node(string position, string expected) =>
@@ -140,14 +140,15 @@ public class NumberEdgeTests
     private static Resonite.Objects.Avatars.BoneMapping.Skeleton Humanoid() => NeutralSkeleton.Build("probe", new NeutralSkeletonOptions()).Skeleton;
 
     [Theory]
-    [InlineData("nodes", "translation", "[1e39, 0, 0]", "nodes[0].translation[0] is 1e39, which does not fit a float")]
-    [InlineData("nodes", "scale", "[1, 1e-50, 1]", "nodes[0].scale[1] is 1e-50")]
-    [InlineData("materials", "emissiveFactor", "[1e400, 0, 0]", "materials[0].emissiveFactor[0] is 1e400")]
+    [InlineData("nodes", "translation", "[1e39, 0, 0]", ": translation is 1e39, past the range of a float")]
+    [InlineData("nodes", "scale", "[1, 1e-50, 1]", "")]
+    [InlineData("materials", "emissiveFactor", "[1e400, 0, 0]", ": emissiveFactor is 1e400")]
     [InlineData("nodes", "extras", """{ "id": 1e400 }""", "")]
     [InlineData("accessors", "max", "[1.7976931348623157e308, 0, 0]", "")]
+    [InlineData("cameras", "perspective", """{ "yfov": 1e400 }""", "")]
     public void A_gltf_number_is_read_or_refused_by_path(string list, string member, string value, string expected)
     {
-        string path = GltfFixtures.Variant("clean_triangle", file =>
+        string path = GltfFixtures.Variant(list == "materials" ? "texture_transform" : "clean_triangle", file =>
         {
             if (file[list] is null)
                 file[list] = new JsonArray(new JsonObject());
@@ -207,6 +208,16 @@ public class NumberEdgeTests
             file["extensionsUsed"] = new JsonArray("KHR_lights_punctual");
             file["nodes"]![0]!["extensions"] = new JsonObject { ["KHR_lights_punctual"] = new JsonObject { ["light"] = 0 } };
         });
+
+    [Fact]
+    public void A_number_in_a_material_extension_left_at_the_default_is_not_read() =>
+        HoldsPackage("", "texture_transform", new GltfPackageOptions { LeaveAtEngineDefault = new HashSet<string> { GltfFindings.MaterialExtension } },
+            file => file["materials"]![0]!["extensions"] = new JsonObject { ["KHR_materials_clearcoat"] = new JsonObject { ["clearcoatFactor"] = JsonNode.Parse("1e400") } });
+
+    [Fact]
+    public void A_number_in_a_material_no_mesh_uses_is_not_read() =>
+        HoldsPackage("", "texture_transform", new GltfPackageOptions(),
+            file => file["materials"]!.AsArray().Add(new JsonObject { ["emissiveFactor"] = JsonNode.Parse("[1e400, 0, 0]") }));
 
     private static void HoldsPackage(string expected, string fixture, GltfPackageOptions options, Action<JsonObject> change)
     {

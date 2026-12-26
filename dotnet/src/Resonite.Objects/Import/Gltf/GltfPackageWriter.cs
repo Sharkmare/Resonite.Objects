@@ -23,9 +23,6 @@ public static class GltfPackageWriter
         options ??= new GltfPackageOptions();
         options.Validate();
         using GltfFile file = GltfFile.Read(gltfPath);
-        IReadOnlyList<string> unfit = [.. GltfNumbers.Unfit(file.Root)];
-        if (unfit.Count > 0)
-            throw new GltfPackageException(unfit);
         string baseDirectory = Path.GetDirectoryName(Path.GetFullPath(gltfPath))!;
         var refusals = new List<string>();
         var warnings = new List<string>();
@@ -315,7 +312,7 @@ public static class GltfPackageWriter
         JsonElement owner = node.TryGetProperty("weights", out _) ? node : file.Item("meshes", meshIndex);
         if (!owner.TryGetProperty("weights", out JsonElement weights))
             return zeros;
-        float[] values = [.. weights.EnumerateArray().Select(weight => weight.GetSingle())];
+        float[] values = [.. weights.EnumerateArray().Select(weight => weight.ReadSingle($"node {label}: weights"))];
         if (values.Length != mesh.BlendShapes)
             warnings.Add($"node {label}: the file gives {values.Length} default morph target weights for {mesh.BlendShapes} blendshapes; the first {Math.Min(values.Length, mesh.BlendShapes)} are written");
         var written = Enumerable.Range(0, mesh.BlendShapes).Select(index => index < values.Length ? values[index] : 0f);

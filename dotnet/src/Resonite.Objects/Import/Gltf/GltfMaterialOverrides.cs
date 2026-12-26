@@ -100,13 +100,12 @@ public static partial class GltfMaterialOverrides
 
     private static GltfOverrideValue Value(JsonElement value, string where)
     {
-        IReadOnlyList<string> unfit = [.. GltfNumbers.Unfit(value, where)];
-        if (unfit.Count > 0)
-            throw new GltfMaterialOverrideException(unfit);
+        float Finite(JsonElement number) => float.IsFinite(number.GetSingle()) ? number.GetSingle()
+            : throw new GltfMaterialOverrideException([$"{where}: {number.GetRawText()} is past the range of a float"]);
         switch (value.ValueKind)
         {
             case JsonValueKind.Number:
-                return new GltfOverrideValue.Number(value.GetSingle());
+                return new GltfOverrideValue.Number(Finite(value));
             case JsonValueKind.True or JsonValueKind.False:
                 return new GltfOverrideValue.Flag(value.GetBoolean());
             case JsonValueKind.String:
@@ -134,7 +133,7 @@ public static partial class GltfMaterialOverrides
             return new GltfOverrideValue.Integer(integer.GetInt32());
         float[] numbers(string key, int count)
         {
-            float[] read = [.. value.GetProperty(key).EnumerateArray().Select(item => item.GetSingle())];
+            float[] read = [.. value.GetProperty(key).EnumerateArray().Select(Finite)];
             return read.Length == count ? read : throw new GltfMaterialOverrideException([$"{where}: {key} takes {count} numbers"]);
         }
         if (value.TryGetProperty("float2", out _))

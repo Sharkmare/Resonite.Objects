@@ -57,7 +57,7 @@ public static class LayerStackSpec
     private static float Number(JsonNode node, string what)
     {
         float narrowed = node.GetValue<float>();
-        return float.IsFinite(narrowed) && (narrowed != 0 || node.GetValue<double>() == 0) ? narrowed : throw Problem($"{what} {node.ToJsonString()} does not fit a float");
+        return float.IsFinite(narrowed) ? narrowed : throw Problem($"{what} {node.ToJsonString()} does not fit a float");
     }
 
     private static Float3 Vector(JsonArray values, string bone, string member)

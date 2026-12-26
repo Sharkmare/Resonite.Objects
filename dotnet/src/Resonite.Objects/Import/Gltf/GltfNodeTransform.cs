@@ -20,7 +20,7 @@ internal static class GltfNodeTransform
             refusals.Add($"node {label} has both a matrix and translation, rotation or scale, which glTF forbids");
             return [];
         }
-        return hasMatrix ? FromMatrix(Numbers(matrix), label, refusals) : FromParts(node);
+        return hasMatrix ? FromMatrix(Numbers(matrix, "matrix"), label, refusals) : FromParts(node);
     }
 
     // Mirroring X conjugates by diag(-1, 1, 1): translation x and the quaternion's y and z change sign.
@@ -29,17 +29,17 @@ internal static class GltfNodeTransform
         var lines = new List<string>();
         if (node.TryGetProperty("translation", out JsonElement translation))
         {
-            float[] parts = Floats(translation);
+            float[] parts = Floats(translation, "translation");
             lines.Add($"Position = {Float3(-parts[0], parts[1], parts[2])}");
         }
         if (node.TryGetProperty("rotation", out JsonElement rotation))
         {
-            float[] parts = Floats(rotation);
+            float[] parts = Floats(rotation, "rotation");
             lines.Add($"Rotation = {FloatQ(parts[0], -parts[1], -parts[2], parts[3])}");
         }
         if (node.TryGetProperty("scale", out JsonElement scale))
         {
-            float[] parts = Floats(scale);
+            float[] parts = Floats(scale, "scale");
             lines.Add($"Scale = {Float3(parts[0], parts[1], parts[2])}");
         }
         return lines;
@@ -164,7 +164,7 @@ internal static class GltfNodeTransform
         return worst;
     }
 
-    private static float[] Floats(JsonElement list) => [.. list.EnumerateArray().Select(item => item.GetSingle())];
+    private static float[] Floats(JsonElement list, string member) => [.. list.EnumerateArray().Select(item => item.ReadSingle(member))];
 
-    private static double[] Numbers(JsonElement list) => [.. list.EnumerateArray().Select(item => (double)item.GetSingle())];
+    private static double[] Numbers(JsonElement list, string member) => [.. Floats(list, member)];
 }

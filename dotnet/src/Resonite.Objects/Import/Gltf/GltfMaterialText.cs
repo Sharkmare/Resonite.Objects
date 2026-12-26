@@ -252,8 +252,9 @@ internal sealed class GltfMaterialText
 
     private static string? Text(JsonElement? element, string name) => Child(element, name)?.GetString();
 
-    private static float? Number(JsonElement? element, string name) => Child(element, name) is { ValueKind: JsonValueKind.Number } number ? number.GetSingle() : null;
+    private float? Number(JsonElement? element, string name) =>
+        Child(element, name) is { ValueKind: JsonValueKind.Number } number ? number.ReadSingle($"material {_label}: {name}") : null;
 
-    private static float[]? Numbers(JsonElement? element, string name) =>
-        Child(element, name) is { ValueKind: JsonValueKind.Array } list ? [.. list.EnumerateArray().Select(item => item.GetSingle())] : null;
+    private float[]? Numbers(JsonElement? element, string name) =>
+        Child(element, name) is { ValueKind: JsonValueKind.Array } list ? [.. list.EnumerateArray().Select(item => item.ReadSingle($"material {_label}: {name}"))] : null;
 }

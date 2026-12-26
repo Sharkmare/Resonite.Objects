@@ -164,7 +164,7 @@ public static class UixValues
         if (node?.GetValueKind() != JsonValueKind.Number)
             throw Problem(context, "expected a number");
         float narrowed = node.GetValue<float>();
-        return float.IsFinite(narrowed) && (narrowed != 0 || node.GetValue<double>() == 0) ? narrowed
+        return float.IsFinite(narrowed) ? narrowed
             : throw Problem(context, $"{node.ToJsonString()} does not fit a float");
     }
 

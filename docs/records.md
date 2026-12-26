@@ -8,9 +8,10 @@ Notes on how values are encoded in the records this library writes, where the en
 
 ## Numbers
 
-A number is saved as written, or the write is refused naming where it was written. None is clamped or turned into zero.
+A number is saved as written, or the write is refused naming where it was written. None is clamped.
 
 - `long` and `ulong` are saved exactly. A `ulong` is saved as the `long` with the same bits, which the engine casts back.
-- A `float` rounds to the nearest float. A number beyond its range, or a non-zero one that would round to zero, is refused, as is a number too large for a `double`. Negative zero keeps its sign.
+- A `float` rounds to the nearest float, a tiny number to zero. A number past the range of a float, or too large for a `double`, is refused. Negative zero keeps its sign.
 - `decimal` values are not saved.
-- A glTF file's numbers are held to the float range and refused by their JSON path. `extras` and accessor `min` and `max` are not read.
+- A number the glTF writer reads is refused when past the range of a float, naming its node, material or light. Numbers it does not read are not checked.
+- Dividing by a number that rounds to zero, or ending a light at intensity 0 by normalizing, is refused.

@@ -164,7 +164,7 @@ public static class BoneMappingJson
                 throw new FormatException($"{where}: a number is null");
             double number = item.GetValue<double>();
             float narrowed = (float)number;
-            return float.IsFinite(narrowed) && (narrowed != 0 || number == 0) ? narrowed
+            return float.IsFinite(narrowed) ? narrowed
                 : throw new FormatException($"{where}: {item.ToJsonString()} does not fit a float");
         }).ToArray();
     }

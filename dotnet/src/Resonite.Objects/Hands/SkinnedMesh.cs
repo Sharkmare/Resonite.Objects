@@ -98,9 +98,6 @@ public static class GltfSkinnedAvatar
     /// <summary>The engine's import starts blend shapes at 0, so pass the in-world weights by name.</summary>
     public static SkinnedAvatar Load(GltfFile file, int? meshIndex = null, IReadOnlyDictionary<string, double>? blendShapeWeights = null)
     {
-        IReadOnlyList<string> unfit = [.. GltfNumbers.Unfit(file.Root)];
-        if (unfit.Count > 0)
-            throw new InvalidDataException(string.Join("\n", unfit));
         Skeleton skeleton = ReadSkeleton(file);
         int mesh = meshIndex ?? LargestSkinnedMesh(file);
         int node = Enumerable.Range(0, file.Count("nodes")).FirstOrDefault(n => SkinnedNodeOf(file, n, mesh), -1);
@@ -143,7 +140,7 @@ public static class GltfSkinnedAvatar
         {
             int index = 0;
             foreach (JsonElement weight in defaults.EnumerateArray().Take(weights.Length))
-                weights[index++] = weight.GetDouble();
+                weights[index++] = weight.ReadHandNumber($"nodes[{node}]: weights");
         }
         foreach ((string name, double weight) in overrides ?? new Dictionary<string, double>())
         {
@@ -190,7 +187,7 @@ public static class GltfSkinnedAvatar
         for (int node = 0; node < count; node++)
         {
             JsonElement element = file.Item("nodes", node);
-            (Vec3 position, Quat rotation, Vec3 scale) = LocalTransform(element);
+            (Vec3 position, Quat rotation, Vec3 scale) = LocalTransform(element, $"nodes[{node}]");
             string name = NameOf(element) is { Length: > 0 } named ? named : $"nodes[{node}]";
             bones.Add(new SkeletonBone(name, parent[node],
                 new Vec3(-position.X, position.Y, position.Z), new Quat(rotation.X, -rotation.Y, -rotation.Z, rotation.W), scale));
@@ -198,16 +195,16 @@ public static class GltfSkinnedAvatar
         return new Skeleton(bones);
     }
 
-    private static (Vec3, Quat, Vec3) LocalTransform(JsonElement node)
+    private static (Vec3, Quat, Vec3) LocalTransform(JsonElement node, string where)
     {
         if (node.TryGetProperty("matrix", out JsonElement matrix))
-            return Decompose([.. matrix.EnumerateArray().Select(v => v.GetDouble())]);
-        Vec3 position = node.TryGetProperty("translation", out JsonElement t) ? Vector(t) : Vec3.Zero;
-        Vec3 scale = node.TryGetProperty("scale", out JsonElement s) ? Vector(s) : new Vec3(1, 1, 1);
+            return Decompose([.. matrix.EnumerateArray().Select(v => v.ReadHandNumber($"{where}: matrix"))]);
+        Vec3 position = node.TryGetProperty("translation", out JsonElement t) ? Vector(t, $"{where}: translation") : Vec3.Zero;
+        Vec3 scale = node.TryGetProperty("scale", out JsonElement s) ? Vector(s, $"{where}: scale") : new Vec3(1, 1, 1);
         Quat rotation = Quat.Identity;
         if (node.TryGetProperty("rotation", out JsonElement r))
         {
-            double[] q = [.. r.EnumerateArray().Select(v => v.GetDouble())];
+            double[] q = [.. r.EnumerateArray().Select(v => v.ReadHandNumber($"{where}: rotation"))];
             rotation = new Quat(q[0], q[1], q[2], q[3]);
         }
         return (position, rotation, scale);
@@ -247,9 +244,9 @@ public static class GltfSkinnedAvatar
         return (new Vec3(columnMajor[12], columnMajor[13], columnMajor[14]), rotation.Normalized, scale);
     }
 
-    private static Vec3 Vector(JsonElement values)
+    private static Vec3 Vector(JsonElement values, string where)
     {
-        double[] v = [.. values.EnumerateArray().Select(e => e.GetDouble())];
+        double[] v = [.. values.EnumerateArray().Select(e => e.ReadHandNumber(where))];
         return new Vec3(v[0], v[1], v[2]);
     }
 

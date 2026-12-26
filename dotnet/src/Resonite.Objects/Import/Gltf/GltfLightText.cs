@@ -67,8 +67,9 @@ public static class GltfLightText
     public static float NormalizingScale(IReadOnlyList<JsonElement> lights)
     {
         float brightest = 0f;
-        foreach (JsonElement light in lights)
-            brightest = Math.Max(brightest, light.TryGetProperty("intensity", out JsonElement intensityElement) ? intensityElement.GetSingle() : 1f);
+        foreach (var (light, index) in lights.Select((light, index) => (light, index)))
+            brightest = Math.Max(brightest, light.TryGetProperty("intensity", out JsonElement intensityElement)
+                ? intensityElement.ReadSingle($"light {GltfPackageWriter.Label(light, "light", index)}: intensity") : 1f);
         return brightest > 1f ? 1f / brightest : 1f;
     }
 
@@ -83,8 +84,8 @@ public static class GltfLightText
             return null;
         }
 
-        float[] color = light.TryGetProperty("color", out JsonElement colorElement) ? [.. colorElement.EnumerateArray().Select(channel => channel.GetSingle())] : [1, 1, 1];
-        float authored = light.TryGetProperty("intensity", out JsonElement intensityElement) ? intensityElement.GetSingle() : 1f;
+        float[] color = light.TryGetProperty("color", out JsonElement colorElement) ? [.. colorElement.EnumerateArray().Select(channel => channel.ReadSingle($"light {label}: color"))] : [1, 1, 1];
+        float authored = light.TryGetProperty("intensity", out JsonElement intensityElement) ? intensityElement.ReadSingle($"light {label}: intensity") : 1f;
         float intensity = authored * intensityScale;
         if (intensity == 0 && authored != 0)
         {
@@ -105,7 +106,7 @@ public static class GltfLightText
         {
             if (light.TryGetProperty("range", out JsonElement rangeElement))
             {
-                float range = rangeElement.GetSingle();
+                float range = rangeElement.ReadSingle($"light {label}: range");
                 if (!(range > 0))
                 {
                     refusals.Add($"light {label} has range {Float(range)}; KHR_lights_punctual requires one above 0");

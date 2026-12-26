@@ -884,7 +884,7 @@ public static class UixWriter
             bool whole = value == Math.Truncate(value);
             return valueType switch
             {
-                "float" => float.IsFinite((float)value) && ((float)value != 0 || value == 0) ? Float((float)value) : throw Refused(),
+                "float" => float.IsFinite((float)value) ? Float((float)value) : throw Refused(),
                 "double" => RcodeText.Double(value) ?? throw Refused(),
                 "int" => whole && value is >= int.MinValue and <= int.MaxValue ? ((int)value).ToString(CultureInfo.InvariantCulture) : throw Refused(),
                 _ => whole && Math.Abs(value) <= LargestExactInteger ? ((long)value).ToString(CultureInfo.InvariantCulture) : throw Refused(),

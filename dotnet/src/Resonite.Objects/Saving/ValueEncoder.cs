@@ -128,7 +128,7 @@ public static partial class ValueEncoder
     {
         double number = Double(literal);
         float narrowed = (float)number;
-        return float.IsFinite(narrowed) && (narrowed != 0 || number == 0) ? narrowed
+        return float.IsFinite(narrowed) ? narrowed
             : throw new ObjectSaveException(string.Create(CultureInfo.InvariantCulture, $"{number} does not fit a float, which would save it as {narrowed}"));
     }
 
