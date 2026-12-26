@@ -4,12 +4,16 @@ namespace Resonite.Objects.Import.Gltf;
 
 internal static class GltfNumbers
 {
+    // Exporters write double.MaxValue as the bounds of infinite data, and nothing reads them.
+    private static bool IsNeverRead(string path, string name) =>
+        name == "extras" || (name is "min" or "max" && path.StartsWith("accessors[", StringComparison.Ordinal));
+
     public static IEnumerable<string> Unfit(JsonElement element, string path = "")
     {
         switch (element.ValueKind)
         {
             case JsonValueKind.Object:
-                foreach (JsonProperty property in element.EnumerateObject().Where(property => property.Name != "extras"))
+                foreach (JsonProperty property in element.EnumerateObject().Where(property => !IsNeverRead(path, property.Name)))
                     foreach (string found in Unfit(property.Value, path.Length == 0 ? property.Name : $"{path}.{property.Name}"))
                         yield return found;
                 break;

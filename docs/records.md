@@ -13,4 +13,4 @@ A number is saved as written, or the write is refused naming where it was writte
 - `long` and `ulong` are saved exactly. A `ulong` is saved as the `long` with the same bits, which the engine casts back.
 - A `float` rounds to the nearest float. A number beyond its range, or a non-zero one that would round to zero, is refused, as is a number too large for a `double`. Negative zero keeps its sign.
 - `decimal` values are not saved.
-- A glTF file's numbers are held to the float range and refused by their JSON path. `extras` is not read.
+- A glTF file's numbers are held to the float range and refused by their JSON path. `extras` and accessor `min` and `max` are not read.

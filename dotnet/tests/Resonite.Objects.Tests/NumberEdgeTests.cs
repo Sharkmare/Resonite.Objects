@@ -144,6 +144,7 @@ public class NumberEdgeTests
     [InlineData("nodes", "scale", "[1, 1e-50, 1]", "nodes[0].scale[1] is 1e-50")]
     [InlineData("materials", "emissiveFactor", "[1e400, 0, 0]", "materials[0].emissiveFactor[0] is 1e400")]
     [InlineData("nodes", "extras", """{ "id": 1e400 }""", "")]
+    [InlineData("accessors", "max", "[1.7976931348623157e308, 0, 0]", "")]
     public void A_gltf_number_is_read_or_refused_by_path(string list, string member, string value, string expected)
     {
         string path = GltfFixtures.Variant("clean_triangle", file =>
