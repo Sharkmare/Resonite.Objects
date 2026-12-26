@@ -1,3 +1,4 @@
+using Resonite.Assets.Values;
 using System.Diagnostics;
 
 namespace Resonite.Objects.Hands;
@@ -37,7 +38,7 @@ public sealed record FingerCurlFit(
     // Non-thumb fingers crossing the palm even when flat, where the regions break the measure's premise.
     IReadOnlyList<string> ControlFailures,
     // The local rotation each driven bone takes at the limits, by bone name, in the engine's space.
-    IReadOnlyDictionary<string, Quat> LimitPose,
+    IReadOnlyDictionary<string, DoubleQ> LimitPose,
     TimeSpan Elapsed);
 
 /// <summary>Fits each finger's curl to an avatar's skin so the hand closes without clipping.</summary>
@@ -59,27 +60,27 @@ public sealed class FingerCurlFitter
     public IReadOnlyList<HandRegions> Regions => [.. hands.Select(h => h.Regions)];
 
     /// <summary>The skinned mesh with every finger at its lerp from the preset toward the flat hand.</summary>
-    public Vec3[] Posed(FingerPresetName preset, Func<HandSide, Finger, double> lerp) => PosedWithBones(preset, lerp).Positions;
+    public Double3[] Posed(FingerPresetName preset, Func<HandSide, Finger, double> lerp) => PosedWithBones(preset, lerp).Positions;
 
-    public (Vec3[] Positions, Mat4[] BoneWorld) PosedWithBones(FingerPresetName preset, Func<HandSide, Finger, double> lerp)
+    public (Double3[] Positions, Double4x4[] BoneWorld) PosedWithBones(FingerPresetName preset, Func<HandSide, Finger, double> lerp)
     {
-        Mat4[] world = skeleton.WorldMatrices(LocalPose(preset, lerp));
+        Double4x4[] world = skeleton.WorldMatrices(LocalPose(preset, lerp));
         return (mesh.Pose(world), world);
     }
 
-    public Dictionary<int, Quat> LocalPose(FingerPresetName preset, Func<HandSide, Finger, double> lerp)
+    public Dictionary<int, DoubleQ> LocalPose(FingerPresetName preset, Func<HandSide, Finger, double> lerp)
     {
-        var local = new Dictionary<int, Quat>();
+        var local = new Dictionary<int, DoubleQ>();
         foreach ((HandRig rig, HandPoserModel poser, _) in hands)
         {
             FingerPose pose = FingerPose.Lerp(FingerPosePresets.Get(preset, rig.Side), FingerPosePresets.FlatHand(rig.Side), finger => lerp(rig.Side, finger));
-            foreach ((int bone, Quat rotation) in poser.Drive(pose))
+            foreach ((int bone, DoubleQ rotation) in poser.Drive(pose))
                 local[bone] = rotation;
         }
         return local;
     }
 
-    public Dictionary<HandSide, Dictionary<Finger, FingerContact>> Measure(Vec3[] posed) =>
+    public Dictionary<HandSide, Dictionary<Finger, FingerContact>> Measure(Double3[] posed) =>
         hands.ToDictionary(h => h.Rig.Side, h => FingerContacts.Measure(h.Regions, posed, mesh.Triangles));
 
     public FingerCurlFit Fit(FingerCurlOptions options)

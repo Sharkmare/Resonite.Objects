@@ -13,11 +13,11 @@ public sealed class SkinnedMesh
 {
     public const int InfluencesPerVertex = 4;
 
-    private readonly Mat4[] bindPoses;
+    private readonly Double4x4[] bindPoses;
     private readonly int[] skinBones;
 
     /// <summary>influences holds InfluencesPerVertex entries per vertex, each Bone an index into skinBones.</summary>
-    public SkinnedMesh(Vec3[] restPositions, int[] triangles, BoneInfluence[] influences, int[] skinBones, Mat4[] bindPoses)
+    public SkinnedMesh(Double3[] restPositions, int[] triangles, BoneInfluence[] influences, int[] skinBones, Double4x4[] bindPoses)
     {
         if (triangles.Length % 3 != 0)
             throw new ArgumentException($"{triangles.Length} triangle indices is not a whole number of triangles.");
@@ -49,7 +49,7 @@ public sealed class SkinnedMesh
         }
     }
 
-    public Vec3[] RestPositions { get; }
+    public Double3[] RestPositions { get; }
     public int[] Triangles { get; }
     public BoneInfluence[] Influences { get; }
     public int TriangleCount => Triangles.Length / 3;
@@ -58,15 +58,15 @@ public sealed class SkinnedMesh
     /// <summary>The bone with each vertex's largest weight (the first of equal ones), or -1 when unweighted.</summary>
     public int[] DominantBone { get; }
 
-    public Vec3[] Pose(Mat4[] boneWorld)
+    public Double3[] Pose(Double4x4[] boneWorld)
     {
-        var skinning = new Mat4[skinBones.Length];
+        var skinning = new Double4x4[skinBones.Length];
         for (int bone = 0; bone < skinBones.Length; bone++)
             skinning[bone] = boneWorld[skinBones[bone]] * bindPoses[bone];
-        var posed = new Vec3[RestPositions.Length];
+        var posed = new Double3[RestPositions.Length];
         Parallel.For(0, RestPositions.Length, vertex =>
         {
-            Vec3 rest = RestPositions[vertex], sum = Vec3.Zero;
+            Double3 rest = RestPositions[vertex], sum = Double3.Zero;
             double total = 0;
             for (int slot = 0; slot < InfluencesPerVertex; slot++)
             {
@@ -125,7 +125,7 @@ public static class GltfSkinnedAvatar
         double[] weights = BlendShapeWeights(file, node, mesh, converted, blendShapeWeights);
         var skinned = new SkinnedMesh(
             WithBlendShapes(converted, weights), triangles, influences, joints,
-            [.. converted.Bones.Select(bone => Mat4.From(bone.BindPose))]);
+            [.. converted.Bones.Select(bone => Double4x4.From(bone.BindPose))]);
         var warnings = conversion.Losses.Select(loss => $"mesh conversion: {loss}").Concat(conversion.Warnings).ToList();
         var applied = Enumerable.Range(0, weights.Length).Where(shape => weights[shape] != 0)
             .ToDictionary(shape => converted.BlendShapes[shape].Name, shape => weights[shape]);
@@ -152,9 +152,9 @@ public static class GltfSkinnedAvatar
         return weights;
     }
 
-    private static Vec3[] WithBlendShapes(Mesh converted, double[] weights)
+    private static Double3[] WithBlendShapes(Mesh converted, double[] weights)
     {
-        Vec3[] positions = [.. converted.Positions.Select(Vec3.From)];
+        Double3[] positions = [.. converted.Positions.Select(Double3.From)];
         for (int shape = 0; shape < weights.Length; shape++)
         {
             if (weights[shape] == 0)
@@ -167,7 +167,7 @@ public static class GltfSkinnedAvatar
             Float3[] deltas = frame.DensePositions(positions.Length);
             double scale = weights[shape] / frame.Weight;
             for (int vertex = 0; vertex < positions.Length; vertex++)
-                positions[vertex] += Vec3.From(deltas[vertex]) * scale;
+                positions[vertex] += Double3.From(deltas[vertex]) * scale;
         }
         return positions;
     }
@@ -187,67 +187,67 @@ public static class GltfSkinnedAvatar
         for (int node = 0; node < count; node++)
         {
             JsonElement element = file.Item("nodes", node);
-            (Vec3 position, Quat rotation, Vec3 scale) = LocalTransform(element, $"nodes[{node}]");
+            (Double3 position, DoubleQ rotation, Double3 scale) = LocalTransform(element, $"nodes[{node}]");
             string name = NameOf(element) is { Length: > 0 } named ? named : $"nodes[{node}]";
             bones.Add(new SkeletonBone(name, parent[node],
-                new Vec3(-position.X, position.Y, position.Z), new Quat(rotation.X, -rotation.Y, -rotation.Z, rotation.W), scale));
+                new Double3(-position.X, position.Y, position.Z), new DoubleQ(rotation.X, -rotation.Y, -rotation.Z, rotation.W), scale));
         }
         return new Skeleton(bones);
     }
 
-    private static (Vec3, Quat, Vec3) LocalTransform(JsonElement node, string where)
+    private static (Double3, DoubleQ, Double3) LocalTransform(JsonElement node, string where)
     {
         if (node.TryGetProperty("matrix", out JsonElement matrix))
             return Decompose([.. matrix.EnumerateArray().Select(v => v.ReadHandNumber($"{where}: matrix"))]);
-        Vec3 position = node.TryGetProperty("translation", out JsonElement t) ? Vector(t, $"{where}: translation") : Vec3.Zero;
-        Vec3 scale = node.TryGetProperty("scale", out JsonElement s) ? Vector(s, $"{where}: scale") : new Vec3(1, 1, 1);
-        Quat rotation = Quat.Identity;
+        Double3 position = node.TryGetProperty("translation", out JsonElement t) ? Vector(t, $"{where}: translation") : Double3.Zero;
+        Double3 scale = node.TryGetProperty("scale", out JsonElement s) ? Vector(s, $"{where}: scale") : new Double3(1, 1, 1);
+        DoubleQ rotation = DoubleQ.Identity;
         if (node.TryGetProperty("rotation", out JsonElement r))
         {
             double[] q = [.. r.EnumerateArray().Select(v => v.ReadHandNumber($"{where}: rotation"))];
-            rotation = new Quat(q[0], q[1], q[2], q[3]);
+            rotation = new DoubleQ(q[0], q[1], q[2], q[3]);
         }
         return (position, rotation, scale);
     }
 
     // A column-major TRS matrix back into its parts, refusing shear or a reflection that has none.
-    private static (Vec3, Quat, Vec3) Decompose(double[] columnMajor)
+    private static (Double3, DoubleQ, Double3) Decompose(double[] columnMajor)
     {
-        Vec3 Column(int column) => new(columnMajor[column * 4], columnMajor[column * 4 + 1], columnMajor[column * 4 + 2]);
-        Vec3 x = Column(0), y = Column(1), z = Column(2);
-        var scale = new Vec3(x.Magnitude, y.Magnitude, z.Magnitude);
-        Vec3 ax = x * (1 / scale.X), ay = y * (1 / scale.Y), az = z * (1 / scale.Z);
-        if (Math.Abs(Vec3.Dot(ax, ay)) > 1e-4 || Math.Abs(Vec3.Dot(ax, az)) > 1e-4 || Math.Abs(Vec3.Dot(ay, az)) > 1e-4 || Vec3.Dot(Vec3.Cross(ax, ay), az) < 0)
+        Double3 Column(int column) => new(columnMajor[column * 4], columnMajor[column * 4 + 1], columnMajor[column * 4 + 2]);
+        Double3 x = Column(0), y = Column(1), z = Column(2);
+        var scale = new Double3(x.Magnitude(), y.Magnitude(), z.Magnitude());
+        Double3 ax = x * (1 / scale.X), ay = y * (1 / scale.Y), az = z * (1 / scale.Z);
+        if (Math.Abs(Double3.Dot(ax, ay)) > 1e-4 || Math.Abs(Double3.Dot(ax, az)) > 1e-4 || Math.Abs(Double3.Dot(ay, az)) > 1e-4 || Double3.Dot(Double3.Cross(ax, ay), az) < 0)
             throw new InvalidDataException("A node matrix with shear or a reflection cannot be a slot transform.");
         double trace = ax.X + ay.Y + az.Z;
-        Quat rotation;
+        DoubleQ rotation;
         if (trace > 0)
         {
             double s = Math.Sqrt(trace + 1) * 2;
-            rotation = new Quat((ay.Z - az.Y) / s, (az.X - ax.Z) / s, (ax.Y - ay.X) / s, s / 4);
+            rotation = new DoubleQ((ay.Z - az.Y) / s, (az.X - ax.Z) / s, (ax.Y - ay.X) / s, s / 4);
         }
         else if (ax.X > ay.Y && ax.X > az.Z)
         {
             double s = Math.Sqrt(1 + ax.X - ay.Y - az.Z) * 2;
-            rotation = new Quat(s / 4, (ay.X + ax.Y) / s, (az.X + ax.Z) / s, (ay.Z - az.Y) / s);
+            rotation = new DoubleQ(s / 4, (ay.X + ax.Y) / s, (az.X + ax.Z) / s, (ay.Z - az.Y) / s);
         }
         else if (ay.Y > az.Z)
         {
             double s = Math.Sqrt(1 + ay.Y - ax.X - az.Z) * 2;
-            rotation = new Quat((ay.X + ax.Y) / s, s / 4, (az.Y + ay.Z) / s, (az.X - ax.Z) / s);
+            rotation = new DoubleQ((ay.X + ax.Y) / s, s / 4, (az.Y + ay.Z) / s, (az.X - ax.Z) / s);
         }
         else
         {
             double s = Math.Sqrt(1 + az.Z - ax.X - ay.Y) * 2;
-            rotation = new Quat((az.X + ax.Z) / s, (az.Y + ay.Z) / s, s / 4, (ax.Y - ay.X) / s);
+            rotation = new DoubleQ((az.X + ax.Z) / s, (az.Y + ay.Z) / s, s / 4, (ax.Y - ay.X) / s);
         }
-        return (new Vec3(columnMajor[12], columnMajor[13], columnMajor[14]), rotation.Normalized, scale);
+        return (new Double3(columnMajor[12], columnMajor[13], columnMajor[14]), rotation.Normalized(), scale);
     }
 
-    private static Vec3 Vector(JsonElement values, string where)
+    private static Double3 Vector(JsonElement values, string where)
     {
         double[] v = [.. values.EnumerateArray().Select(e => e.ReadHandNumber(where))];
-        return new Vec3(v[0], v[1], v[2]);
+        return new Double3(v[0], v[1], v[2]);
     }
 
     private static string? NameOf(JsonElement element) =>

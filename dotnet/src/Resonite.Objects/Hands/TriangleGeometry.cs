@@ -1,23 +1,25 @@
+using Resonite.Assets.Values;
+
 namespace Resonite.Objects.Hands;
 
 /// <summary>Exact triangle tests on posed vertex positions.</summary>
 public static class TriangleGeometry
 {
     /// <summary>Moller's crossing test, where coplanar or touching pairs miss as in Blender's isect_tri_tri_v3.</summary>
-    public static bool Intersect(Vec3 a0, Vec3 a1, Vec3 a2, Vec3 b0, Vec3 b1, Vec3 b2)
+    public static bool Intersect(Double3 a0, Double3 a1, Double3 a2, Double3 b0, Double3 b1, Double3 b2)
     {
-        Vec3 normalB = Vec3.Cross(b1 - b0, b2 - b0);
-        double offsetB = -Vec3.Dot(normalB, b0);
-        double da0 = Vec3.Dot(normalB, a0) + offsetB, da1 = Vec3.Dot(normalB, a1) + offsetB, da2 = Vec3.Dot(normalB, a2) + offsetB;
+        Double3 normalB = Double3.Cross(b1 - b0, b2 - b0);
+        double offsetB = -Double3.Dot(normalB, b0);
+        double da0 = Double3.Dot(normalB, a0) + offsetB, da1 = Double3.Dot(normalB, a1) + offsetB, da2 = Double3.Dot(normalB, a2) + offsetB;
         if (SameSide(da0, da1, da2))
             return false;
-        Vec3 normalA = Vec3.Cross(a1 - a0, a2 - a0);
-        double offsetA = -Vec3.Dot(normalA, a0);
-        double db0 = Vec3.Dot(normalA, b0) + offsetA, db1 = Vec3.Dot(normalA, b1) + offsetA, db2 = Vec3.Dot(normalA, b2) + offsetA;
+        Double3 normalA = Double3.Cross(a1 - a0, a2 - a0);
+        double offsetA = -Double3.Dot(normalA, a0);
+        double db0 = Double3.Dot(normalA, b0) + offsetA, db1 = Double3.Dot(normalA, b1) + offsetA, db2 = Double3.Dot(normalA, b2) + offsetA;
         if (SameSide(db0, db1, db2))
             return false;
-        Vec3 direction = Vec3.Cross(normalA, normalB);
-        if (direction.SqrMagnitude <= 1e-30 * normalA.SqrMagnitude * normalB.SqrMagnitude)
+        Double3 direction = Double3.Cross(normalA, normalB);
+        if (direction.SqrMagnitude() <= 1e-30 * normalA.SqrMagnitude() * normalB.SqrMagnitude())
             return false;
         int axis = Math.Abs(direction.X) >= Math.Abs(direction.Y)
             ? (Math.Abs(direction.X) >= Math.Abs(direction.Z) ? 0 : 2)
@@ -56,21 +58,21 @@ public static class TriangleGeometry
     }
 
     /// <summary>Closest point on a triangle (Ericson, Real-Time Collision Detection 5.1.5).</summary>
-    public static Vec3 ClosestPoint(Vec3 p, Vec3 a, Vec3 b, Vec3 c)
+    public static Double3 ClosestPoint(Double3 p, Double3 a, Double3 b, Double3 c)
     {
-        Vec3 ab = b - a, ac = c - a, ap = p - a;
-        double d1 = Vec3.Dot(ab, ap), d2 = Vec3.Dot(ac, ap);
+        Double3 ab = b - a, ac = c - a, ap = p - a;
+        double d1 = Double3.Dot(ab, ap), d2 = Double3.Dot(ac, ap);
         if (d1 <= 0 && d2 <= 0)
             return a;
-        Vec3 bp = p - b;
-        double d3 = Vec3.Dot(ab, bp), d4 = Vec3.Dot(ac, bp);
+        Double3 bp = p - b;
+        double d3 = Double3.Dot(ab, bp), d4 = Double3.Dot(ac, bp);
         if (d3 >= 0 && d4 <= d3)
             return b;
         double vc = d1 * d4 - d3 * d2;
         if (vc <= 0 && d1 >= 0 && d3 <= 0)
             return a + ab * (d1 / (d1 - d3));
-        Vec3 cp = p - c;
-        double d5 = Vec3.Dot(ab, cp), d6 = Vec3.Dot(ac, cp);
+        Double3 cp = p - c;
+        double d5 = Double3.Dot(ab, cp), d6 = Double3.Dot(ac, cp);
         if (d6 >= 0 && d5 <= d6)
             return c;
         double vb = d5 * d2 - d1 * d6;
@@ -84,12 +86,12 @@ public static class TriangleGeometry
     }
 
     /// <summary>Signed solid angle at p, summing over a surface to 4 pi times the winding number (Jacobson 2013).</summary>
-    public static double SolidAngle(Vec3 p, Vec3 a, Vec3 b, Vec3 c)
+    public static double SolidAngle(Double3 p, Double3 a, Double3 b, Double3 c)
     {
-        Vec3 ra = a - p, rb = b - p, rc = c - p;
-        double la = ra.Magnitude, lb = rb.Magnitude, lc = rc.Magnitude;
-        double numerator = Vec3.Dot(ra, Vec3.Cross(rb, rc));
-        double denominator = la * lb * lc + Vec3.Dot(ra, rb) * lc + Vec3.Dot(rb, rc) * la + Vec3.Dot(rc, ra) * lb;
+        Double3 ra = a - p, rb = b - p, rc = c - p;
+        double la = ra.Magnitude(), lb = rb.Magnitude(), lc = rc.Magnitude();
+        double numerator = Double3.Dot(ra, Double3.Cross(rb, rc));
+        double denominator = la * lb * lc + Double3.Dot(ra, rb) * lc + Double3.Dot(rb, rc) * la + Double3.Dot(rc, ra) * lb;
         return 2 * Math.Atan2(numerator, denominator);
     }
 }
@@ -99,15 +101,15 @@ public sealed class TriangleTree
 {
     private const int LeafSize = 4;
 
-    private readonly Vec3[] positions;
+    private readonly Double3[] positions;
     private readonly int[] triangles;
     private readonly int[] order;
     private readonly List<Node> nodes = [];
 
-    private readonly record struct Node(Vec3 Min, Vec3 Max, int Start, int Count, int Left, int Right);
+    private readonly record struct Node(Double3 Min, Double3 Max, int Start, int Count, int Left, int Right);
 
     /// <summary>selected lists triangle numbers (index / 3 into triangles).</summary>
-    public TriangleTree(Vec3[] positions, int[] triangles, IReadOnlyList<int> selected)
+    public TriangleTree(Double3[] positions, int[] triangles, IReadOnlyList<int> selected)
     {
         this.positions = positions;
         this.triangles = triangles;
@@ -119,27 +121,27 @@ public sealed class TriangleTree
 
     public IReadOnlyList<int> Triangles { get; }
 
-    public (Vec3 A, Vec3 B, Vec3 C) Corners(int triangle) =>
+    public (Double3 A, Double3 B, Double3 C) Corners(int triangle) =>
         (positions[triangles[triangle * 3]], positions[triangles[triangle * 3 + 1]], positions[triangles[triangle * 3 + 2]]);
 
     private int Build(int start, int count)
     {
-        Vec3 min = new(double.MaxValue, double.MaxValue, double.MaxValue), max = -min;
-        Vec3 centroidMin = min, centroidMax = max;
+        Double3 min = new(double.MaxValue, double.MaxValue, double.MaxValue), max = -min;
+        Double3 centroidMin = min, centroidMax = max;
         for (int i = start; i < start + count; i++)
         {
-            (Vec3 a, Vec3 b, Vec3 c) = Corners(order[i]);
-            min = Vec3.Min(Vec3.Min(min, a), Vec3.Min(b, c));
-            max = Vec3.Max(Vec3.Max(max, a), Vec3.Max(b, c));
-            Vec3 centroid = (a + b + c) * (1.0 / 3);
-            centroidMin = Vec3.Min(centroidMin, centroid);
-            centroidMax = Vec3.Max(centroidMax, centroid);
+            (Double3 a, Double3 b, Double3 c) = Corners(order[i]);
+            min = Double3.Min(Double3.Min(min, a), Double3.Min(b, c));
+            max = Double3.Max(Double3.Max(max, a), Double3.Max(b, c));
+            Double3 centroid = (a + b + c) * (1.0 / 3);
+            centroidMin = Double3.Min(centroidMin, centroid);
+            centroidMax = Double3.Max(centroidMax, centroid);
         }
         int index = nodes.Count;
         nodes.Add(new Node(min, max, start, count, -1, -1));
         if (count <= LeafSize)
             return index;
-        Vec3 extent = centroidMax - centroidMin;
+        Double3 extent = centroidMax - centroidMin;
         int axis = extent.X >= extent.Y ? (extent.X >= extent.Z ? 0 : 2) : (extent.Y >= extent.Z ? 1 : 2);
         Array.Sort(order, start, count, Comparer<int>.Create((p, q) => CentroidOn(p, axis).CompareTo(CentroidOn(q, axis))));
         int half = count / 2;
@@ -151,12 +153,12 @@ public sealed class TriangleTree
 
     private double CentroidOn(int triangle, int axis)
     {
-        (Vec3 a, Vec3 b, Vec3 c) = Corners(triangle);
+        (Double3 a, Double3 b, Double3 c) = Corners(triangle);
         return a[axis] + b[axis] + c[axis];
     }
 
     /// <summary>Every triangle whose box meets the given box.</summary>
-    public void Query(Vec3 min, Vec3 max, List<int> found)
+    public void Query(Double3 min, Double3 max, List<int> found)
     {
         if (nodes.Count == 0)
             return;
@@ -178,7 +180,7 @@ public sealed class TriangleTree
     }
 
     /// <summary>The nearest triangle and its distance, or (-1, infinity) for an empty tree.</summary>
-    public (int Triangle, double Distance) Nearest(Vec3 p)
+    public (int Triangle, double Distance) Nearest(Double3 p)
     {
         int best = -1;
         double bestSquared = double.PositiveInfinity;
@@ -194,8 +196,8 @@ public sealed class TriangleTree
             {
                 for (int i = node.Start; i < node.Start + node.Count; i++)
                 {
-                    (Vec3 a, Vec3 b, Vec3 c) = Corners(order[i]);
-                    double squared = (TriangleGeometry.ClosestPoint(p, a, b, c) - p).SqrMagnitude;
+                    (Double3 a, Double3 b, Double3 c) = Corners(order[i]);
+                    double squared = (TriangleGeometry.ClosestPoint(p, a, b, c) - p).SqrMagnitude();
                     if (squared < bestSquared)
                     {
                         bestSquared = squared;
@@ -212,18 +214,18 @@ public sealed class TriangleTree
         return (best, Math.Sqrt(bestSquared));
     }
 
-    public double WindingNumber(Vec3 p)
+    public double WindingNumber(Double3 p)
     {
         double total = 0;
         foreach (int triangle in Triangles)
         {
-            (Vec3 a, Vec3 b, Vec3 c) = Corners(triangle);
+            (Double3 a, Double3 b, Double3 c) = Corners(triangle);
             total += TriangleGeometry.SolidAngle(p, a, b, c);
         }
         return total / (4 * Math.PI);
     }
 
-    private static double BoxDistanceSquared(Vec3 p, Vec3 min, Vec3 max)
+    private static double BoxDistanceSquared(Double3 p, Double3 min, Double3 max)
     {
         double dx = Math.Max(Math.Max(min.X - p.X, 0), p.X - max.X);
         double dy = Math.Max(Math.Max(min.Y - p.Y, 0), p.Y - max.Y);

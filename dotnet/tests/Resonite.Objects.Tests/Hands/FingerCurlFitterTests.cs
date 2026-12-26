@@ -1,3 +1,4 @@
+using Resonite.Assets.Values;
 using Resonite.Objects.Cli;
 using Resonite.Objects.Hands;
 
@@ -16,8 +17,8 @@ public sealed class FingerCurlFitterTests
 
         for (int joint = 0; joint < FingerJoints.Count; joint++)
         {
-            Assert.True(Quat.AngleBetween(fist.Rotations[joint], atFist.Rotations[joint]) < 1e-4, $"joint {joint} at 0");
-            Assert.True(Quat.AngleBetween(flat.Rotations[joint], atFlat.Rotations[joint]) < 1e-4, $"joint {joint} at 1");
+            Assert.True(DoubleQ.AngleBetween(fist.Rotations[joint], atFist.Rotations[joint]) < 1e-4, $"joint {joint} at 0");
+            Assert.True(DoubleQ.AngleBetween(flat.Rotations[joint], atFlat.Rotations[joint]) < 1e-4, $"joint {joint} at 1");
         }
     }
 
@@ -29,7 +30,7 @@ public sealed class FingerCurlFitterTests
 
         foreach (Segment segment in new[] { Segment.Proximal, Segment.Intermediate, Segment.Distal, Segment.Tip })
         {
-            Quat index = point.Rotation(Finger.Index, segment);
+            DoubleQ index = point.Rotation(Finger.Index, segment);
             foreach (Finger finger in new[] { Finger.Middle, Finger.Ring, Finger.Pinky })
                 Assert.Equal(index, flat.Rotation(finger, segment));
         }
@@ -56,16 +57,16 @@ public sealed class FingerCurlFitterTests
         var hand = new NeutralHand();
         HandRig rig = hand.Rig(HandSide.Right);
         var fitter = new FingerCurlFitter(hand.Skeleton, hand.Mesh, [rig]);
-        Mat4[] fist = hand.Skeleton.WorldMatrices(fitter.LocalPose(FingerPresetName.Fist, (_, _) => 0));
-        Mat4[] flat = hand.Skeleton.WorldMatrices(fitter.LocalPose(FingerPresetName.Fist, (_, _) => 1));
+        Double4x4[] fist = hand.Skeleton.WorldMatrices(fitter.LocalPose(FingerPresetName.Fist, (_, _) => 0));
+        Double4x4[] flat = hand.Skeleton.WorldMatrices(fitter.LocalPose(FingerPresetName.Fist, (_, _) => 1));
 
         foreach (Finger finger in new[] { Finger.Index, Finger.Middle, Finger.Ring, Finger.Pinky })
         {
             int distal = rig.Fingers[finger].Distal!.Value;
             // The flat hand leaves each fingertip in front of the palm, the fist brings it below toward the wrist.
-            Assert.True(flat[distal].Translation.Z > NeutralHand.PalmLength, $"{finger} flat at {flat[distal].Translation}");
-            Assert.True(fist[distal].Translation.Y < -NeutralHand.PalmHalfThickness, $"{finger} fist at {fist[distal].Translation}");
-            Assert.True(fist[distal].Translation.Z < flat[distal].Translation.Z, $"{finger} fist at {fist[distal].Translation}");
+            Assert.True(flat[distal].Translation().Z > NeutralHand.PalmLength, $"{finger} flat at {flat[distal].Translation()}");
+            Assert.True(fist[distal].Translation().Y < -NeutralHand.PalmHalfThickness, $"{finger} fist at {fist[distal].Translation()}");
+            Assert.True(fist[distal].Translation().Z < flat[distal].Translation().Z, $"{finger} fist at {fist[distal].Translation()}");
         }
     }
 
@@ -160,7 +161,7 @@ public sealed class FingerCurlFitterTests
         HandRig rig = hand.Rig(HandSide.Right);
         var bones = hand.Skeleton.Bones.ToList();
         int index = rig.Fingers[Finger.Index].Proximal!.Value;
-        bones[index] = bones[index] with { Position = bones[index].Position - new Vec3(0, 0, 0.075) };
+        bones[index] = bones[index] with { Position = bones[index].Position - new Double3(0, 0, 0.075) };
         var skeleton = new Skeleton(bones);
         var fitter = new FingerCurlFitter(skeleton, MoveSkin(hand.Mesh, hand.Skeleton, skeleton), [rig]);
 
@@ -233,8 +234,8 @@ public sealed class FingerCurlFitterTests
     // Rebinds a rigid skin to moved bones, each vertex keeping its place relative to its own bone.
     private static SkinnedMesh MoveSkin(SkinnedMesh mesh, Skeleton from, Skeleton to)
     {
-        Mat4[] before = from.WorldMatrices(), after = to.WorldMatrices();
-        Vec3[] moved = [.. mesh.RestPositions.Select((position, vertex) =>
+        Double4x4[] before = from.WorldMatrices(), after = to.WorldMatrices();
+        Double3[] moved = [.. mesh.RestPositions.Select((position, vertex) =>
             after[mesh.DominantBone[vertex]].TransformPoint(before[mesh.DominantBone[vertex]].AffineInverse().TransformPoint(position)))];
         return new SkinnedMesh(moved, mesh.Triangles, mesh.Influences,
             [.. Enumerable.Range(0, to.Bones.Count)], [.. after.Select(matrix => matrix.AffineInverse())]);

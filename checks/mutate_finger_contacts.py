@@ -39,8 +39,8 @@ MUTANTS = [
     # Both coplanar refusals break together, since either one alone still refuses the pair.
     Mutant("coplanar counts as crossing", "TriangleGeometry.cs", (
         (" || (d0 == 0 && d1 == 0 && d2 == 0);", ";"),
-        ("if (direction.SqrMagnitude <= 1e-30 * normalA.SqrMagnitude * normalB.SqrMagnitude)\n            return false;",
-         "if (direction.SqrMagnitude <= 1e-30 * normalA.SqrMagnitude * normalB.SqrMagnitude)\n            return true;"),
+        ("if (direction.SqrMagnitude() <= 1e-30 * normalA.SqrMagnitude() * normalB.SqrMagnitude())\n            return false;",
+         "if (direction.SqrMagnitude() <= 1e-30 * normalA.SqrMagnitude() * normalB.SqrMagnitude())\n            return true;"),
     ), "unit"),
     Mutant("inside threshold above one", "FingerContacts.cs", edit(
            "public const double InsideWinding = 0.5;", "public const double InsideWinding = 1.5;"), "unit"),
@@ -60,7 +60,7 @@ MUTANTS = [
            "if (contact.Finger != Finger.Thumb && contact.PalmCrossings > 0)",
            "if (contact.Finger != Finger.Thumb && contact.PalmCrossings > 1000)"), "unit"),
     Mutant("bone rotation not mirrored", "SkinnedMesh.cs", edit(
-           "new Quat(rotation.X, -rotation.Y, -rotation.Z, rotation.W), scale));", "rotation, scale));"), "unit"),
+           "new DoubleQ(rotation.X, -rotation.Y, -rotation.Z, rotation.W), scale));", "rotation, scale));"), "unit"),
     Mutant("blend shape weight ignored", "SkinnedMesh.cs", edit(
            "double scale = weights[shape] / frame.Weight;", "double scale = 1 / frame.Weight;"), "unit"),
     Mutant("named blend shape weight ignored", "SkinnedMesh.cs", edit(
@@ -68,8 +68,8 @@ MUTANTS = [
     Mutant("thumb up axis flipped", "HandPoserModel.cs", edit(
            "isLeft ? localRight : -localRight", "isLeft ? -localRight : localRight"), "engine"),
     Mutant("hand compensation dropped", "HandPoserModel.cs", edit(
-           "Quat handCompensation = Quat.LookRotation(HandForward, HandUp);",
-           "Quat handCompensation = Quat.Identity;"), "engine"),
+           "DoubleQ handCompensation = DoubleQ.LookRotation(HandForward, HandUp);",
+           "DoubleQ handCompensation = DoubleQ.Identity;"), "engine"),
 ]
 
 

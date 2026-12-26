@@ -1,7 +1,9 @@
+using Resonite.Assets.Values;
+
 namespace Resonite.Objects.Hands;
 
 /// <summary>A bone as a slot holds it: a parent and a local position, rotation and scale.</summary>
-public sealed record SkeletonBone(string Name, int Parent, Vec3 Position, Quat Rotation, Vec3 Scale);
+public sealed record SkeletonBone(string Name, int Parent, Double3 Position, DoubleQ Rotation, Double3 Scale);
 
 /// <summary>A bone hierarchy at rest, composing world transforms parent first as Slot.LocalToGlobal does.</summary>
 public sealed class Skeleton
@@ -60,33 +62,33 @@ public sealed class Skeleton
         }
     }
 
-    public Quat LocalRotation(int bone, IReadOnlyDictionary<int, Quat>? pose) =>
-        pose is not null && pose.TryGetValue(bone, out Quat rotation) ? rotation : Bones[bone].Rotation;
+    public DoubleQ LocalRotation(int bone, IReadOnlyDictionary<int, DoubleQ>? pose) =>
+        pose is not null && pose.TryGetValue(bone, out DoubleQ rotation) ? rotation : Bones[bone].Rotation;
 
-    public Mat4[] WorldMatrices(IReadOnlyDictionary<int, Quat>? pose = null)
+    public Double4x4[] WorldMatrices(IReadOnlyDictionary<int, DoubleQ>? pose = null)
     {
-        var world = new Mat4?[Bones.Count];
-        var result = new Mat4[Bones.Count];
+        var world = new Double4x4?[Bones.Count];
+        var result = new Double4x4[Bones.Count];
         for (int bone = 0; bone < Bones.Count; bone++)
             result[bone] = World(bone);
         return result;
 
-        Mat4 World(int bone)
+        Double4x4 World(int bone)
         {
-            if (world[bone] is Mat4 known)
+            if (world[bone] is Double4x4 known)
                 return known;
             SkeletonBone entry = Bones[bone];
-            Mat4 local = Mat4.Trs(entry.Position, LocalRotation(bone, pose), entry.Scale);
-            Mat4 computed = entry.Parent < 0 ? local : World(entry.Parent) * local;
+            Double4x4 local = Double4x4.Trs(entry.Position, LocalRotation(bone, pose), entry.Scale);
+            Double4x4 computed = entry.Parent < 0 ? local : World(entry.Parent) * local;
             world[bone] = computed;
             return computed;
         }
     }
 
     /// <summary>Local rotations multiplied from the root, the engine's matrix while every scale is positive.</summary>
-    public Quat GlobalRotation(int bone, IReadOnlyDictionary<int, Quat>? pose = null)
+    public DoubleQ GlobalRotation(int bone, IReadOnlyDictionary<int, DoubleQ>? pose = null)
     {
-        Quat rotation = Quat.Identity;
+        DoubleQ rotation = DoubleQ.Identity;
         for (int current = bone; current >= 0; current = Bones[current].Parent)
             rotation = LocalRotation(current, pose) * rotation;
         return rotation;

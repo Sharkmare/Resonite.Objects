@@ -1,3 +1,4 @@
+using Resonite.Assets.Values;
 using Resonite.Objects.Hands;
 
 namespace Resonite.Objects.Tests.Hands;
@@ -31,15 +32,15 @@ public sealed class NeutralHand
     private const double ThumbZ = 0.015;
 
     private readonly List<SkeletonBone> bones = [];
-    private readonly List<Vec3> positions = [];
+    private readonly List<Double3> positions = [];
     private readonly List<int> triangles = [];
     private readonly List<BoneInfluence> influences = [];
 
     public NeutralHand(NeutralHandOptions? options = null)
     {
         Options = options ?? new NeutralHandOptions();
-        int root = Bone("Root", -1, new Vec3(0, 0, -(ForearmLength + UpperArmLength)));
-        int upperArm = Bone("Upper Arm", root, Vec3.Zero);
+        int root = Bone("Root", -1, new Double3(0, 0, -(ForearmLength + UpperArmLength)));
+        int upperArm = Bone("Upper Arm", root, Double3.Zero);
         Box(upperArm, -ArmHalfWidth, ArmHalfWidth, -PalmHalfThickness, PalmHalfThickness, Gap, UpperArmLength - Gap);
         var rigs = new List<HandRig>();
         foreach (HandSide side in Options.Sides)
@@ -47,7 +48,7 @@ public sealed class NeutralHand
         if (Options.TwistRest)
             TwistRestFrames();
         Skeleton = new Skeleton(bones);
-        Mat4[] world = Skeleton.WorldMatrices();
+        Double4x4[] world = Skeleton.WorldMatrices();
         Mesh = new SkinnedMesh([.. positions], [.. triangles], [.. influences],
             [.. Enumerable.Range(0, bones.Count)], [.. world.Select(matrix => matrix.AffineInverse())]);
         Rigs = rigs;
@@ -62,16 +63,16 @@ public sealed class NeutralHand
 
     private void TwistRestFrames()
     {
-        var worldPosition = new Vec3[bones.Count];
-        var worldRotation = new Quat[bones.Count];
+        var worldPosition = new Double3[bones.Count];
+        var worldRotation = new DoubleQ[bones.Count];
         for (int bone = 0; bone < bones.Count; bone++)
         {
             int parent = bones[bone].Parent;
-            worldPosition[bone] = (parent < 0 ? Vec3.Zero : worldPosition[parent]) + bones[bone].Position;
+            worldPosition[bone] = (parent < 0 ? Double3.Zero : worldPosition[parent]) + bones[bone].Position;
             // A fixed, uneven turn per bone, so no two neighbours share a frame.
-            Quat twist = Quat.AxisAngleRadians(new Vec3(1 + bone % 3, 2 - bone % 2, 0.5 + bone % 5).Normalized, 0.3 + 0.37 * bone);
+            DoubleQ twist = DoubleQ.AxisAngleRadians(new Double3(1 + bone % 3, 2 - bone % 2, 0.5 + bone % 5).Normalized(), 0.3 + 0.37 * bone);
             worldRotation[bone] = parent < 0 ? twist : worldRotation[parent] * twist;
-            Vec3 local = parent < 0 ? worldPosition[bone] : worldRotation[parent].Inverted * (worldPosition[bone] - worldPosition[parent]);
+            Double3 local = parent < 0 ? worldPosition[bone] : worldRotation[parent].Inverted() * (worldPosition[bone] - worldPosition[parent]);
             bones[bone] = bones[bone] with { Position = local, Rotation = twist };
         }
     }
@@ -81,29 +82,29 @@ public sealed class NeutralHand
         double mirror = side == HandSide.Right ? 1 : -1;
         string prefix = side + " ";
         // Each side's arm and hand sit beside the shared upper arm, far enough apart that hands never meet.
-        int forearm = Bone(prefix + "Forearm", upperArm, new Vec3(mirror * 0.2, 0, UpperArmLength));
+        int forearm = Bone(prefix + "Forearm", upperArm, new Double3(mirror * 0.2, 0, UpperArmLength));
         Box(forearm, -ArmHalfWidth, ArmHalfWidth, -PalmHalfThickness, PalmHalfThickness, Gap, ForearmLength - Gap);
-        int hand = Bone(prefix + "Hand", forearm, new Vec3(0, 0, ForearmLength));
+        int hand = Bone(prefix + "Hand", forearm, new Double3(0, 0, ForearmLength));
         Box(hand, -PalmHalfWidth, PalmHalfWidth, -PalmHalfThickness, PalmHalfThickness, Gap, PalmLength);
 
         var chains = new Dictionary<Finger, FingerChain>();
         foreach ((Finger finger, double x) in Fingers)
         {
-            int proximal = Segment(prefix + finger + " Proximal", hand, new Vec3(mirror * x, 0, PalmLength), Options.ProximalLength);
-            int intermediate = Segment(prefix + finger + " Intermediate", proximal, new Vec3(0, 0, Options.ProximalLength), Options.IntermediateLength);
-            int distal = Segment(prefix + finger + " Distal", intermediate, new Vec3(0, 0, Options.IntermediateLength), Options.DistalLength);
-            Bone(prefix + finger + " End", distal, new Vec3(0, 0, Options.DistalLength));
+            int proximal = Segment(prefix + finger + " Proximal", hand, new Double3(mirror * x, 0, PalmLength), Options.ProximalLength);
+            int intermediate = Segment(prefix + finger + " Intermediate", proximal, new Double3(0, 0, Options.ProximalLength), Options.IntermediateLength);
+            int distal = Segment(prefix + finger + " Distal", intermediate, new Double3(0, 0, Options.IntermediateLength), Options.DistalLength);
+            Bone(prefix + finger + " End", distal, new Double3(0, 0, Options.DistalLength));
             chains[finger] = new FingerChain(null, proximal, intermediate, distal);
         }
-        int thumbMetacarpal = Segment(prefix + "Thumb Metacarpal", hand, new Vec3(mirror * ThumbX, ThumbY, ThumbZ), 0.03);
-        int thumbProximal = Segment(prefix + "Thumb Proximal", thumbMetacarpal, new Vec3(0, 0, 0.03), 0.03);
-        int thumbDistal = Segment(prefix + "Thumb Distal", thumbProximal, new Vec3(0, 0, 0.03), TipLength + 0.005);
-        Bone(prefix + "Thumb End", thumbDistal, new Vec3(0, 0, TipLength + 0.005));
+        int thumbMetacarpal = Segment(prefix + "Thumb Metacarpal", hand, new Double3(mirror * ThumbX, ThumbY, ThumbZ), 0.03);
+        int thumbProximal = Segment(prefix + "Thumb Proximal", thumbMetacarpal, new Double3(0, 0, 0.03), 0.03);
+        int thumbDistal = Segment(prefix + "Thumb Distal", thumbProximal, new Double3(0, 0, 0.03), TipLength + 0.005);
+        Bone(prefix + "Thumb End", thumbDistal, new Double3(0, 0, TipLength + 0.005));
         chains[Finger.Thumb] = new FingerChain(thumbMetacarpal, thumbProximal, null, thumbDistal);
         return new HandRig(side, hand, chains);
     }
 
-    private int Segment(string name, int parent, Vec3 position, double length)
+    private int Segment(string name, int parent, Double3 position, double length)
     {
         int bone = Bone(name, parent, position);
         double half = Options.FingerHalfWidth;
@@ -111,22 +112,22 @@ public sealed class NeutralHand
         return bone;
     }
 
-    private int Bone(string name, int parent, Vec3 position)
+    private int Bone(string name, int parent, Double3 position)
     {
-        bones.Add(new SkeletonBone(name, parent, position, Quat.Identity, new Vec3(1, 1, 1)));
+        bones.Add(new SkeletonBone(name, parent, position, DoubleQ.Identity, new Double3(1, 1, 1)));
         return bones.Count - 1;
     }
 
     // Built before TwistRestFrames, while every frame is on the world axes.
     private void Box(int bone, double x0, double x1, double y0, double y1, double z0, double z1)
     {
-        Vec3 origin = Vec3.Zero;
+        Double3 origin = Double3.Zero;
         for (int current = bone; current >= 0; current = bones[current].Parent)
             origin += bones[current].Position;
         int start = positions.Count;
         for (int corner = 0; corner < 8; corner++)
         {
-            positions.Add(origin + new Vec3((corner & 1) == 0 ? x0 : x1, (corner & 2) == 0 ? y0 : y1, (corner & 4) == 0 ? z0 : z1));
+            positions.Add(origin + new Double3((corner & 1) == 0 ? x0 : x1, (corner & 2) == 0 ? y0 : y1, (corner & 4) == 0 ? z0 : z1));
             influences.Add(new BoneInfluence(bone, 1));
             for (int unused = 1; unused < SkinnedMesh.InfluencesPerVertex; unused++)
                 influences.Add(new BoneInfluence(0, 0));

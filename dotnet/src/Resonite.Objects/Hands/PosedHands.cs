@@ -1,3 +1,4 @@
+using Resonite.Assets.Values;
 using System.Text.Json;
 
 namespace Resonite.Objects.Hands;
@@ -5,7 +6,7 @@ namespace Resonite.Objects.Hands;
 /// <summary>Posed hands as an .npz archive, so Blender measures the same posed vertices (docs/hands.md).</summary>
 public sealed record PosedHands(
     double[] Steps,
-    Vec3[][] Positions,
+    Double3[][] Positions,
     int[] Triangles,
     int[] Region,
     IReadOnlyList<(HandSide Side, string Part)> Regions,
@@ -13,7 +14,7 @@ public sealed record PosedHands(
     int[]? Measured = null,
     int[]? Arm = null,
     IReadOnlyList<HandSide>? ArmSides = null,
-    Mat4[][]? HandFrames = null)
+    Double4x4[][]? HandFrames = null)
 {
     public static PosedHands FromFitter(FingerCurlFitter fitter, SkinnedMesh mesh, FingerPresetName preset, IReadOnlyList<double> steps)
     {
@@ -46,7 +47,7 @@ public sealed record PosedHands(
                 arm[v] = sideIndex;
         }
         var posed = steps.Select(t => fitter.PosedWithBones(preset, (_, _) => t)).ToList();
-        Mat4[][] frames = [.. posed.Select(step => fitter.Regions.Select(hand => step.BoneWorld[hand.Rig.Hand]).ToArray())];
+        Double4x4[][] frames = [.. posed.Select(step => fitter.Regions.Select(hand => step.BoneWorld[hand.Rig.Hand]).ToArray())];
         return new PosedHands([.. steps], [.. posed.Select(step => step.Positions)], mesh.Triangles, region, regions, moving, measured, arm, sides, frames);
     }
 
@@ -102,14 +103,14 @@ public sealed record PosedHands(
         NumpyArray positions = arrays["positions"];
         double[] flat = positions.AsDoubles();
         int stepCount = positions.Shape[0], vertexCount = positions.Shape[1];
-        var posed = new Vec3[stepCount][];
+        var posed = new Double3[stepCount][];
         for (int step = 0; step < stepCount; step++)
         {
-            posed[step] = new Vec3[vertexCount];
+            posed[step] = new Double3[vertexCount];
             for (int v = 0; v < vertexCount; v++)
             {
                 int at = (step * vertexCount + v) * 3;
-                posed[step][v] = new Vec3(flat[at], flat[at + 1], flat[at + 2]);
+                posed[step][v] = new Double3(flat[at], flat[at + 1], flat[at + 2]);
             }
         }
         using JsonDocument regions = JsonDocument.Parse(arrays["regions"].AsString());

@@ -1,3 +1,4 @@
+using Resonite.Assets.Values;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -81,26 +82,11 @@ public static class UixValues
 
     public static string Float(float value) => RcodeText.Float(value) ?? throw new UixSpecException([$"{value} is not a finite number"]);
 
-    // color32.FromHexCode: 3, 4, 6 or 8 hex digits after an optional '#', each short digit doubled.
     public static bool TryHex(string text, out UiColor color)
     {
-        color = default;
-        string digits = text.Trim();
-        if (digits.StartsWith('#'))
-            digits = digits[1..];
-        int width = digits.Length is 3 or 4 ? 1 : digits.Length is 6 or 8 ? 2 : 0;
-        if (width == 0)
-            return false;
-        var channels = new int[4];
-        channels[3] = 255;
-        for (int index = 0; index < digits.Length / width; index++)
-        {
-            if (!int.TryParse(digits.AsSpan(index * width, width), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int channel))
-                return false;
-            channels[index] = width == 1 ? channel * 17 : channel;
-        }
-        color = UiColor.FromBytes(channels[0], channels[1], channels[2], channels[3]);
-        return true;
+        bool parsed = Color32.TryParseHex(text, out Color32 bytes);
+        color = parsed ? UiColor.FromBytes(bytes.R, bytes.G, bytes.B, bytes.A) : default;
+        return parsed;
     }
 
     public static UiColor Color(JsonNode? node, string context) => node?.GetValueKind() switch

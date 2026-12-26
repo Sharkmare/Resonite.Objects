@@ -1,3 +1,4 @@
+using Resonite.Assets.Values;
 using System.Text.Json.Nodes;
 using Resonite.Objects.Cli;
 using Resonite.Objects.Hands;
@@ -21,15 +22,15 @@ public sealed class GltfSkinnedAvatarTests
             foreach (SkeletonBone bone in hand.Skeleton.Bones)
             {
                 SkeletonBone imported = avatar.Skeleton.Bones[avatar.Skeleton.IndexOf(bone.Name)];
-                Assert.True((imported.Position - bone.Position).Magnitude < Micrometre, $"{bone.Name} at {imported.Position}, written {bone.Position}");
-                Assert.True(Quat.AngleBetween(imported.Rotation, bone.Rotation) < 1e-4, $"{bone.Name} turned {imported.Rotation}, written {bone.Rotation}");
+                Assert.True((imported.Position - bone.Position).Magnitude() < Micrometre, $"{bone.Name} at {imported.Position}, written {bone.Position}");
+                Assert.True(DoubleQ.AngleBetween(imported.Rotation, bone.Rotation) < 1e-4, $"{bone.Name} turned {imported.Rotation}, written {bone.Rotation}");
             }
             Assert.Equal(hand.Mesh.VertexCount, avatar.Mesh.VertexCount);
             Assert.Equal(hand.Mesh.Triangles.Length, avatar.Mesh.Triangles.Length);
             Assert.Empty(avatar.BlendShapeWeights);
             // The import may reorder vertices, so each written vertex must land on some imported vertex.
-            foreach (Vec3 written in hand.Mesh.RestPositions)
-                Assert.Contains(avatar.Mesh.RestPositions, imported => (imported - written).Magnitude < Micrometre);
+            foreach (Double3 written in hand.Mesh.RestPositions)
+                Assert.Contains(avatar.Mesh.RestPositions, imported => (imported - written).Magnitude() < Micrometre);
         }
         finally
         {
@@ -43,9 +44,9 @@ public sealed class GltfSkinnedAvatarTests
         var hand = new NeutralHand(ShortFingers);
         HandRig rig = hand.Rig(HandSide.Right);
         // Lowers the palm's skin 1 cm, the whole of every palm vertex.
-        Vec3[] lower = [.. Enumerable.Range(0, hand.Mesh.VertexCount)
-            .Select(vertex => hand.Mesh.DominantBone[vertex] == rig.Hand ? new Vec3(0, -0.01, 0) : Vec3.Zero)];
-        Vec3[] none = new Vec3[hand.Mesh.VertexCount];
+        Double3[] lower = [.. Enumerable.Range(0, hand.Mesh.VertexCount)
+            .Select(vertex => hand.Mesh.DominantBone[vertex] == rig.Hand ? new Double3(0, -0.01, 0) : Double3.Zero)];
+        Double3[] none = new Double3[hand.Mesh.VertexCount];
         string path = NeutralHandGltf.Write(hand, [new("Lower Palm", lower), new("Unused", none)], [0.5, 0]);
         try
         {

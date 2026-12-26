@@ -1,3 +1,4 @@
+using Resonite.Assets.Values;
 using Resonite.Objects.Hands;
 
 namespace Resonite.Objects.Tests.Hands;
@@ -16,7 +17,7 @@ public sealed class FingerContactTests
         var hand = new NeutralHand(UnderPalm);
         HandRig rig = hand.Rig(HandSide.Right);
         var regions = new HandRegions(hand.Skeleton, hand.Mesh, rig);
-        Vec3[] posed = hand.Mesh.Pose(hand.Skeleton.WorldMatrices(FoldMiddleUnderPalm(rig)));
+        Double3[] posed = hand.Mesh.Pose(hand.Skeleton.WorldMatrices(FoldMiddleUnderPalm(rig)));
 
         Dictionary<Finger, FingerContact> contacts = FingerContacts.Measure(regions, posed, hand.Mesh.Triangles);
 
@@ -71,7 +72,7 @@ public sealed class FingerContactTests
     [Fact]
     public void Crossing_triangles_intersect()
     {
-        Vec3 a0 = new(-1, 0, -1), a1 = new(1, 0, -1), a2 = new(0, 0, 1);
+        Double3 a0 = new(-1, 0, -1), a1 = new(1, 0, -1), a2 = new(0, 0, 1);
         Assert.True(TriangleGeometry.Intersect(a0, a1, a2, new(0, -1, 0), new(0, 1, 0), new(0.2, 1, 0.5)));
         Assert.False(TriangleGeometry.Intersect(a0, a1, a2, new(0, 0.1, 0), new(0, 1, 0), new(0.2, 1, 0.5)));
         Assert.False(TriangleGeometry.Intersect(a0, a1, a2, new(5, -1, 0), new(5, 1, 0), new(5.2, 1, 0.5)));
@@ -80,16 +81,16 @@ public sealed class FingerContactTests
     [Fact]
     public void Coplanar_triangles_do_not_cross()
     {
-        Vec3 a0 = new(-1, 0, -1), a1 = new(1, 0, -1), a2 = new(0, 0, 1);
+        Double3 a0 = new(-1, 0, -1), a1 = new(1, 0, -1), a2 = new(0, 0, 1);
         Assert.False(TriangleGeometry.Intersect(a0, a1, a2, new(-0.5, 0, 0), new(0.5, 0, 0), new(0, 0, -2)));
     }
 
     [Fact]
     public void The_closest_point_projects_into_the_face_or_clamps_to_its_edge()
     {
-        Vec3 a = new(0, 0, 0), b = new(1, 0, 0), c = new(0, 1, 0);
-        Assert.Equal(new Vec3(0.25, 0.25, 0), TriangleGeometry.ClosestPoint(new(0.25, 0.25, 3), a, b, c));
-        Assert.Equal(new Vec3(0.5, 0, 0), TriangleGeometry.ClosestPoint(new(0.5, -2, 0), a, b, c));
+        Double3 a = new(0, 0, 0), b = new(1, 0, 0), c = new(0, 1, 0);
+        Assert.Equal(new Double3(0.25, 0.25, 0), TriangleGeometry.ClosestPoint(new(0.25, 0.25, 3), a, b, c));
+        Assert.Equal(new Double3(0.5, 0, 0), TriangleGeometry.ClosestPoint(new(0.5, -2, 0), a, b, c));
         Assert.Equal(b, TriangleGeometry.ClosestPoint(new(4, -1, 0), a, b, c));
     }
 
@@ -98,10 +99,10 @@ public sealed class FingerContactTests
     {
         var hand = new NeutralHand();
         var tree = new TriangleTree(hand.Mesh.RestPositions, hand.Mesh.Triangles, [.. Enumerable.Range(0, hand.Mesh.Triangles.Length / 3)]);
-        Vec3 insidePalm = new(0.2, 0, NeutralHand.PalmLength / 2);
+        Double3 insidePalm = new(0.2, 0, NeutralHand.PalmLength / 2);
         Assert.Equal(1, tree.WindingNumber(insidePalm), 9);
-        Assert.Equal(0, tree.WindingNumber(insidePalm + new Vec3(0, 0.05, 0)), 9);
-        (_, double distance) = tree.Nearest(insidePalm + new Vec3(0, 0.05, 0));
+        Assert.Equal(0, tree.WindingNumber(insidePalm + new Double3(0, 0.05, 0)), 9);
+        (_, double distance) = tree.Nearest(insidePalm + new Double3(0, 0.05, 0));
         Assert.Equal(0.05 - NeutralHand.PalmHalfThickness, distance, 9);
     }
 
@@ -111,26 +112,26 @@ public sealed class FingerContactTests
         var hand = new NeutralHand();
         HandRig rig = hand.Rig(HandSide.Right);
         int proximal = rig.Fingers[Finger.Middle].Proximal!.Value;
-        var pose = new Dictionary<int, Quat> { [proximal] = Quat.AxisAngleRadians(Vec3.Right, Math.PI / 2) };
-        Vec3[] posed = hand.Mesh.Pose(hand.Skeleton.WorldMatrices(pose));
-        Mat4 bone = hand.Skeleton.WorldMatrices(pose)[proximal];
-        Vec3 knuckle = bone.Translation;
+        var pose = new Dictionary<int, DoubleQ> { [proximal] = DoubleQ.AxisAngleRadians(Double3.Right, Math.PI / 2) };
+        Double3[] posed = hand.Mesh.Pose(hand.Skeleton.WorldMatrices(pose));
+        Double4x4 bone = hand.Skeleton.WorldMatrices(pose)[proximal];
+        Double3 knuckle = bone.Translation();
 
         for (int vertex = 0; vertex < posed.Length; vertex++)
         {
             if (hand.Mesh.DominantBone[vertex] != proximal)
                 continue;
-            Vec3 rest = hand.Mesh.RestPositions[vertex] - knuckle;
-            Vec3 expected = knuckle + new Vec3(rest.X, -rest.Z, rest.Y);
-            Assert.True((posed[vertex] - expected).Magnitude < Tolerance, $"vertex {vertex}: {posed[vertex]} against {expected}");
+            Double3 rest = hand.Mesh.RestPositions[vertex] - knuckle;
+            Double3 expected = knuckle + new Double3(rest.X, -rest.Z, rest.Y);
+            Assert.True((posed[vertex] - expected).Magnitude() < Tolerance, $"vertex {vertex}: {posed[vertex]} against {expected}");
         }
     }
 
-    internal static Dictionary<int, Quat> FoldMiddleUnderPalm(HandRig rig)
+    internal static Dictionary<int, DoubleQ> FoldMiddleUnderPalm(HandRig rig)
     {
         FingerChain middle = rig.Fingers[Finger.Middle];
-        Quat quarterDown = Quat.AxisAngleRadians(Vec3.Right, Math.PI / 2);
-        return new Dictionary<int, Quat>
+        DoubleQ quarterDown = DoubleQ.AxisAngleRadians(Double3.Right, Math.PI / 2);
+        return new Dictionary<int, DoubleQ>
         {
             [middle.Proximal!.Value] = quarterDown,
             [middle.Intermediate!.Value] = quarterDown,

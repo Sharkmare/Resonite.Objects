@@ -1,3 +1,5 @@
+using Resonite.Assets.Values;
+
 namespace Resonite.Objects.Hands;
 
 /// <summary>A finger's palm crossings and deepest vertex inside the skin, in one pose (docs/hands.md).</summary>
@@ -7,7 +9,7 @@ public static class FingerContacts
 {
     public const double InsideWinding = 0.5;
 
-    public static Dictionary<Finger, FingerContact> Measure(HandRegions regions, Vec3[] posed, int[] triangles)
+    public static Dictionary<Finger, FingerContact> Measure(HandRegions regions, Double3[] posed, int[] triangles)
     {
         var palm = new TriangleTree(posed, triangles, regions.PalmTriangles);
         var contacts = new Dictionary<Finger, FingerContact>();
@@ -20,18 +22,18 @@ public static class FingerContacts
         return contacts;
     }
 
-    public static int PalmCrossings(TriangleTree palm, IReadOnlyList<int> tipTriangles, Vec3[] posed, int[] triangles)
+    public static int PalmCrossings(TriangleTree palm, IReadOnlyList<int> tipTriangles, Double3[] posed, int[] triangles)
     {
         int crossing = 0;
         var candidates = new List<int>();
         foreach (int tip in tipTriangles)
         {
-            Vec3 a = posed[triangles[tip * 3]], b = posed[triangles[tip * 3 + 1]], c = posed[triangles[tip * 3 + 2]];
+            Double3 a = posed[triangles[tip * 3]], b = posed[triangles[tip * 3 + 1]], c = posed[triangles[tip * 3 + 2]];
             candidates.Clear();
-            palm.Query(Vec3.Min(Vec3.Min(a, b), c), Vec3.Max(Vec3.Max(a, b), c), candidates);
+            palm.Query(Double3.Min(Double3.Min(a, b), c), Double3.Max(Double3.Max(a, b), c), candidates);
             foreach (int other in candidates)
             {
-                (Vec3 p, Vec3 q, Vec3 r) = palm.Corners(other);
+                (Double3 p, Double3 q, Double3 r) = palm.Corners(other);
                 if (TriangleGeometry.Intersect(a, b, c, p, q, r))
                 {
                     crossing++;
@@ -42,14 +44,14 @@ public static class FingerContacts
         return crossing;
     }
 
-    private static (double Depth, Finger? Into, int Inside) Depth(FingerRegion region, Vec3[] posed, int[] triangles, Finger?[] owner)
+    private static (double Depth, Finger? Into, int Inside) Depth(FingerRegion region, Double3[] posed, int[] triangles, Finger?[] owner)
     {
         var surface = new TriangleTree(posed, triangles, region.Surface);
         var depth = new double[region.MeasuredVertices.Length];
         var nearest = new int[region.MeasuredVertices.Length];
         Parallel.For(0, region.MeasuredVertices.Length, i =>
         {
-            Vec3 point = posed[region.MeasuredVertices[i]];
+            Double3 point = posed[region.MeasuredVertices[i]];
             nearest[i] = -1;
             if (Math.Abs(surface.WindingNumber(point)) < InsideWinding)
                 return;

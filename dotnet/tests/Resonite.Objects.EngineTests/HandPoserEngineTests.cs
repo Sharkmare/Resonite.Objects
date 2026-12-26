@@ -1,4 +1,5 @@
 #if ENGINE
+using Resonite.Assets.Values;
 using Elements.Core;
 using FrooxEngine;
 using Renderite.Shared;
@@ -80,10 +81,10 @@ public class HandPoserEngineTests(OfflineEngineFixture fixture)
 
                 FingerPose pose = FingerPose.Lerp(Resonite.Objects.Hands.FingerPosePresets.Get(Enum.Parse<FingerPresetName>(from), rig.Side),
                     Resonite.Objects.Hands.FingerPosePresets.Get(Enum.Parse<FingerPresetName>(to), rig.Side), lerp);
-                foreach ((int bone, Quat expected) in model.Drive(pose))
+                foreach ((int bone, DoubleQ expected) in model.Drive(pose))
                 {
                     floatQ actual = slots[bone].LocalRotation;
-                    double angle = Quat.AngleBetween(expected, new Quat(actual.x, actual.y, actual.z, actual.w));
+                    double angle = DoubleQ.AngleBetween(expected, new DoubleQ(actual.x, actual.y, actual.z, actual.w));
                     Assert.True(angle < RotationTolerance, $"{hand.Skeleton.Bones[bone].Name}: {angle:F4} degrees from the engine");
                     compared++;
                 }
@@ -117,7 +118,7 @@ public class HandPoserEngineTests(OfflineEngineFixture fixture)
                 Assert.Equal(rotations.Count, ours.Rotations.Length);
                 for (int joint = 0; joint < rotations.Count; joint++)
                 {
-                    Quat rotation = ours.Rotations[joint];
+                    DoubleQ rotation = ours.Rotations[joint];
                     floatQ engineRotation = rotations[joint];
                     Assert.True(Math.Abs(rotation.X - engineRotation.x) <= PresetTolerance && Math.Abs(rotation.Y - engineRotation.y) <= PresetTolerance
                         && Math.Abs(rotation.Z - engineRotation.z) <= PresetTolerance && Math.Abs(rotation.W - engineRotation.w) <= PresetTolerance,
@@ -135,11 +136,11 @@ public class HandPoserEngineTests(OfflineEngineFixture fixture)
         return preset;
     }
 
-    private static bool Close(Vec3 ours, float3 engine) =>
+    private static bool Close(Double3 ours, float3 engine) =>
         Math.Abs(ours.X - engine.x) <= PresetTolerance && Math.Abs(ours.Y - engine.y) <= PresetTolerance && Math.Abs(ours.Z - engine.z) <= PresetTolerance;
 
-    private static float3 ToFloat3(Vec3 value) => new((float)value.X, (float)value.Y, (float)value.Z);
+    private static float3 ToFloat3(Double3 value) => new((float)value.X, (float)value.Y, (float)value.Z);
 
-    private static floatQ ToFloatQ(Quat value) => new((float)value.X, (float)value.Y, (float)value.Z, (float)value.W);
+    private static floatQ ToFloatQ(DoubleQ value) => new((float)value.X, (float)value.Y, (float)value.Z, (float)value.W);
 }
 #endif
