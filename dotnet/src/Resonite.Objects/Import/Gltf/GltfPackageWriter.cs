@@ -27,26 +27,29 @@ public static class GltfPackageWriter
         var refusals = new List<string>();
         var warnings = new List<string>();
         RefuseWhatTheSceneCannotCarry(file, options, refusals, warnings);
-        IReadOnlyList<int> roots = SceneRoots(file, refusals);
-        refusals.AddRange(GltfMaterialOverrides.Check(options.MaterialOverrides, catalog, file.Count("materials"), file.Count("textures")));
+        (IReadOnlyList<int> roots, IReadOnlySet<int> placed) = SceneRoots(file, refusals);
+        List<string> overrideRefusals = GltfMaterialOverrides.Check(options.MaterialOverrides, catalog, file.Count("materials"), file.Count("textures"));
+        refusals.AddRange(overrideRefusals);
         var lightLosses = new List<ConversionLoss>();
         IReadOnlyDictionary<int, string> lights = options.Keeps(GltfLeaveOut.Lights) ? GltfLightText.Lines(file, options, refusals, lightLosses) : new Dictionary<int, string>();
-        if (refusals.Count > 0)
-            throw new GltfPackageException(refusals);
+        Dictionary<int, IReadOnlyList<string>> transforms = NodeTransforms(file, placed, options, refusals);
 
         return StagedPackage.Write(packagePath, package =>
         {
+            // Everything that can refuse without mesh data runs before the first mesh, which can take hours.
+            var animationLosses = new List<ConversionLoss>();
+            IReadOnlyList<WrittenAnimation> animations = GltfAnimationText.Write(file, package, options, animationLosses, refusals);
+            GltfAnimationText.RefuseMorphWeightsWithNoBlendShape(file, animations, [.. Enumerable.Range(0, file.Count("meshes")).Select(mesh => BlendShapeCount(file, mesh))], refusals);
+            var textures = new GltfTextureTable(file, baseDirectory, package, options);
+            var materials = new Dictionary<string, (string Label, string Line)>(StringComparer.Ordinal);
+            var meshMaterials = Enumerable.Range(0, file.Count("meshes")).Select(mesh => MaterialIds(file, mesh, materials, options, overrideRefusals.Count > 0, textures, refusals)).ToList();
+            if (refusals.Count > 0)
+                throw new GltfPackageException(refusals);
+
             var meshes = new List<MeshCopies>();
             var losses = new List<ConversionLoss>();
             for (int mesh = 0; mesh < file.Count("meshes"); mesh++)
                 meshes.Add(WriteMesh(file, mesh, options, package, losses, refusals, warnings));
-
-            var animationLosses = new List<ConversionLoss>();
-            IReadOnlyList<WrittenAnimation> animations = GltfAnimationText.Write(file, package, options, animationLosses, refusals);
-            GltfAnimationText.RefuseMorphWeightsWithNoBlendShape(file, animations, [.. meshes.Select(copies => copies.All.FirstOrDefault()?.BlendShapes ?? 0)], refusals);
-            var textures = new GltfTextureTable(file, baseDirectory, package, options);
-            var materials = new Dictionary<string, (string Label, string Line)>(StringComparer.Ordinal);
-            var meshMaterials = Enumerable.Range(0, file.Count("meshes")).Select(mesh => MaterialIds(file, mesh, materials, options, textures, refusals)).ToList();
             if (refusals.Count > 0)
                 throw new GltfPackageException(refusals);
             textures.AddImagesNoMaterialSamples();
@@ -65,11 +68,9 @@ public static class GltfPackageWriter
             var scene = new StringBuilder();
             var placedRig = new SceneRig();
             IReadOnlySet<int> animatedNodes = GltfAnimationText.AnimatedNodes(animations), morphAnimatedNodes = GltfAnimationText.MorphAnimatedNodes(animations);
-            var placing = new ScenePlacing(meshes, meshMaterials, lights, rig.JointSet, placedRig, animatedNodes, morphAnimatedNodes);
+            var placing = new ScenePlacing(meshes, meshMaterials, transforms, lights, rig.JointSet, placedRig, animatedNodes, morphAnimatedNodes);
             foreach (int root in roots)
-                NodeText(file, root, 1, placing, options, scene, refusals, warnings);
-            if (refusals.Count > 0)
-                throw new GltfPackageException(refusals);
+                NodeText(file, root, 1, placing, options, scene, warnings);
             RigText(text, placedRig);
             if (animations.Count > 0)
                 text.AppendLine(GltfAnimationText.AnimatorLine(animations, rig.JointSet));
@@ -95,7 +96,7 @@ public static class GltfPackageWriter
         public WrittenMesh For(int skin) => Shared ?? BySkin[skin];
     }
 
-    private sealed record ScenePlacing(List<MeshCopies> Meshes, List<List<string>> MeshMaterials, IReadOnlyDictionary<int, string> Lights, HashSet<int> JointNodes, SceneRig Rig, IReadOnlySet<int> AnimatedNodes, IReadOnlySet<int> MorphAnimatedNodes);
+    private sealed record ScenePlacing(List<MeshCopies> Meshes, List<List<string>> MeshMaterials, IReadOnlyDictionary<int, IReadOnlyList<string>> Transforms, IReadOnlyDictionary<int, string> Lights, HashSet<int> JointNodes, SceneRig Rig, IReadOnlySet<int> AnimatedNodes, IReadOnlySet<int> MorphAnimatedNodes);
 
     private static MeshCopies WriteMesh(GltfFile file, int meshIndex, GltfPackageOptions options, ResonitePackageWriter package, List<ConversionLoss> losses, List<string> refusals, List<string> warnings)
     {
@@ -208,7 +209,7 @@ public static class GltfPackageWriter
     }
 
     // The default scene's nodes, or every parentless node when the file has no scene.
-    private static IReadOnlyList<int> SceneRoots(GltfFile file, List<string> refusals)
+    private static (IReadOnlyList<int> Roots, IReadOnlySet<int> Placed) SceneRoots(GltfFile file, List<string> refusals)
     {
         var parents = new Dictionary<int, int>();
         for (int node = 0; node < file.Count("nodes"); node++)
@@ -231,26 +232,53 @@ public static class GltfPackageWriter
         var unplaced = Enumerable.Range(0, file.Count("nodes")).Where(node => !reached.Contains(node)).Select(node => Label(file.Item("nodes", node), "node", node)).ToList();
         if (unplaced.Count > 0)
             refusals.Add($"{Count(unplaced.Count, "node")} ({string.Join(", ", unplaced)}) {(unplaced.Count == 1 ? "is" : "are")} in no scene the package holds");
-        return roots;
+        return (roots, reached);
     }
 
-    private static List<string> MaterialIds(GltfFile file, int meshIndex, Dictionary<string, (string Label, string Line)> materials, GltfPackageOptions options, GltfTextureTable textures, List<string> refusals)
+    private static Dictionary<int, IReadOnlyList<string>> NodeTransforms(GltfFile file, IReadOnlySet<int> nodes, GltfPackageOptions options, List<string> refusals)
+    {
+        var transforms = new Dictionary<int, IReadOnlyList<string>>();
+        foreach (int index in nodes.Order())
+        {
+            JsonElement node = file.Item("nodes", index);
+            string label = Label(node, "node", index);
+            RcodeLiterals.Named($"node {label}", () => transforms[index] = GltfNodeTransform.Lines(node, label, refusals));
+            if (node.TryGetProperty("mesh", out JsonElement mesh))
+                DefaultWeights(file, node, mesh.GetInt32(), label, options);
+        }
+        return transforms;
+    }
+
+    // Resonite.Assets leaves line primitives out of the mesh.
+    private static IEnumerable<JsonElement> DrawnPrimitives(GltfFile file, int meshIndex) =>
+        file.Item("meshes", meshIndex).GetProperty("primitives").EnumerateArray().Where(primitive =>
+            (primitive.TryGetProperty("mode", out JsonElement mode) ? mode.GetInt32() : TrianglesMode) is PointsMode or TrianglesMode or TriangleStripMode or TriangleFanMode);
+
+    private static int BlendShapeCount(GltfFile file, int meshIndex) =>
+        DrawnPrimitives(file, meshIndex).Select(primitive => primitive.TryGetProperty("targets", out JsonElement targets) ? targets.GetArrayLength() : 0).DefaultIfEmpty(0).Max();
+
+    private static List<string> MaterialIds(GltfFile file, int meshIndex, Dictionary<string, (string Label, string Line)> materials, GltfPackageOptions options, bool overridesRefused, GltfTextureTable textures, List<string> refusals)
     {
         var ids = new List<string>();
-        foreach (JsonElement primitive in file.Item("meshes", meshIndex).GetProperty("primitives").EnumerateArray())
+        foreach (JsonElement primitive in DrawnPrimitives(file, meshIndex))
         {
-            int mode = primitive.TryGetProperty("mode", out JsonElement modeElement) ? modeElement.GetInt32() : TrianglesMode;
-            if (mode is not (PointsMode or TrianglesMode or TriangleStripMode or TriangleFanMode))
-                continue;   // Resonite.Assets leaves line primitives out of the mesh, so they have no submesh to colour
             int? material = primitive.TryGetProperty("material", out JsonElement materialElement) ? materialElement.GetInt32() : null;
             string id = material is int index ? $"material_{index}" : "default_material";
             if (!materials.ContainsKey(id))
             {
                 JsonElement? description = material is int found ? file.Item("materials", found) : null;
                 string label = material is int named ? Label(description!.Value, "material", named) : "default (the file names none)";
-                materials[id] = (label, material is int overridden && options.MaterialOverrides.TryGetValue(overridden, out GltfMaterialOverride? replacement)
-                    ? GltfMaterialOverrides.Write(replacement, id, textures.IdOf)
-                    : GltfMaterialText.Write(description, label, id, options, textures.IdOf, textures.HasImage, refusals));
+                try
+                {
+                    materials[id] = (label, material is int overridden && options.MaterialOverrides.TryGetValue(overridden, out GltfMaterialOverride? replacement)
+                        ? overridesRefused ? "" : GltfMaterialOverrides.Write(replacement, id, textures.IdOf)
+                        : GltfMaterialText.Write(description, label, id, options, textures.IdOf, textures.HasImage, refusals));
+                }
+                catch (GltfPackageException refused)
+                {
+                    refusals.AddRange(refused.Reasons);
+                    materials[id] = (label, "");
+                }
             }
             ids.Add(id);
         }
@@ -268,18 +296,15 @@ public static class GltfPackageWriter
 
     private static string JointId(int node) => $"joint_{node.ToString(CultureInfo.InvariantCulture)}";
 
-    private static void NodeText(GltfFile file, int nodeIndex, int depth, ScenePlacing placing, GltfPackageOptions options, StringBuilder text, List<string> refusals, List<string> warnings)
+    private static void NodeText(GltfFile file, int nodeIndex, int depth, ScenePlacing placing, GltfPackageOptions options, StringBuilder text, List<string> warnings)
     {
         JsonElement node = file.Item("nodes", nodeIndex);
         string label = Label(node, "node", nodeIndex);
         string indent = new(' ', depth * 2);
         bool named = placing.JointNodes.Contains(nodeIndex) || placing.AnimatedNodes.Contains(nodeIndex);
         text.AppendLine($"{indent}slot {String(label)}{(named ? $" as {GltfAnimationText.AnimatedNodeId(nodeIndex, placing.JointNodes)}" : "")} {{");
-        RcodeLiterals.Named($"node {label}", () =>
-        {
-            foreach (string line in GltfNodeTransform.Lines(node, label, refusals))
-                text.AppendLine($"{indent}  {line}");
-        });
+        foreach (string line in placing.Transforms[nodeIndex])
+            text.AppendLine($"{indent}  {line}");
         if (node.TryGetProperty("mesh", out JsonElement meshElement))
         {
             int meshIndex = meshElement.GetInt32();
@@ -298,7 +323,7 @@ public static class GltfPackageWriter
         if (placing.Lights.TryGetValue(nodeIndex, out string? light))
             text.AppendLine($"{indent}  {light}");
         foreach (int child in Indices(node, "children"))
-            NodeText(file, child, depth + 1, placing, options, text, refusals, warnings);
+            NodeText(file, child, depth + 1, placing, options, text, warnings);
         text.AppendLine($"{indent}}}");
     }
 
@@ -307,16 +332,22 @@ public static class GltfPackageWriter
     {
         // An Animator drives an element of this list, which has to exist in the text before it can be named.
         string zeros = driven ? $"; BlendShapeWeights = [{string.Join(", ", Enumerable.Repeat("0", mesh.BlendShapes))}]" : "";
-        if (!options.Follows(GltfFindings.MorphTargetWeights))
+        if (DefaultWeights(file, node, meshIndex, label, options) is not { } values)
             return zeros;
-        JsonElement owner = node.TryGetProperty("weights", out _) ? node : file.Item("meshes", meshIndex);
-        if (!owner.TryGetProperty("weights", out JsonElement weights))
-            return zeros;
-        float[] values = [.. weights.EnumerateArray().Select(weight => weight.ReadSingle($"node {label}: weights"))];
         if (values.Length != mesh.BlendShapes)
             warnings.Add($"node {label}: the file gives {values.Length} default morph target weights for {mesh.BlendShapes} blendshapes; the first {Math.Min(values.Length, mesh.BlendShapes)} are written");
         var written = Enumerable.Range(0, mesh.BlendShapes).Select(index => index < values.Length ? values[index] : 0f);
         return $"; BlendShapeWeights = [{string.Join(", ", written.Select(Float))}]";
+    }
+
+    private static float[]? DefaultWeights(GltfFile file, JsonElement node, int meshIndex, string label, GltfPackageOptions options)
+    {
+        if (!options.Follows(GltfFindings.MorphTargetWeights))
+            return null;
+        JsonElement owner = node.TryGetProperty("weights", out _) ? node : file.Item("meshes", meshIndex);
+        return owner.TryGetProperty("weights", out JsonElement weights)
+            ? [.. weights.EnumerateArray().Select(weight => weight.ReadSingle($"node {label}: weights"))]
+            : null;
     }
 
     private static void AssetsText(StringBuilder text, List<MeshCopies> meshes, Dictionary<string, (string Label, string Line)> materials, GltfTextureTable textures, IReadOnlyList<WrittenAnimation> animations)
