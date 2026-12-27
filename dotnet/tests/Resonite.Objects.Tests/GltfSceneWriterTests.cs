@@ -1,4 +1,6 @@
 using System.Text.Json.Nodes;
+using Resonite.Assets.Meshes;
+using Resonite.Assets.Packages;
 using Resonite.Code.Catalogs;
 using Resonite.Objects.Import.Gltf;
 using static Resonite.Objects.Tests.SaveTestSupport;
@@ -59,6 +61,43 @@ public class GltfSceneWriterTests
         string text = Text(variant, Without(GltfLeaveOut.Cameras));
         Assert.Contains("StaticMesh as mesh_1", text);
         Assert.DoesNotContain("@mesh_1", text);
+    }
+
+    [Fact]
+    public void Meshes_converted_together_each_keep_their_own_data()
+    {
+        const int Meshes = 40;
+        string variant = GltfFixtures.Variant("clean_triangle", file =>
+        {
+            JsonArray accessors = file["accessors"]!.AsArray();
+            JsonNode positions = accessors[(int)file["meshes"]![0]!["primitives"]![0]!["attributes"]!["POSITION"]!]!;
+            var meshes = new JsonArray();
+            for (int mesh = 0; mesh < Meshes; mesh++)
+            {
+                JsonNode shortened = positions.DeepClone();
+                shortened["count"] = mesh % 3 + 1;
+                accessors.Add(shortened);
+                var points = new JsonObject { ["mode"] = 0, ["attributes"] = new JsonObject { ["POSITION"] = accessors.Count - 1 } };
+                meshes.Add(new JsonObject { ["name"] = $"Points {mesh}", ["primitives"] = new JsonArray(points) });
+            }
+            file["meshes"] = meshes;
+        });
+        var (result, path) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile, new GltfPackageOptions());
+        try
+        {
+            using ResonitePackage package = ResonitePackage.Open(path);
+            for (int mesh = 0; mesh < Meshes; mesh++)
+            {
+                string line = Assert.Single(Lines(result.Text), line => line.Contains($"slot \"Points {mesh}\" {{ StaticMesh", StringComparison.Ordinal));
+                string url = line.Split('"')[^2];
+                using var asset = new MemoryStream(package.ReadAsset(PackageLayout.SignatureFromUrl(url)!));
+                Assert.Equal(mesh % 3 + 1, Assert.Single(MeshXFormat.Read(asset).Submeshes)!.Indices.Length);
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]
