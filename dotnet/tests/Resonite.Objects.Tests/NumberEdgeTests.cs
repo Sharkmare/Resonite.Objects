@@ -1,11 +1,14 @@
 using System.Numerics;
 using System.Text.Json.Nodes;
 using Resonite.Assets.DataTrees;
+using Resonite.Code.Catalogs;
+using Resonite.Code.Syntax;
 using Resonite.Objects.AnimationLayers;
 using Resonite.Objects.Atlas;
 using Resonite.Objects.Avatars.BoneMapping;
 using Resonite.Objects.Hands;
 using Resonite.Objects.Import.Gltf;
+using Resonite.Objects.Reading;
 using Resonite.Objects.Saving;
 using Resonite.Objects.Tests.Hands;
 using Resonite.Objects.Uix;
@@ -27,14 +30,14 @@ public class NumberEdgeTests
     }
 
     [Theory]
-    [InlineData("Position = float3(1e39, 0, 0)", "slot Probe, member Position: 1E+39 does not fit a float")]
-    [InlineData("Scale = 1e39", "slot Probe, member Scale: 1E+39 does not fit a float")]
+    [InlineData("Position = float3(1e39, 0, 0)", "error slot-property: Position: in float3(...): 1E+39 is past the range of a float")]
+    [InlineData("Scale = 1e39", "error slot-property: Scale: 1E+39 is past the range of a float")]
     [InlineData("Position = float3(1e-50, 0, 0)", "")]
-    [InlineData("Position = float3(1e400, 0, 0)", "slot Probe, member Position: the number is too large for a double")]
-    [InlineData("Rotation = euler(1e39, 0, 0)", "slot Probe, member Rotation: 1E+39 does not fit a float")]
-    [InlineData("ValueField<float> { Value = -1e39 }", "slot Probe: component ValueField<float>, member Value: -1E+39 does not fit a float")]
-    [InlineData("ValueField<double> { Value = 1e400 }", "member Value: the number is too large for a double")]
-    [InlineData("graph G {\n let n = ValueInput<float>(Value = 1e39)\n }", "graph G: n.Value: 1E+39 does not fit a float")]
+    [InlineData("Position = float3(1e400, 0, 0)", "error syntax: 1e400 is past the range of a double")]
+    [InlineData("Rotation = euler(1e39, 0, 0)", "error slot-property: Rotation: in euler(...): 1E+39 is past the range of a float")]
+    [InlineData("ValueField<float> { Value = -1e39 }", "ValueField<float>.Value is a float: -1E+39 is past the range of a float")]
+    [InlineData("ValueField<double> { Value = 1e400 }", "error syntax: 1e400 is past the range of a double")]
+    [InlineData("graph G {\n let n = ValueInput<float>(Value = 1e39)\n }", "ValueInput<float>.Value is a float: 1E+39 is past the range of a float")]
     [InlineData("Position = float3(16777217, -0.0, 1e-45)", "")]
     [InlineData("Position = float3(3.4028235e38, 0, 0)", "")]
     [InlineData("OrderOffset = 9223372036854775807", "")]
@@ -43,12 +46,45 @@ public class NumberEdgeTests
     public void A_literal_is_saved_or_refused_by_its_member(string line, string expected) =>
         Holds(expected, () => SaveTestSupport.Save($"object Probe {{\n  {line}\n}}\n"));
 
+    [Theory]
+    [InlineData("Position = float3(-0.0, -0.0, -0.0)", "Position = float3(-0.0, -0.0, -0.0)")]
+    [InlineData("ValueField<float> { Value = -0.0 }", "Value = -0.0")]
+    [InlineData("ValueField<double> { Value = -0.0 }", "Value = -0.0")]
+    [InlineData("ValueField<float2> { Value = float2(-0.0, -0.0) }", "Value = float2(-0.0, -0.0)")]
+    [InlineData("ValueField<floatQ> { Value = floatQ(-0.0, -0.0, -0.0, 1) }", "Value = floatQ(-0.0, -0.0, -0.0, 1")]
+    public void Negative_zero_read_from_a_record_is_written_and_saved_again_bit_for_bit(string line, string written)
+    {
+        var catalog = Catalog.Load(RepositoryPaths.TestCatalog);
+        var first = SaveTestSupport.Save($"object Probe {{\n  {line}\n}}\n");
+        var text = RecordReader.Read(first, catalog);
+
+        Assert.Contains(written, text);
+        Assert.Equal(NegativeZeroes(first), NegativeZeroes(SaveTestSupport.Save(text)));
+    }
+
+    private static int NegativeZeroes(DataTreeNode node) => node switch
+    {
+        DataTreeDictionary dictionary => dictionary.Children.Sum(pair => NegativeZeroes(pair.Value)),
+        DataTreeList list => list.Children.Sum(NegativeZeroes),
+        DataTreeValue { Value: double number } => number == 0 && double.IsNegative(number) ? 1 : 0,
+        _ => 0,
+    };
+
+    [Theory]
+    [InlineData("float", 1e39, "1E+39 does not fit a float")]
+    [InlineData("float", double.NegativeInfinity, "the number is too large for a double")]
+    [InlineData("double", double.PositiveInfinity, "the number is too large for a double")]
+    [InlineData("float", 1e-50, "")]
+    public void A_value_that_did_not_come_from_text_is_held_to_the_same_range(string type, double value, string expected) =>
+        Holds(expected, () => RecordReader.Literal(new LiteralExpression(LiteralKind.Number, value, new SourcePosition(1, 1)), type,
+            Catalog.Load(RepositoryPaths.TestCatalog)));
+
     [Fact]
     public void Negative_zero_and_the_largest_integers_are_saved_bit_for_bit()
     {
-        var slot = SaveTestSupport.Object(SaveTestSupport.Save("object Probe {\n  Position = float3(-0.0, -0, 0)\n  OrderOffset = -9223372036854775808\n}\n"));
+        var slot = SaveTestSupport.Object(SaveTestSupport.Save("object Probe {\n  Position = float3(-0.0, -0, -0.0)\n  OrderOffset = -9223372036854775808\n}\n"));
         var position = SaveTestSupport.Numbers(SaveTestSupport.FieldData(slot, "Position"));
-        Assert.True(double.IsNegative(position[0]) && double.IsNegative(position[1]) && !double.IsNegative(position[2]));
+        Assert.True(double.IsNegative(position[0]) && !double.IsNegative(position[1]) && double.IsNegative(position[2]));
         Assert.Equal(long.MinValue, ((DataTreeValue)SaveTestSupport.FieldData(slot, "OrderOffset")).Value);
     }
 

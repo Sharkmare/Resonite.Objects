@@ -80,6 +80,29 @@ public sealed class ContainerTests
         }
     }
 
+    [Theory]
+    [InlineData("import-gltf", ".gltf", """{ "asset": { "version": "1.0" } }""", "glTF version 1.0")]
+    [InlineData("import-gltf", ".gltf", "{ not json", "glTF JSON cannot be read")]
+    [InlineData("read", ".brson", "FrDT\0\0\0\0\u0003 not a Brotli stream", "Brotli")]
+    public void A_file_the_asset_library_refuses_is_reported_not_thrown(string command, string extension, string content, string expected)
+    {
+        var path = TempPath(extension);
+        File.WriteAllText(path, content);
+        try
+        {
+            var errors = new StringWriter();
+            string[] arguments = command == "read" ? [command, path, "--catalog", RepositoryPaths.TestCatalog]
+                : [command, path, "--out", TempPath(ObjectSaver.PackageExtension), "--catalog", RepositoryPaths.TestCatalog, "--profile", RepositoryPaths.Profile];
+
+            Assert.Equal(Program.Misuse, Program.Run(arguments, new StringWriter(), errors));
+            Assert.Contains(expected, errors.ToString());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact]
     public void A_package_with_a_wrong_checksum_is_reported_not_thrown()
     {
