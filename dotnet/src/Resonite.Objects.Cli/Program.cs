@@ -131,7 +131,7 @@ public static class Program
             return FoundErrors;
         }
         catch (Exception exception) when (exception is CatalogException or IOException or UnauthorizedAccessException or System.Text.DecoderFallbackException
-            or FormatException or System.Text.Json.JsonException or ArgumentException or InvalidOperationException)
+            or FormatException or System.Text.Json.JsonException or ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException)
         {
             errors.WriteLine($"resonite-objects: {exception.Message}");
             return Misuse;

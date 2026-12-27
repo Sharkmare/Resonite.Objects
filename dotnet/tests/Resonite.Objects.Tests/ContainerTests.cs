@@ -81,6 +81,37 @@ public sealed class ContainerTests
     }
 
     [Fact]
+    public void A_package_with_a_wrong_checksum_is_reported_not_thrown()
+    {
+        var path = TempPath(ObjectSaver.PackageExtension);
+        try
+        {
+            var errors = new StringWriter();
+            Assert.Equal(Program.Saved, Program.Run(["save", RepositoryPaths.Example("crate.rcode"), "--out", path,
+                "--catalog", RepositoryPaths.TestCatalog, "--profile", RepositoryPaths.Profile], new StringWriter(), errors));
+            BreakChecksums(path);
+
+            Assert.Equal(Program.Misuse, Program.Run(["read", path, "--catalog", RepositoryPaths.TestCatalog], new StringWriter(), errors));
+            Assert.Contains("CRC32", errors.ToString());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    private static void BreakChecksums(string path)
+    {
+        const int ChecksumOffset = 16;
+        ReadOnlySpan<byte> centralHeader = [0x50, 0x4B, 0x01, 0x02];
+        var bytes = File.ReadAllBytes(path);
+        for (int at = 0; at <= bytes.Length - centralHeader.Length; at++)
+            if (bytes.AsSpan(at, centralHeader.Length).SequenceEqual(centralHeader))
+                bytes[at + ChecksumOffset] ^= 0xFF;
+        File.WriteAllBytes(path, bytes);
+    }
+
+    [Fact]
     public void ProfileFromAnEngineRecordMatchesTheShippedProfile()
     {
         var fromRecord = SaveProfile.FromRecord(Crate());
