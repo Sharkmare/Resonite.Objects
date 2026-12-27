@@ -12,7 +12,7 @@ using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Gltf;
 
-public sealed record GltfPackageResult(string Text, CheckResult Check, IReadOnlyList<ConversionLoss> MeshLosses, IReadOnlyList<string> Warnings, IReadOnlyList<ConversionLoss>? AnimationLosses = null, IReadOnlyList<ConversionLoss>? LightLosses = null);
+public sealed record GltfPackageResult(string Text, CheckResult Check, IReadOnlyList<ConversionLoss> MeshLosses, IReadOnlyList<string> Warnings, IReadOnlyList<ConversionLoss>? AnimationLosses = null, IReadOnlyList<ConversionLoss>? LightLosses = null, IReadOnlyList<ConversionLoss>? NodeLosses = null);
 
 public static class GltfPackageWriter
 {
@@ -32,7 +32,8 @@ public static class GltfPackageWriter
         refusals.AddRange(overrideRefusals);
         var lightLosses = new List<ConversionLoss>();
         IReadOnlyDictionary<int, string> lights = options.Keeps(GltfLeaveOut.Lights) ? GltfLightText.Lines(file, options, refusals, lightLosses) : new Dictionary<int, string>();
-        Dictionary<int, IReadOnlyList<string>> transforms = NodeTransforms(file, placed, options, refusals);
+        var nodeLosses = new LossLedger(GltfNodeLosses.All, options.NodeLosses);
+        Dictionary<int, IReadOnlyList<string>> transforms = NodeTransforms(file, placed, options, nodeLosses, refusals, warnings);
 
         return StagedPackage.Write(packagePath, package =>
         {
@@ -82,7 +83,7 @@ public static class GltfPackageWriter
             if (outcome.Check.HasErrors)
                 throw new ObjectSaveException("the object written from the glTF file does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
             package.WriteMainObject(outcome.Tree!, objectName);
-            return new GltfPackageResult(text.ToString(), outcome.Check, losses, warnings, animationLosses, lightLosses);
+            return new GltfPackageResult(text.ToString(), outcome.Check, losses, warnings, animationLosses, lightLosses, nodeLosses.Losses);
         });
     }
 
@@ -235,17 +236,28 @@ public static class GltfPackageWriter
         return (roots, reached);
     }
 
-    private static Dictionary<int, IReadOnlyList<string>> NodeTransforms(GltfFile file, IReadOnlySet<int> nodes, GltfPackageOptions options, List<string> refusals)
+    private static Dictionary<int, IReadOnlyList<string>> NodeTransforms(GltfFile file, IReadOnlySet<int> nodes, GltfPackageOptions options, LossLedger losses, List<string> refusals, List<string> warnings)
     {
         var transforms = new Dictionary<int, IReadOnlyList<string>>();
+        (double Error, string Node) worst = (0, "");
         foreach (int index in nodes.Order())
         {
             JsonElement node = file.Item("nodes", index);
             string label = Label(node, "node", index);
-            RcodeLiterals.Named($"node {label}", () => transforms[index] = GltfNodeTransform.Lines(node, label, refusals));
+            RcodeLiterals.Named($"node {label}", () =>
+            {
+                transforms[index] = GltfNodeTransform.Lines(node, label, losses.IsAllowed(GltfNodeLosses.MatrixShear), refusals, out double droppedShearError);
+                if (droppedShearError == 0)
+                    return;
+                losses.Add(GltfNodeLosses.MatrixShear);
+                if (droppedShearError > worst.Error)
+                    worst = (droppedShearError, label);
+            });
             if (node.TryGetProperty("mesh", out JsonElement mesh))
                 DefaultWeights(file, node, mesh.GetInt32(), label, options);
         }
+        foreach (ConversionLoss loss in losses.Losses)
+            warnings.Add($"{loss.Name}: {Count(loss.Count, "node")} written without the shear of the matrix; the largest error is {worst.Error.ToString("G3", CultureInfo.InvariantCulture)}, at node {worst.Node}");
         return transforms;
     }
 

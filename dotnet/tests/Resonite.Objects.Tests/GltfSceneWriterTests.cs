@@ -115,6 +115,37 @@ public class GltfSceneWriterTests
     }
 
     [Fact]
+    public void A_skew_against_a_short_axis_is_rebuilt_within_float_rounding()
+    {
+        string variant = GltfFixtures.Variant("clean_triangle", file => file["nodes"]![0]!["matrix"] = new JsonArray(1.5, 0, 0, 0, 1.6875e-7, 0.0625, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 1));
+        var (result, package) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile, new GltfPackageOptions());
+        File.Delete(package);
+        Assert.Empty(result.NodeLosses!);
+        Assert.Contains("Scale = float3(1.5, 0.0625, 1.5)", result.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_shear_past_float_rounding_is_refused_until_it_is_accepted_and_then_counted()
+    {
+        string variant = GltfFixtures.Variant("clean_triangle", file => file["nodes"]![0]!["matrix"] = new JsonArray(1, 0, 0, 0, 5e-6, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, new GltfPackageOptions()));
+        Assert.Contains(GltfNodeLosses.MatrixShear, refused.Message, StringComparison.Ordinal);
+
+        var (result, package) = GltfFixtures.WriteFile(variant, GltfCatalog, Profile, new GltfPackageOptions { NodeLosses = [GltfNodeLosses.MatrixShear] });
+        File.Delete(package);
+        Assert.Equal(1, Assert.Single(result.NodeLosses!).Count);
+        Assert.Contains(result.Warnings, warning => warning.StartsWith("node-matrix-shear: 1 node ", StringComparison.Ordinal) && warning.Contains("2.5E-06", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Accepting_the_node_loss_does_not_let_a_real_shear_through()
+    {
+        string variant = GltfFixtures.Variant("clean_triangle", file => file["nodes"]![0]!["matrix"] = new JsonArray(1, 0, 0, 0, 0.5, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));
+        var refused = Assert.Throws<GltfPackageException>(() => Text(variant, new GltfPackageOptions { NodeLosses = [GltfNodeLosses.MatrixShear] }));
+        Assert.Contains("shears", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_projective_matrix_is_refused()
     {
         string variant = GltfFixtures.Variant("clean_triangle", file => file["nodes"]![0]!["matrix"] = new JsonArray(1, 0, 0, 0.5, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));

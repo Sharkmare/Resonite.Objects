@@ -40,6 +40,13 @@ public static class GltfReportFindings
     public const string MeshWrittenPerSkin = "mesh-written-per-skin";
 }
 
+public static class GltfNodeLosses
+{
+    public const string MatrixShear = "node-matrix-shear";
+
+    public static IReadOnlyList<string> All { get; } = [MatrixShear];
+}
+
 public static class GltfLeaveOut
 {
     public const string Cameras = "cameras";

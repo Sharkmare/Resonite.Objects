@@ -19,6 +19,8 @@ public sealed class GltfPackageOptions
 
     public IReadOnlyCollection<string> LightLosses { get; init; } = [];
 
+    public IReadOnlyCollection<string> NodeLosses { get; init; } = [];
+
     public bool NormalizeLightIntensity { get; init; }
 
     public AssetEncoding MeshEncoding { get; init; } = AssetEncoding.Lz4;
@@ -53,6 +55,9 @@ public sealed class GltfPackageOptions
         var unknownLightLosses = LightLosses.Where(name => !GltfLightText.LossNames.Contains(name)).ToList();
         if (unknownLightLosses.Count > 0)
             throw new GltfPackageException([$"{string.Join(", ", unknownLightLosses)} is not a light loss; the light writer defines {string.Join(", ", GltfLightText.LossNames)}"]);
+        var unknownNodeLosses = NodeLosses.Where(name => !GltfNodeLosses.All.Contains(name)).ToList();
+        if (unknownNodeLosses.Count > 0)
+            throw new GltfPackageException([$"{string.Join(", ", unknownNodeLosses)} is not a node loss; the package writer defines {string.Join(", ", GltfNodeLosses.All)}"]);
         if (Mesh.MeshIndex is not null || Mesh.MeshName is not null)
             throw new GltfPackageException(["the package holds every mesh of the file, so a mesh is not chosen"]);
     }

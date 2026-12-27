@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Resonite.Assets.Values;
 using static Resonite.Objects.Import.Gltf.RcodeLiterals;
 
 namespace Resonite.Objects.Import.Gltf;
@@ -11,8 +12,9 @@ internal static class GltfNodeTransform
     // Float rounding of the decomposed parts stays far below this share of the matrix's largest element.
     private const double RecomposeTolerance = 1e-6;
 
-    public static IReadOnlyList<string> Lines(JsonElement node, string label, List<string> refusals)
+    public static IReadOnlyList<string> Lines(JsonElement node, string label, bool shearAllowed, List<string> refusals, out double droppedShearError)
     {
+        droppedShearError = 0;
         bool hasMatrix = node.TryGetProperty("matrix", out JsonElement matrix);
         bool hasParts = node.TryGetProperty("translation", out _) || node.TryGetProperty("rotation", out _) || node.TryGetProperty("scale", out _);
         if (hasMatrix && hasParts)
@@ -20,7 +22,7 @@ internal static class GltfNodeTransform
             refusals.Add($"node {label} has both a matrix and translation, rotation or scale, which glTF forbids");
             return [];
         }
-        return hasMatrix ? FromMatrix(Numbers(matrix, "matrix"), label, refusals) : FromParts(node);
+        return hasMatrix ? FromMatrix(Numbers(matrix, "matrix"), label, shearAllowed, refusals, out droppedShearError) : FromParts(node);
     }
 
     // Mirroring X conjugates by diag(-1, 1, 1): translation x and the quaternion's y and z change sign.
@@ -45,8 +47,9 @@ internal static class GltfNodeTransform
         return lines;
     }
 
-    private static List<string> FromMatrix(double[] columnMajor, string label, List<string> refusals)
+    private static List<string> FromMatrix(double[] columnMajor, string label, bool shearAllowed, List<string> refusals, out double droppedShearError)
     {
+        droppedShearError = 0;
         double At(int row, int column) => columnMajor[column * 4 + row];
         if (At(3, 0) != 0 || At(3, 1) != 0 || At(3, 2) != 0 || At(3, 3) != 1)
         {
@@ -87,11 +90,23 @@ internal static class GltfNodeTransform
         float[] floatScale = [(float)scale[0], (float)scale[1], (float)scale[2]];
         float[] floatPosition = [(float)position[0], (float)position[1], (float)position[2]];
         double error = RecomposeError(mirrored, quaternion, floatScale);
-        double largest = Math.Max(1, mirrored.Cast<double>().Max(Math.Abs));
-        if (error > RecomposeTolerance * largest)
+        double limit = RecomposeTolerance * Math.Max(1, mirrored.Cast<double>().Max(Math.Abs));
+        if (error > limit && FitByLength(mirrored, scale) is var (fittedRotation, fittedScale))
         {
-            refusals.Add($"node {label}: its matrix rebuilt from a float position, rotation and scale is {error:G3} off, more than float rounding");
-            return [];
+            float[] fittedQuaternion = Quaternion(fittedRotation);
+            float[] fittedFloatScale = [(float)fittedScale[0], (float)fittedScale[1], (float)fittedScale[2]];
+            double fittedError = RecomposeError(mirrored, fittedQuaternion, fittedFloatScale);
+            if (fittedError < error)
+                (quaternion, floatScale, error) = (fittedQuaternion, fittedFloatScale, fittedError);
+        }
+        if (error > limit)
+        {
+            if (!shearAllowed)
+            {
+                refusals.Add($"node {label}: its matrix rebuilt from a float position, rotation and scale is {error:G3} off, more than float rounding. Accept it with {GltfNodeLosses.MatrixShear} in NodeLosses.");
+                return [];
+            }
+            droppedShearError = error;
         }
 
         var lines = new List<string>();
@@ -102,6 +117,32 @@ internal static class GltfNodeTransform
         if (floatScale is not [1, 1, 1])
             lines.Add($"Scale = {Float3(floatScale[0], floatScale[1], floatScale[2])}");
         return lines;
+    }
+
+    // A skew costs little on a short axis, so the fit weighs each axis by its length.
+    private static (double[,] Rotation, double[] Scale)? FitByLength(double[,] mirrored, double[] scale)
+    {
+        double longest = scale.Max(Math.Abs);
+        Double3[] columns = [.. Enumerable.Range(0, 3).Select(column => new Double3(mirrored[0, column], mirrored[1, column], mirrored[2, column]))];
+        Double3[] axes = [.. columns.Select((column, index) => column * (scale[index] / longest / longest))];
+        // Higham's iteration for the orthogonal polar factor of the length-weighted axes.
+        for (int step = 0; step < 100; step++)
+        {
+            Double3[] cofactors = [Double3.Cross(axes[1], axes[2]), Double3.Cross(axes[2], axes[0]), Double3.Cross(axes[0], axes[1])];
+            double determinant = Double3.Dot(axes[0], cofactors[0]);
+            if (!double.IsNormal(determinant))
+                return null;
+            double balance = Math.Pow(Math.Abs(determinant), -1.0 / 3);
+            Double3[] next = [.. axes.Select((axis, index) => axis * (balance / 2) + cofactors[index] * (1 / (2 * balance * determinant)))];
+            double change = Enumerable.Range(0, 3).Max(index => (next[index] - axes[index]).Magnitude());
+            axes = next;
+            if (change < 1e-15)
+                break;
+        }
+        var rotation = new double[3, 3];
+        for (int column = 0; column < 3; column++)
+            (rotation[0, column], rotation[1, column], rotation[2, column]) = (axes[column].X, axes[column].Y, axes[column].Z);
+        return (rotation, [.. columns.Select((column, index) => Double3.Dot(column, axes[index]))]);
     }
 
     private static double Determinant(double[,] m) =>
