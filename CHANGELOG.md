@@ -4,6 +4,17 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- build: Pin Assets 6aee344 and Code 902ded8 (63c15f2)
+- fix: Report library refusals instead of crashing (64fc38b)
+- refactor: Use the Assets math and hex helpers (f8da9cc)
+- fix: Let tiny numbers round to zero (a6d81f2)
+- fix: Skip unread glTF accessor bounds (08472cd)
+- fix: Refuse numbers a saved object cannot hold (3df8dfc)
+- build: Pin Resonite.Code with the let fix (760d2c3)
+- feat: Read ProtoFlux graphs back from records (f32eca2)
+- build: Pin Resonite.Code with the graph writer (09f1f67)
+- fix: Mirror zeros on X as meshes and animations do (914cbc8)
+- refactor: Use the library PNG writer (6c258cd)
 - refactor: Use the library's glTF skin choice (7a701f5)
 - fix: Refused imports leave the target file as it was (8426769)
 - fix: Spaces in FBX import list options (82c2240)
