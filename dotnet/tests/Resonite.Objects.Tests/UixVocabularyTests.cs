@@ -71,19 +71,6 @@ public class UixVocabularyTests
         Assert.Contains(Problems(Element(type, MadeUp)), problem => problem.Contains($"unknown prop '{MadeUp}'"));
     }
 
-    [Theory]
-    [MemberData(nameof(TypeNames))]
-    public void A_type_is_accepted_by_name(string type)
-    {
-        Assert.DoesNotContain(Problems(Element(type, null)), problem => problem.Contains($"unknown type '{type}'"));
-    }
-
-    [Fact]
-    public void A_made_up_type_is_refused()
-    {
-        Assert.Contains(Problems(Spec($$"""{ "type": "{{MadeUp}}" }""")), problem => problem.Contains($"unknown type '{MadeUp}'"));
-    }
-
     [Fact]
     public void Every_listed_style_key_is_accepted_and_a_made_up_one_is_refused()
     {

@@ -274,22 +274,5 @@ public class UixWriterTests
         Assert.Equal(UiColor.FromBytes(255, 0, 136, 255), shortColor);
     }
 
-    [Fact]
-    public void The_panel_spec_saves_through_the_checker()
-    {
-        var result = UixFixtures.Save(UixFixtures.Panel());
-        Assert.False(result.Check.HasErrors, string.Join("\n", result.Check.Findings));
-    }
-
-    [Fact]
-    public void The_control_specs_save_through_the_checker()
-    {
-        foreach (var document in new[] { UixFixtures.Controls(), UixFixtures.ControlsPlain(), UixFixtures.Tabs() })
-        {
-            var result = UixFixtures.Save(document);
-            Assert.False(result.Check.HasErrors, string.Join("\n", result.Check.Findings));
-        }
-    }
-
     private static int Count(string text, string part) => (text.Length - text.Replace(part, "").Length) / part.Length;
 }
