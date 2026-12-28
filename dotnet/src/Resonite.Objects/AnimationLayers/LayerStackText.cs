@@ -60,12 +60,11 @@ public static class LayerStackText
                 if (stage.IsBase)
                     _fields[LayerPlan.BaseLayer][stage.Track] = sink;
                 else
-                    sink = WriteOverride(channel, stage, sink);
+                    sink = SinkThroughOverride(channel, stage, sink);
             }
         }
 
-        // Returns the field the value below is written into.
-        private string WriteOverride(Channel channel, Stage stage, string sink)
+        private string SinkThroughOverride(Channel channel, Stage stage, string sink)
         {
             string id = $"override_{stage.Layer}_{channel.Bone}_{channel.Member.ToString().ToLowerInvariant()}";
             string rest = Rest(channel);
