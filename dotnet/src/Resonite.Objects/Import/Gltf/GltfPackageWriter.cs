@@ -81,9 +81,7 @@ public static class GltfPackageWriter
             AssetsText(text, meshes, materials, textures, animations);
             text.AppendLine("}");
 
-            var outcome = ObjectSaver.Build(text.ToString(), catalog, profile);
-            if (outcome.Check.HasErrors)
-                throw new ObjectSaveException("the object written from the glTF file does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
+            var outcome = ObjectSaver.BuildOrRefuse(text.ToString(), catalog, profile, "the object written from the glTF file");
             package.WriteMainObject(outcome.Tree!, objectName);
             return new GltfPackageResult(text.ToString(), outcome.Check, losses, warnings, animationLosses, lightLosses, nodeLosses.Losses);
         });

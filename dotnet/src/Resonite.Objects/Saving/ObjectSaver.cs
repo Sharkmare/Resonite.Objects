@@ -29,6 +29,14 @@ public static class ObjectSaver
     };
 
     // LowerGraphs replaces Resonite.Code's lowering and layout, for a test that writes a node set by hand.
+    internal static SaveOutcome BuildOrRefuse(string text, Catalog catalog, SaveProfile profile, string refusal)
+    {
+        var outcome = Build(text, catalog, profile);
+        return outcome.Check.HasErrors
+            ? throw new ObjectSaveException($"{refusal} does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text)
+            : outcome;
+    }
+
     public static SaveOutcome Build(string source, Catalog catalog, SaveProfile profile, string? objectName = null,
         Func<ObjectModel, IReadOnlyDictionary<GraphDeclaration, LayoutResult>>? lowerGraphs = null)
     {

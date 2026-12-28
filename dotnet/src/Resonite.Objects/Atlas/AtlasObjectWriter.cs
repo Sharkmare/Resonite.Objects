@@ -89,9 +89,7 @@ public static class AtlasObjectWriter
             string objectName = options.ObjectName ?? Path.GetFileNameWithoutExtension(imagePath);
             string text = Text(objectName, atlas, textureUrl, clipUrl, options);
 
-            var outcome = ObjectSaver.Build(text, catalog, profile);
-            if (outcome.Check.HasErrors)
-                throw new ObjectSaveException("the object written from the animated image does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
+            var outcome = ObjectSaver.BuildOrRefuse(text, catalog, profile, "the object written from the animated image");
             package.WriteMainObject(outcome.Tree!, objectName);
             return new AtlasObjectResult(text, outcome.Check, atlas);
         });

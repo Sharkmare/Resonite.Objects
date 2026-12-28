@@ -26,9 +26,7 @@ public static class ParticleEffectWriter
                 : part with { Component = part.Component.With(UrlMember, ParticleValue.String(PackageLayout.AssetUrl(PackageLayout.Signature(part.Image)))), Image = null })],
         };
         string text = ParticleEffectText.Write(written);
-        var outcome = ObjectSaver.Build(text, catalog, profile);
-        if (outcome.Check.HasErrors)
-            throw new ObjectSaveException("the particle effect does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
+        var outcome = ObjectSaver.BuildOrRefuse(text, catalog, profile, "the particle effect");
 
         if (format == SaveFormat.Brson)
             ObjectSaver.Write(outcome.Tree!, effect.Name, path);

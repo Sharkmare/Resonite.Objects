@@ -24,9 +24,7 @@ public static class LayerStackPackageWriter
             }
 
             string text = LayerStackText.Write(stack, ClipUrl);
-            var outcome = ObjectSaver.Build(text, catalog, profile);
-            if (outcome.Check.HasErrors)
-                throw new ObjectSaveException("the object written from the layer stack does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
+            var outcome = ObjectSaver.BuildOrRefuse(text, catalog, profile, "the object written from the layer stack");
             package.WriteMainObject(outcome.Tree!, stack.Name);
             return new LayerStackResult(text, outcome.Check);
         });

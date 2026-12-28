@@ -126,9 +126,7 @@ public static class FbxPackageWriter
             AssetsText(text, meshes, ids, stacks);
             text.AppendLine("}");
 
-            var outcome = ObjectSaver.Build(text.ToString(), catalog, profile);
-            if (outcome.Check.HasErrors)
-                throw new ObjectSaveException("the object written from the FBX file does not check:\n" + string.Join("\n", outcome.Check.Findings) + "\n" + text);
+            var outcome = ObjectSaver.BuildOrRefuse(text.ToString(), catalog, profile, "the object written from the FBX file");
             package.WriteMainObject(outcome.Tree!, objectName);
             return new FbxPackageResult(text.ToString(), outcome.Check, meshLosses, animationLosses, warnings);
         });
