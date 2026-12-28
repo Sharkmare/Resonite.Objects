@@ -42,6 +42,15 @@ internal static class UixFixtures
 
     public static Catalog Catalog { get; } = Catalog.Load(Path.Combine(RepositoryPaths.Root, "fixtures", "catalog", "uix-catalog.json"));
 
+    public static string Canonical(UixDocument document) => string.Join("\n", Describe(document.Root, document.Name + document.RadiantStyle));
+
+    private static IEnumerable<string> Describe(UixElement element, string path)
+    {
+        yield return $"{path}|{element.Type}|{element.Id}|{element.Label}|{element.Props.ToJsonString()}|{element.Style?.ToJsonString()}|{element.Bind?.ToJsonString()}|{element.Actions?.ToJsonString()}";
+        foreach (var child in element.Children.SelectMany((child, index) => Describe(child, $"{path}/{index}")))
+            yield return child;
+    }
+
     public static UixDocument Panel() => UixSpec.Read(PanelPath);
 
     public static UixDocument Rows() => UixSpec.Read(RowsPath);

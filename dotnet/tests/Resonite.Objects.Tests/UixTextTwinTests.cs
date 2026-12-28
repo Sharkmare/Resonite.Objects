@@ -18,21 +18,12 @@ public class UixTextTwinTests
         return UixSpec.Parse(Assert.Single(read.Uis).Spec, path);
     }
 
-    private static string Canonical(UixDocument document) => string.Join("\n", Describe(document.Root, document.Name + document.RadiantStyle));
-
-    private static IEnumerable<string> Describe(UixElement element, string path)
-    {
-        yield return $"{path}|{element.Type}|{element.Id}|{element.Label}|{element.Props.ToJsonString()}|{element.Style?.ToJsonString()}|{element.Bind?.ToJsonString()}|{element.Actions?.ToJsonString()}";
-        foreach (var child in element.Children.SelectMany((child, index) => Describe(child, $"{path}/{index}")))
-            yield return child;
-    }
-
     [Theory]
     [MemberData(nameof(Names))]
     public void A_ui_block_reads_to_the_record_its_json_twin_reads_to(string name)
     {
         var json = UixSpec.Read(Path.Combine(RepositoryPaths.Root, "fixtures", "uix", name + ".json"));
-        Assert.Equal(Canonical(json), Canonical(FromText(name)));
+        Assert.Equal(UixFixtures.Canonical(json), UixFixtures.Canonical(FromText(name)));
     }
 
     [Fact]
@@ -42,6 +33,6 @@ public class UixTextTwinTests
         var read = UiText.Read(File.ReadAllText(path));
         var spec = (JsonObject)Assert.Single(read.Uis).Spec.DeepClone();
         spec["spec"]!["props"] = new JsonObject { ["size"] = new JsonArray(1, 2) };
-        Assert.NotEqual(Canonical(UixSpec.Read(Path.Combine(RepositoryPaths.Root, "fixtures", "uix", "panel.json"))), Canonical(UixSpec.Parse(spec, path)));
+        Assert.NotEqual(UixFixtures.Canonical(UixSpec.Read(Path.Combine(RepositoryPaths.Root, "fixtures", "uix", "panel.json"))), UixFixtures.Canonical(UixSpec.Parse(spec, path)));
     }
 }

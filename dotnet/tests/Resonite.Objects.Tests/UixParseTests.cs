@@ -12,7 +12,7 @@ public class UixParseTests
     public void A_spec_held_as_a_tree_reads_to_the_record_its_text_reads_to(string path)
     {
         string text = File.ReadAllText(path);
-        Assert.Equal(Canonical(UixSpec.Parse(text)), Canonical(UixSpec.Parse((JsonObject)JsonNode.Parse(text)!)));
+        Assert.Equal(UixFixtures.Canonical(UixSpec.Parse(text)), UixFixtures.Canonical(UixSpec.Parse((JsonObject)JsonNode.Parse(text)!)));
     }
 
     [Fact]
@@ -21,7 +21,7 @@ public class UixParseTests
         string text = File.ReadAllText(Path.Combine(RepositoryPaths.Root, "fixtures", "uix", "controls.json"));
         var changed = (JsonObject)JsonNode.Parse(text)!;
         changed["spec"]!["props"] = new JsonObject { ["size"] = new JsonArray(1, 2) };
-        Assert.NotEqual(Canonical(UixSpec.Parse(text)), Canonical(UixSpec.Parse(changed)));
+        Assert.NotEqual(UixFixtures.Canonical(UixSpec.Parse(text)), UixFixtures.Canonical(UixSpec.Parse(changed)));
     }
 
     [Fact]
@@ -46,14 +46,5 @@ public class UixParseTests
         {
             File.Delete(path);
         }
-    }
-
-    private static string Canonical(UixDocument document) => string.Join("\n", Describe(document.Root, document.Name + document.RadiantStyle));
-
-    private static IEnumerable<string> Describe(UixElement element, string path)
-    {
-        yield return $"{path}|{element.Type}|{element.Id}|{element.Label}|{element.Props.ToJsonString()}|{element.Style?.ToJsonString()}|{element.Bind?.ToJsonString()}|{element.Actions?.ToJsonString()}";
-        foreach (var child in element.Children.SelectMany((child, index) => Describe(child, $"{path}/{index}")))
-            yield return child;
     }
 }
