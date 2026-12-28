@@ -26,7 +26,7 @@ public static class Program
                                 [--catalog CATALOG.json] [--object NAME]
           resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json
                                 [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]]
-                                [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--allow-light-loss LOSS[,LOSS]] [--allow-node-loss LOSS[,LOSS]] [--normalize-light-intensity] [--mesh-encoding lz4|lzma] [--subdivide-linear-rotations]
+                                [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--allow-light-loss LOSS[,LOSS]] [--allow-node-loss LOSS[,LOSS]] [--normalize-light-intensity] [--mesh-encoding lz4|lzma] [--leave-out-unused-vertices] [--subdivide-linear-rotations]
                                 [--materials OVERRIDES.json] [--uncompressed-textures] [--text OUT.rcode]
           resonite-objects read FILE(.resonitepackage|.brson) [--catalog CATALOG.json] [--out OUT.rcode] [--discard-graph-layout]
           resonite-objects layers SPEC.json --out OUT.resonitepackage --profile PROFILE.json
@@ -59,7 +59,7 @@ public static class Program
                light-range-node-scale, spot-inner-cone); --normalize-light-intensity divides every light by the brightest
                when it is above 1, as the engine's own model import does. --allow-node-loss node-matrix-shear writes a node whose matrix
                shears by more than float rounding without the shear, and reports the largest error. --mesh-encoding lzma writes every
-               MeshX LZMA compressed instead of LZ4: smaller, lossless, slower to load. Its animations are AnimX assets played by one Animator; --allow-animation-loss accepts the losses of
+               MeshX LZMA compressed instead of LZ4: smaller, lossless, slower to load. --leave-out-unused-vertices writes only the vertices a point, line or triangle index names; otherwise every vertex of a mesh's accessors is written. Its animations are AnimX assets played by one Animator; --allow-animation-loss accepts the losses of
                Resonite.Assets' converter (rotation-linear-nlerp, animation-pointer-channels, channels-without-node), and
                --allow-mesh-loss those of its mesh converter (uv-flip-rounding, custom-attributes and the others it names when it
                refuses). --subdivide-linear-rotations adds slerp keys inside linear rotation segments so they
@@ -176,7 +176,7 @@ public static class Program
         var meshLosses = new HashSet<string>(StringComparer.Ordinal);
         var lightLosses = new HashSet<string>(StringComparer.Ordinal);
         var nodeLosses = new HashSet<string>(StringComparer.Ordinal);
-        bool uncompressedTextures = false, subdivideLinearRotations = false, normalizeLightIntensity = false;
+        bool uncompressedTextures = false, leaveOutUnusedVertices = false, subdivideLinearRotations = false, normalizeLightIntensity = false;
         var meshEncoding = Resonite.Assets.Compression.AssetEncoding.Lz4;
         string? materialOverridesPath = null;
         WriteArguments read = WriteArguments.Read(arguments, "import-gltf takes one file", (argument, value) =>
@@ -185,6 +185,7 @@ public static class Program
             {
                 case "--leave": leave.UnionWith(CommandLine.Names(value())); break;
                 case "--uncompressed-textures": uncompressedTextures = true; break;
+                case "--leave-out-unused-vertices": leaveOutUnusedVertices = true; break;
                 case "--subdivide-linear-rotations": subdivideLinearRotations = true; break;
                 case "--normalize-light-intensity": normalizeLightIntensity = true; break;
                 case "--mesh-encoding":
@@ -219,7 +220,7 @@ public static class Program
             NodeLosses = nodeLosses,
             NormalizeLightIntensity = normalizeLightIntensity,
             MeshEncoding = meshEncoding,
-            Mesh = new GltfMeshOptions { AllowedLosses = meshLosses },
+            Mesh = new GltfMeshOptions { AllowedLosses = meshLosses, LeaveOutUnusedVertices = leaveOutUnusedVertices },
             UncompressedTextures = uncompressedTextures,
             SubdivideLinearRotations = subdivideLinearRotations,
             MaterialOverrides = materialOverridesPath is null ? new Dictionary<int, GltfMaterialOverride>() : GltfMaterialOverrides.Read(materialOverridesPath),

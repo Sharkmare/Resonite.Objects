@@ -133,6 +133,7 @@ public static partial class GltfPackageWriter
         SkinIndex = skin,
         AllowedLosses = allowedLosses,
         InfluenceTrim = chosen.InfluenceTrim,
+        LeaveOutUnusedVertices = chosen.LeaveOutUnusedVertices,
         VertexColourProfile = chosen.VertexColourProfile,
     };
 }

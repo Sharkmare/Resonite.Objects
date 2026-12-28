@@ -251,6 +251,48 @@ public class GltfPackageWriterTests
         }
     }
 
+    [Fact]
+    public void Unused_vertices_are_left_out_only_when_the_command_line_asks()
+    {
+        var kept = ImportUnused();
+        var left = ImportUnused("--leave-out-unused-vertices");
+
+        Assert.Equal(17, kept.VertexCount);
+        Assert.Equal(10, left.VertexCount);
+        Assert.Equal(Corners(kept), Corners(left));
+
+        static IEnumerable<Resonite.Assets.Values.Float3> Corners(Resonite.Assets.Meshes.Mesh mesh) =>
+            mesh.Submeshes.SelectMany(submesh => submesh!.Indices).Select(index => mesh.Positions[index]).ToArray();
+    }
+
+    private static Resonite.Assets.Meshes.Mesh ImportUnused(params string[] flags)
+    {
+        string package = Path.Combine(Path.GetTempPath(), $"unused_{Guid.NewGuid():N}.resonitepackage");
+        string text = Path.ChangeExtension(package, ".rcode");
+        try
+        {
+            string[] arguments = ["import-gltf", GltfFixtures.PathOf("gltf/shared_vertices_partly_used"), "--out", package, "--text", text,
+                "--profile", RepositoryPaths.Profile, "--catalog", GltfFixtures.Catalog, "--allow-mesh-loss", "bone-influences-over-4,line-primitives"];
+            var errors = new StringWriter();
+            int exit = Resonite.Objects.Cli.Program.Run([.. arguments, .. flags], new StringWriter(), errors);
+            Assert.True(exit == Resonite.Objects.Cli.Program.Saved, errors.ToString());
+            return Assert.Single(ReadMeshes(File.ReadAllText(text), package)).Value;
+        }
+        finally
+        {
+            File.Delete(package);
+            File.Delete(text);
+        }
+    }
+
+    private static Dictionary<string, Resonite.Assets.Meshes.Mesh> ReadMeshes(string text, string package)
+    {
+        using var opened = Resonite.Assets.Packages.ResonitePackage.Open(package);
+        return System.Text.RegularExpressions.Regex.Matches(text, "StaticMesh as (\\w+) \\{ URL = \"([^\"]+)\" \\}")
+            .ToDictionary(match => match.Groups[1].Value,
+                match => Resonite.Assets.Meshes.MeshXFormat.Read(new MemoryStream(opened.ReadAsset(Resonite.Assets.Packages.PackageLayout.SignatureFromUrl(match.Groups[2].Value)!))));
+    }
+
     private static JsonObject Material(JsonObject file) => file["materials"]![0]!.AsObject();
 
     private static (GltfPackageResult Result, Dictionary<string, Resonite.Assets.Meshes.Mesh> Meshes) WriteAndReadMeshes(string path)
@@ -258,11 +300,7 @@ public class GltfPackageWriterTests
         var (result, package) = GltfFixtures.WriteFile(path, GltfCatalog, Profile, new GltfPackageOptions());
         try
         {
-            using var opened = Resonite.Assets.Packages.ResonitePackage.Open(package);
-            var meshes = System.Text.RegularExpressions.Regex.Matches(result.Text, "StaticMesh as (\\w+) \\{ URL = \"([^\"]+)\" \\}")
-                .ToDictionary(match => match.Groups[1].Value,
-                    match => Resonite.Assets.Meshes.MeshXFormat.Read(new MemoryStream(opened.ReadAsset(Resonite.Assets.Packages.PackageLayout.SignatureFromUrl(match.Groups[2].Value)!))));
-            return (result, meshes);
+            return (result, ReadMeshes(result.Text, package));
         }
         finally
         {

@@ -46,7 +46,7 @@ Exit codes: 0 saved, 1 the file has errors or holds something version 1 cannot s
 
 ## Writing a glTF file as a package
 
-`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]] [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--allow-light-loss LOSS[,LOSS]] [--allow-node-loss LOSS[,LOSS]] [--normalize-light-intensity] [--mesh-encoding lz4|lzma] [--subdivide-linear-rotations] [--materials OVERRIDES.json] [--uncompressed-textures] [--text OUT.rcode]`
+`resonite-objects import-gltf FILE.glb --out OUT.resonitepackage --profile PROFILE.json [--catalog CATALOG.json] [--leave FINDING[,FINDING]] [--leave-out PART[,PART]] [--allow-animation-loss LOSS[,LOSS]] [--allow-mesh-loss LOSS[,LOSS]] [--allow-light-loss LOSS[,LOSS]] [--allow-node-loss LOSS[,LOSS]] [--normalize-light-intensity] [--mesh-encoding lz4|lzma] [--leave-out-unused-vertices] [--subdivide-linear-rotations] [--materials OVERRIDES.json] [--uncompressed-textures] [--text OUT.rcode]`
 
 The engine's own model import loses part of what a glTF file says (Resonite.Assets catalogs each loss in `catalog/import_findings.json`). A package does not go through that import, so it can hold what the file's author wrote. `import-gltf` writes the default scene of a static glTF file as a ResonitePackage:
 
@@ -73,7 +73,7 @@ Textures keep the engine's default block compression on the GPU, which loses det
 
 `--leave` names findings to write as if the file had said nothing about them: each member involved keeps the value the engine gives a new component. That is also how a refused material is accepted. `--text` writes the object as Resonite Code too; the package is saved from that text through the checker. The catalog needs the components the writer uses; [fixtures/catalog/gltf-package-catalog.json](fixtures/catalog/gltf-package-catalog.json) holds them for the tested build.
 
-Every mesh goes through Resonite.Assets' mesh converter, whose losses are refused by name until `--allow-mesh-loss` (`Mesh.AllowedLosses` in the options) accepts them: `uv-flip-rounding`, for one, moves a texture coordinate below V 0.5 by up to 2^-25 when V is flipped into the engine's convention, and `custom-attributes` drops vertex attributes no MeshX stream holds. The refusal names every mesh and loss at once.
+Every mesh goes through Resonite.Assets' mesh converter, whose losses are refused by name until `--allow-mesh-loss` (`Mesh.AllowedLosses` in the options) accepts them: `uv-flip-rounding`, for one, moves a texture coordinate below V 0.5 by up to 2^-25 when V is flipped into the engine's convention, and `custom-attributes` drops vertex attributes no MeshX stream holds. The refusal names every mesh and loss at once. Meshes that share large accessors each hold every vertex of them; `--leave-out-unused-vertices` (`Mesh.LeaveOutUnusedVertices` in the options) writes only the vertices a point, line or triangle index names.
 
 glTF interpolates linear rotation keys with slerp and the engine with nlerp, so a linear rotation segment whose two paths part by more than a millionth of a radian is the animation loss `rotation-linear-nlerp`. `--subdivide-linear-rotations` (`SubdivideLinearRotations` in the options) keeps the motion instead: Resonite.Assets adds slerp keys inside each such segment until the engine's path stays within that bound, the file's own keys unchanged, and the report names how many keys each animation gained (`animation-rotations-subdivided`).
 
