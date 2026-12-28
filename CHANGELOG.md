@@ -4,6 +4,10 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- build: Pin Assets b1fb218 (8923ff9)
+- perf: Convert glTF meshes in parallel (30a05f4)
+- feat: Fit skewed node matrices and count dropped shear (bbfe2f5)
+- fix: Refuse glTF scenes before writing meshes (0936bee)
 - build: Pin Assets 6aee344 and Code 902ded8 (63c15f2)
 - fix: Report library refusals instead of crashing (64fc38b)
 - refactor: Use the Assets math and hex helpers (f8da9cc)
