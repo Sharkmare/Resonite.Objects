@@ -26,21 +26,21 @@ public sealed partial class ObjectRecordWriter
     {
         MemberKind.Field => ValueEncoder.Encode(value, member.Type!, _catalog),
         MemberKind.Reference or MemberKind.Drive => ReferenceValue(value),
-        MemberKind.List => ElementsOf(value, owner, path, (item, id) => Field(id, ValueEncoder.Encode(item, member.Type!, _catalog))),
-        MemberKind.ReferenceList => ElementsOf(value, owner, path, (item, id) => Field(id, ReferenceValue(item))),
+        MemberKind.List => ElementsOf(value, owner, path, (item, id, _) => Field(id, ValueEncoder.Encode(item, member.Type!, _catalog))),
+        MemberKind.ReferenceList => ElementsOf(value, owner, path, (item, id, _) => Field(id, ReferenceValue(item))),
         MemberKind.Type => TypeValue(value),
-        MemberKind.TypeList => ElementsOf(value, owner, path, (item, id) => Field(id, TypeValue(item))),
+        MemberKind.TypeList => ElementsOf(value, owner, path, (item, id, _) => Field(id, TypeValue(item))),
         MemberKind.Delegate => DelegateValue(value),
-        MemberKind.DelegateList => ElementsOf(value, owner, path, (item, id) => Field(id, DelegateValue(item))),
+        MemberKind.DelegateList => ElementsOf(value, owner, path, (item, id, _) => Field(id, DelegateValue(item))),
         MemberKind.Array => ArrayValue(member, value),
-        MemberKind.StructList => StructElements(member, value, owner, path),
+        MemberKind.StructList => ElementsOf(value, owner, path, (item, id, elementPath) => SaveMember(member.Value!, item, id, owner, elementPath)),
         MemberKind.Dictionary => DictionaryValue(member, value),
         MemberKind.Playback => PlaybackValue(value),
         _ => throw new ObjectSaveException($"version 1 cannot save the {member.Kind} member {member.Name}"),
     };
 
     // Each element is saved as a member of its own, with the ID a reference to @id.List[N] names.
-    private DataTreeList ElementsOf(Expression value, object? owner, string? path, Func<Expression, string, DataTreeNode> save)
+    private DataTreeList ElementsOf(Expression value, object? owner, string? path, Func<Expression, string, string?, DataTreeNode> save)
     {
         var list = new DataTreeList();
         var items = ((ListExpression)value).Items;
@@ -49,22 +49,7 @@ public sealed partial class ObjectRecordWriter
             string? elementPath = path is null ? null : $"{path}[{index}]";
             if (owner is not null && elementPath is not null)
                 _writtenMembers.Add((owner, elementPath));
-            list.Add(save(items[index], IdAt(owner, elementPath)));
-        }
-
-        return list;
-    }
-
-    private DataTreeList StructElements(CatalogMember member, Expression value, object? owner, string? path)
-    {
-        var list = new DataTreeList();
-        var items = ((ListExpression)value).Items;
-        for (var index = 0; index < items.Count; index++)
-        {
-            string? elementPath = path is null ? null : $"{path}[{index}]";
-            if (owner is not null && elementPath is not null)
-                _writtenMembers.Add((owner, elementPath));
-            list.Add(SaveMember(member.Value!, items[index], IdAt(owner, elementPath), owner, elementPath));
+            list.Add(save(items[index], IdAt(owner, elementPath), elementPath));
         }
 
         return list;
