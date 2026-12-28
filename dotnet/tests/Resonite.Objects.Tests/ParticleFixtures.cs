@@ -40,7 +40,6 @@ internal static class ParticleFixtures
         return package.ReadMainTree();
     }
 
-    /// <summary>A copy of the effect with its modules changed.</summary>
     public static ParticleEffect WithModules(this ParticleEffect effect, Func<List<ParticleComponent>, IEnumerable<ParticleComponent>> change) =>
         effect with { Modules = [.. change([.. effect.Modules])] };
 }
