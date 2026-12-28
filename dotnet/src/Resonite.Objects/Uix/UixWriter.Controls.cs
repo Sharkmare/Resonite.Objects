@@ -10,7 +10,7 @@ public static partial class UixWriter
 {
     private sealed partial class Build
     {
-        // buildUIX's tabs without the ButtonValueSet<int> on each tab, a press action Resonite.Code writes.
+        // Tabs without the ButtonValueSet<int> on each tab, a press action Resonite.Code writes.
         private void TabsElement(UiBuilder ui, UixElement element, (float MinWidth, float MinHeight, float PreferredWidth, float PreferredHeight, float FlexibleWidth, float FlexibleHeight) sizesBefore)
         {
             var labels = ((JsonArray)element.Prop("labels")!).Select((label, index) => label is not null && label.GetValueKind() == JsonValueKind.String
@@ -74,7 +74,7 @@ public static partial class UixWriter
             button.Set("BaseColor", UiColor.White.Text);
         }
 
-        // buildUIX's dropdown less its ButtonToggle and ButtonValueSets, the presses Resonite.Code writes.
+        // The dropdown less its ButtonToggle and ButtonValueSets, the presses Resonite.Code writes.
         private (UiSlot Slot, UiComponent Main) DropdownElement(UiBuilder ui, UixElement element)
         {
             string valueType = StringProp(element, "valueType");
@@ -158,7 +158,7 @@ public static partial class UixWriter
             return (column.Slot, main);
         }
 
-        // As buildUIX, an icon's slot is made first for ForceNext and its tint written after, by the hook.
+        // An icon's slot is made first for ForceNext and its tint written after, by the hook.
         private UiComponent ButtonElement(UiBuilder ui, UixElement element)
         {
             string label = StringProp(element, "label");

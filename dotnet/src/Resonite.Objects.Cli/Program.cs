@@ -74,10 +74,10 @@ public static class Program
                masks and weights, each clip an AnimX asset of the package. SPEC.json names the bones and the
                clips (paths relative to it). --text writes the object as Resonite Code too. Exit 0: written;
                1: the stack is refused or does not check; 2: misuse.
-        ui     writes a UIX canvas from a spec in the vocabulary of our internal EX0Link mod's buildUIX, each
-               element made as UIBuilder makes it. An unknown key, prop or style key, or one not written yet, is
-               refused by name. --text writes the object as Resonite Code too. Exit 0: written; 1: the spec is
-               refused or does not check; 2: misuse.
+        ui     writes a UIX canvas from a JSON UI spec (docs/uix.md), each element made as UIBuilder makes
+               it. An unknown key, prop or style key, or one not written yet, is refused by name. --text writes
+               the object as Resonite Code too. Exit 0: written; 1: the spec is refused or does not check;
+               2: misuse.
         uix-vocabulary  writes the names a UI spec may use (types, props per type, style keys, value types, colours) as
                JSON, for tools that complete or check a spec. Exit 0: written; 2: misuse.
         map-bones  maps each skeleton onto the BipedRig bones from its structure and its names, and writes

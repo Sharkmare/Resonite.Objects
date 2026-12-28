@@ -8,7 +8,7 @@ using static Resonite.Objects.Uix.UixValues;
 namespace Resonite.Objects.Uix;
 
 // A record without the text assets Text.OnAttach shares shows no text, so they go in the Assets slot.
-/// <summary>Writes a UI spec as Resonite Code, each element made with the UIBuilder calls buildUIX uses.</summary>
+/// <summary>Writes a UI spec as Resonite Code, each element made with UIBuilder's calls.</summary>
 public static partial class UixWriter
 {
     public const string AssetHolderName = "Assets";
@@ -270,7 +270,7 @@ public static partial class UixWriter
             ui.PopStyle();
         }
 
-        // A value written into a field the spec binds, as buildUIX writes props.value through the bound field.
+        // A value written into a field the spec binds: props.value goes through the bound field.
         private static void SetField(UiReference field, string value)
         {
             switch (field)

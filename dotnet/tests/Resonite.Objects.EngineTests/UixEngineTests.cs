@@ -69,14 +69,14 @@ public class UixEngineTests(OfflineEngineFixture fixture)
     }
 
     [Fact]
-    public void The_radiant_tabs_saved_from_their_spec_save_as_buildUIX_makes_them_without_their_actions()
+    public void The_radiant_tabs_saved_from_their_spec_save_as_UIBuilder_makes_them_without_their_actions()
     {
         var document = UixFixtures.TabsRadiant();
         Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));
     }
 
     [Fact]
-    public void The_tabs_and_dropdowns_saved_from_their_spec_save_as_buildUIX_makes_them_without_their_actions()
+    public void The_tabs_and_dropdowns_saved_from_their_spec_save_as_UIBuilder_makes_them_without_their_actions()
     {
         var document = UixFixtures.Tabs();
         Assert.Equal(Array.Empty<string>(), RecordEquality.Differences(EngineBuilt(document), Written(document)));

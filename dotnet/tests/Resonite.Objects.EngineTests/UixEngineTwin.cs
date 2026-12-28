@@ -9,7 +9,7 @@ using Resonite.Objects.Uix;
 namespace Resonite.Objects.EngineTests;
 
 // In engine terms: a backstop only when asked, and the text assets in the holder, as the writer does.
-/// <summary>A UI spec built with the engine's own UIBuilder, element by element as buildUIX builds it.</summary>
+/// <summary>A UI spec built with the engine's own UIBuilder, element by element.</summary>
 internal static class UixEngineTwin
 {
     private static readonly MethodInfo InitializeDefaultFont = typeof(TextRenderHelper).GetMethod("InitializeDefaultFont", BindingFlags.NonPublic | BindingFlags.Static)

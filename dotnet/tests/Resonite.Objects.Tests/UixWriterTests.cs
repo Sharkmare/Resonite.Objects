@@ -212,7 +212,7 @@ public class UixWriterTests
 
     // A bind copies control to field, field to a progress bar, or sets the control's own target.
     [Fact]
-    public void Each_control_binds_the_way_buildUIX_binds_it()
+    public void Each_control_binds_its_value_to_the_field()
     {
         string text = UixWriter.Write(UixSpec.Parse(Spec("""
             { "type": "text", "id": "title" },

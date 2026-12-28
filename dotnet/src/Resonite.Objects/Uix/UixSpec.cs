@@ -5,8 +5,8 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Uix;
 
-// A saved object is refused where the mod would warn and build on, so all problems are thrown at once.
-/// <summary>Reads a UI spec in the vocabulary of our internal EX0Link mod's buildUIX (docs/uix.md).</summary>
+// Any problem refuses the spec, and all are thrown at once.
+/// <summary>Reads a JSON UI spec (docs/uix.md).</summary>
 public static class UixSpec
 {
     public const string DefaultName = "UIX";
@@ -38,7 +38,7 @@ public static class UixSpec
 
     private static string[] Names(PropSpec[] props) => [.. props.Select(prop => prop.Name)];
 
-    // Props the mod takes that a saved object cannot hold yet, with the reason.
+    // Props the format names that a saved object cannot hold yet, with the reason.
     private static readonly Dictionary<string, string> LaterProps = new(StringComparer.Ordinal)
     {
         ["canvas.zwriteBackground"] = "is not written yet",

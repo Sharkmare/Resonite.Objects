@@ -9,7 +9,7 @@ namespace Resonite.Objects.EngineTests;
 /// <summary>The default fonts served from local files, and a text's width as Text.PrepareCompute lays it out.</summary>
 internal static class UixFonts
 {
-    public const string Sample = "Silvally types 0123456789";
+    public const string Sample = "Resonite types 0123456789";
     private const float SampleSize = 32f;
     private const int FontLoadMaxFrames = 2000;
     private const int FontLoadSleepMilliseconds = 5;
