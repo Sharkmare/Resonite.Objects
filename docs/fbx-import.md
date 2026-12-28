@@ -28,4 +28,4 @@ Each is a finding id on the report, printed as a warning.
 
 ## Proof
 
-`testing/engine_probes/fbx_package_live.py` in the workspace saves each file, spawns the package beside the engine's own import of the same file on the SERAPHIM node client, and compares every model's slot with the product of the engine's chain for it. It then sets the package Animator to each key time and compares every driven slot member with the clip's own keys, read through the engine. The engine tests `FbxPackageEngineTests` do the same offline.
+Measured on a live client, engine version 2026.12.17.1160, against the engine's own import: each package is spawned beside the engine's import of the same file and every model's slot is compared with the product of the engine's chain for it. The package Animator is then set to each key time and every driven slot member is compared with the clip's own keys, read through the engine. The engine tests `FbxPackageEngineTests` do the same offline.

@@ -22,9 +22,9 @@
 - **Additive animation layers.** Layers that add their clip's change to the pose below by a weight, composed by ProtoFlux saved with the object.
 - **Externals.** Resolve an `external` at install time instead of refusing it.
 - **Import into a package.** Bring the rest of a model into the package: glTF cameras, and `.blend`.
-- **Negative scale.** A glTF package keeps a node's negative scale on its slot, which the engine's model import drops (Resonite.Assets finding RASSET-30). A node render shows the kept scale drawing the faces the same scene draws with its transforms baked into the vertices (`testing/engine_probes/gltf_render`, check `mirror`). Left: a toggle that bakes the reflection into the MeshX instead.
+- **Negative scale.** A glTF package keeps a node's negative scale on its slot, which the engine's model import drops. Measured by rendering on a live client, engine version 2026.12.15.39: the kept scale draws the faces the same scene draws with its transforms baked into the vertices. Left: a toggle that bakes the reflection into the MeshX instead.
 - **Read back engine-saved records.** Graphs saved from text read back. Records the engine saved are still refused: they need the generated catalog and hold null delegates, computed members, references to the record's own assets and components at older versions.
-- **UIX actions.** What a press does, written by Resonite.Code at the seam each control leaves (RCODE-18), tabs and dropdowns included; the spec read from Code's `ui` syntax as well as JSON.
+- **UIX actions.** What a press does, written by Resonite.Code at the seam each control leaves, tabs and dropdowns included; the spec read from Code's `ui` syntax as well as JSON.
 - **UIX, match the in-game save.** An opt-in mode that puts the default font and text material in the record's top-level Assets, as an in-game save does, once Resonite.Code writes top-level record assets. A text with no font stays a refusal.
 - **Animated atlases.** An animated image as an object: AtlasInfo and UVAtlasAnimator timed by an Animator playing an AnimX clip, each frame at its own delay; a world-time driver as an option. A world form on a quad and a UIX form on a RawImage.
 - **HTML to UIX.** A module users opt into that turns an HTML page into UIX through the builder, with its measured limits and its diff check.
