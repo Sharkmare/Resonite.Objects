@@ -64,9 +64,8 @@ public static class FbxPackageWriter
     public static FbxPackageResult Write(string fbxPath, string packagePath, Catalog catalog, SaveProfile profile, FbxPackageOptions? options = null)
     {
         options ??= new FbxPackageOptions();
-        var unknownParts = options.LeaveOut.Where(part => !FbxLeaveOut.All.Contains(part)).ToList();
-        if (unknownParts.Count > 0)
-            throw new FbxPackageException([$"{string.Join(", ", unknownParts)} is not a part the FBX package writer can leave out; it can leave out {string.Join(", ", FbxLeaveOut.All)}"]);
+        if (UnknownNames.Message(options.LeaveOut, FbxLeaveOut.All, "is not a part the FBX package writer can leave out; it can leave out") is { } message)
+            throw new FbxPackageException([message]);
         FbxSceneFile scene = FbxSceneFile.Read(fbxPath);
         var refusals = new List<string>();
         var warnings = new List<string>();

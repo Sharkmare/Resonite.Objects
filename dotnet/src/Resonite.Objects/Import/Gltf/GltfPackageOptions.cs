@@ -43,23 +43,19 @@ public sealed class GltfPackageOptions
 
     internal void Validate()
     {
-        var unknown = LeaveAtEngineDefault.Where(id => !GltfFindings.All.Contains(id)).ToList();
-        if (unknown.Count > 0)
-            throw new GltfPackageException([$"{string.Join(", ", unknown)} is not a finding the glTF package writer handles; it handles {string.Join(", ", GltfFindings.All)}"]);
-        var unknownParts = LeaveOut.Where(id => !GltfLeaveOut.All.Contains(id)).ToList();
-        if (unknownParts.Count > 0)
-            throw new GltfPackageException([$"{string.Join(", ", unknownParts)} is not a part the glTF package writer can leave out; it can leave out {string.Join(", ", GltfLeaveOut.All)}"]);
-        var unknownMeshLosses = Mesh.AllowedLosses.Where(name => !GltfToMesh.LossNames.Contains(name)).ToList();
-        if (unknownMeshLosses.Count > 0)
-            throw new GltfPackageException([$"{string.Join(", ", unknownMeshLosses)} is not a mesh loss; the mesh conversion defines {string.Join(", ", GltfToMesh.LossNames)}"]);
-        var unknownLightLosses = LightLosses.Where(name => !GltfLightText.LossNames.Contains(name)).ToList();
-        if (unknownLightLosses.Count > 0)
-            throw new GltfPackageException([$"{string.Join(", ", unknownLightLosses)} is not a light loss; the light writer defines {string.Join(", ", GltfLightText.LossNames)}"]);
-        var unknownNodeLosses = NodeLosses.Where(name => !GltfNodeLosses.All.Contains(name)).ToList();
-        if (unknownNodeLosses.Count > 0)
-            throw new GltfPackageException([$"{string.Join(", ", unknownNodeLosses)} is not a node loss; the package writer defines {string.Join(", ", GltfNodeLosses.All)}"]);
+        Refuse(LeaveAtEngineDefault, GltfFindings.All, "is not a finding the glTF package writer handles; it handles");
+        Refuse(LeaveOut, GltfLeaveOut.All, "is not a part the glTF package writer can leave out; it can leave out");
+        Refuse(Mesh.AllowedLosses, GltfToMesh.LossNames, "is not a mesh loss; the mesh conversion defines");
+        Refuse(LightLosses, GltfLightText.LossNames, "is not a light loss; the light writer defines");
+        Refuse(NodeLosses, GltfNodeLosses.All, "is not a node loss; the package writer defines");
         if (Mesh.MeshIndex is not null || Mesh.MeshName is not null)
             throw new GltfPackageException(["the package holds every mesh of the file, so a mesh is not chosen"]);
+    }
+
+    private static void Refuse(IEnumerable<string> given, IEnumerable<string> known, string between)
+    {
+        if (UnknownNames.Message(given, known, between) is { } message)
+            throw new GltfPackageException([message]);
     }
 }
 

@@ -88,7 +88,7 @@ public sealed class HandRegions
     /// <summary>The finger each triangle mostly belongs to, or null.</summary>
     public Finger?[] TriangleOwner { get; }
 
-    private static int[] TrianglesWithin(int[] triangles, Func<int, bool> contains)
+    internal static int[] TrianglesWithin(int[] triangles, Func<int, bool> contains)
     {
         var selected = new List<int>();
         for (int triangle = 0; triangle < triangles.Length / 3; triangle++)

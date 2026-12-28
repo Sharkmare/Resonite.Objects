@@ -144,14 +144,5 @@ public sealed record PosedHands(
         return crossings;
     }
 
-    private int[] Within(int region)
-    {
-        var selected = new List<int>();
-        for (int triangle = 0; triangle < Triangles.Length / 3; triangle++)
-        {
-            if (Region[Triangles[triangle * 3]] == region && Region[Triangles[triangle * 3 + 1]] == region && Region[Triangles[triangle * 3 + 2]] == region)
-                selected.Add(triangle);
-        }
-        return [.. selected];
-    }
+    private int[] Within(int region) => HandRegions.TrianglesWithin(Triangles, vertex => Region[vertex] == region);
 }

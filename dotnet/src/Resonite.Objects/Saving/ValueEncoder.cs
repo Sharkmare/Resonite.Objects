@@ -10,7 +10,7 @@ namespace Resonite.Objects.Saving;
 public static partial class ValueEncoder
 {
     [GeneratedRegex("^(bool|byte|sbyte|short|ushort|int|uint|long|ulong|float|double)([234])$")]
-    private static partial Regex VectorName();
+    internal static partial Regex VectorName();
 
     public static DataTreeNode Encode(Expression value, string typeName, Catalog catalog)
     {

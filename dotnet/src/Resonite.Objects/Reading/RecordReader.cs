@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Resonite.Assets.DataTrees;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
+using Resonite.Objects.Saving;
 using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Reading;
@@ -35,9 +36,6 @@ public sealed partial class RecordReader
     private const string SpaceComponent = "DynamicVariableSpace";
     private const string ValueVariableComponent = "DynamicValueVariable";
     private const string ReferenceVariableComponent = "DynamicReferenceVariable";
-
-    [GeneratedRegex("^(bool|byte|sbyte|short|ushort|int|uint|long|ulong|float|double)([234])$")]
-    private static partial Regex VectorName();
 
     private readonly Catalog _catalog;
     private readonly List<string> _reasons = [];
@@ -567,7 +565,7 @@ public sealed partial class RecordReader
         string type = typeName.TrimEnd('?');
         if (_catalog.FindType(type) is { Kind: TypeKind.Enum } enumType)
             return Enum(data, enumType, where);
-        var vector = VectorName().Match(type);
+        var vector = ValueEncoder.VectorName().Match(type);
         if (vector.Success)
             return Call(type, data, vector.Groups[1].Value, int.Parse(vector.Groups[2].Value, CultureInfo.InvariantCulture), where);
         switch (type)
