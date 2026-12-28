@@ -141,38 +141,17 @@ public static class Program
 
     private static int RunSave(string[] arguments, TextWriter output)
     {
-        string? source = null, outPath = null, profilePath = null, catalogPath = null, objectName = null;
-        for (var index = 0; index < arguments.Length; index++)
+        string? objectName = null;
+        WriteArguments read = WriteArguments.Read(arguments, "save takes one file", (argument, value) =>
         {
-            switch (arguments[index])
-            {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--profile": profilePath = Value(arguments, ref index); break;
-                case "--catalog": catalogPath = Value(arguments, ref index); break;
-                case "--object": objectName = Value(arguments, ref index); break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    if (source is not null)
-                        throw new UsageException("save takes one file");
-                    source = arguments[index];
-                    break;
-            }
-        }
-
-        if (source is null || outPath is null || profilePath is null)
-            throw new UsageException("save needs a file, --out and --profile");
-        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
-        if (string.IsNullOrEmpty(catalogPath))
-            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
-        try
-        {
-            ObjectSaver.FormatFor(outPath);
-        }
-        catch (ObjectSaveException exception)
-        {
-            throw new UsageException(exception.Message);
-        }
+            if (argument != "--object")
+                return false;
+            objectName = value();
+            return true;
+        }, takesText: false);
+        var (source, outPath, profilePath) = read.Required("save needs a file, --out and --profile");
+        string catalogPath = CommandLine.CatalogPath(read.Catalog);
+        CommandLine.Format(outPath);
 
         var catalog = Catalog.Load(catalogPath);
         var profile = SaveProfile.Load(profilePath);
@@ -191,7 +170,6 @@ public static class Program
 
     private static int RunImportGltf(string[] arguments, TextWriter output)
     {
-        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
         var leave = new HashSet<string>(StringComparer.Ordinal);
         var leaveOut = new HashSet<string>(StringComparer.Ordinal);
         var animationLosses = new HashSet<string>(StringComparer.Ordinal);
@@ -201,95 +179,76 @@ public static class Program
         bool uncompressedTextures = false, subdivideLinearRotations = false, normalizeLightIntensity = false;
         var meshEncoding = Resonite.Assets.Compression.AssetEncoding.Lz4;
         string? materialOverridesPath = null;
-        for (var index = 0; index < arguments.Length; index++)
+        WriteArguments read = WriteArguments.Read(arguments, "import-gltf takes one file", (argument, value) =>
         {
-            switch (arguments[index])
+            switch (argument)
             {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--profile": profilePath = Value(arguments, ref index); break;
-                case "--catalog": catalogPath = Value(arguments, ref index); break;
-                case "--text": textPath = Value(arguments, ref index); break;
-                case "--leave": leave.UnionWith(Names(arguments, ref index)); break;
+                case "--leave": leave.UnionWith(CommandLine.Names(value())); break;
                 case "--uncompressed-textures": uncompressedTextures = true; break;
                 case "--subdivide-linear-rotations": subdivideLinearRotations = true; break;
                 case "--normalize-light-intensity": normalizeLightIntensity = true; break;
                 case "--mesh-encoding":
-                    meshEncoding = Value(arguments, ref index) switch
+                    meshEncoding = value() switch
                     {
                         "lz4" => Resonite.Assets.Compression.AssetEncoding.Lz4,
                         "lzma" => Resonite.Assets.Compression.AssetEncoding.Lzma,
                         var other => throw new UsageException($"--mesh-encoding is lz4 or lzma, not {other}"),
                     };
                     break;
-                case "--materials": materialOverridesPath = Value(arguments, ref index); break;
-                case "--leave-out": leaveOut.UnionWith(Names(arguments, ref index)); break;
-                case "--allow-animation-loss": animationLosses.UnionWith(Names(arguments, ref index)); break;
-                case "--allow-mesh-loss": meshLosses.UnionWith(Names(arguments, ref index)); break;
-                case "--allow-light-loss": lightLosses.UnionWith(Names(arguments, ref index)); break;
-                case "--allow-node-loss": nodeLosses.UnionWith(Names(arguments, ref index)); break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    if (source is not null)
-                        throw new UsageException("import-gltf takes one file");
-                    source = arguments[index];
-                    break;
+                case "--materials": materialOverridesPath = value(); break;
+                case "--leave-out": leaveOut.UnionWith(CommandLine.Names(value())); break;
+                case "--allow-animation-loss": animationLosses.UnionWith(CommandLine.Names(value())); break;
+                case "--allow-mesh-loss": meshLosses.UnionWith(CommandLine.Names(value())); break;
+                case "--allow-light-loss": lightLosses.UnionWith(CommandLine.Names(value())); break;
+                case "--allow-node-loss": nodeLosses.UnionWith(CommandLine.Names(value())); break;
+                default: return false;
             }
-        }
-
-        if (source is null || outPath is null || profilePath is null)
-            throw new UsageException("import-gltf needs a file, --out and --profile");
+            return true;
+        });
+        var (source, outPath, profilePath) = read.Required("import-gltf needs a file, --out and --profile");
         if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
             throw new UsageException("import-gltf writes a .resonitepackage, which carries the meshes and images");
-        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
-        if (string.IsNullOrEmpty(catalogPath))
-            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+        string catalogPath = CommandLine.CatalogPath(read.Catalog);
 
-        var options = new GltfPackageOptions { LeaveAtEngineDefault = leave, LeaveOut = leaveOut, AnimationLosses = animationLosses, LightLosses = lightLosses, NodeLosses = nodeLosses, NormalizeLightIntensity = normalizeLightIntensity, MeshEncoding = meshEncoding, Mesh = new GltfMeshOptions { AllowedLosses = meshLosses }, UncompressedTextures = uncompressedTextures, SubdivideLinearRotations = subdivideLinearRotations,
-            MaterialOverrides = materialOverridesPath is null ? new Dictionary<int, GltfMaterialOverride>() : GltfMaterialOverrides.Read(materialOverridesPath) };
+        var options = new GltfPackageOptions
+        {
+            LeaveAtEngineDefault = leave,
+            LeaveOut = leaveOut,
+            AnimationLosses = animationLosses,
+            LightLosses = lightLosses,
+            NodeLosses = nodeLosses,
+            NormalizeLightIntensity = normalizeLightIntensity,
+            MeshEncoding = meshEncoding,
+            Mesh = new GltfMeshOptions { AllowedLosses = meshLosses },
+            UncompressedTextures = uncompressedTextures,
+            SubdivideLinearRotations = subdivideLinearRotations,
+            MaterialOverrides = materialOverridesPath is null ? new Dictionary<int, GltfMaterialOverride>() : GltfMaterialOverrides.Read(materialOverridesPath),
+        };
         var result = GltfPackageWriter.Write(source, outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath), options);
-        foreach (var warning in result.Warnings)
-            output.WriteLine($"{source}: warning: {warning}");
-        if (textPath is not null)
-            File.WriteAllText(textPath, result.Text);
-        output.WriteLine($"wrote {outPath}");
+        read.Report(output, result.Text, source, result.Warnings, $"wrote {outPath}");
         return Saved;
     }
 
     private static int RunImportFbx(string[] arguments, TextWriter output)
     {
-        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
         var leaveOut = new HashSet<string>(StringComparer.Ordinal);
         var meshLosses = new HashSet<string>(StringComparer.Ordinal);
         var animationLosses = new HashSet<string>(StringComparer.Ordinal);
-        for (var index = 0; index < arguments.Length; index++)
+        WriteArguments read = WriteArguments.Read(arguments, "import-fbx takes one file", (argument, value) =>
         {
-            switch (arguments[index])
+            switch (argument)
             {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--profile": profilePath = Value(arguments, ref index); break;
-                case "--catalog": catalogPath = Value(arguments, ref index); break;
-                case "--text": textPath = Value(arguments, ref index); break;
-                case "--leave-out": leaveOut.UnionWith(Names(arguments, ref index)); break;
-                case "--allow-mesh-loss": meshLosses.UnionWith(Names(arguments, ref index)); break;
-                case "--allow-animation-loss": animationLosses.UnionWith(Names(arguments, ref index)); break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    if (source is not null)
-                        throw new UsageException("import-fbx takes one file");
-                    source = arguments[index];
-                    break;
+                case "--leave-out": leaveOut.UnionWith(CommandLine.Names(value())); break;
+                case "--allow-mesh-loss": meshLosses.UnionWith(CommandLine.Names(value())); break;
+                case "--allow-animation-loss": animationLosses.UnionWith(CommandLine.Names(value())); break;
+                default: return false;
             }
-        }
-
-        if (source is null || outPath is null || profilePath is null)
-            throw new UsageException("import-fbx needs a file, --out and --profile");
+            return true;
+        });
+        var (source, outPath, profilePath) = read.Required("import-fbx needs a file, --out and --profile");
         if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
             throw new UsageException("import-fbx writes a .resonitepackage, which carries the meshes");
-        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
-        if (string.IsNullOrEmpty(catalogPath))
-            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+        string catalogPath = CommandLine.CatalogPath(read.Catalog);
 
         FbxPackageResult result;
         try
@@ -302,49 +261,32 @@ public static class Program
             output.WriteLine($"resonite-objects: {refusal.Message}");
             return FoundErrors;
         }
-        foreach (string warning in result.Warnings)
-            output.WriteLine($"{source}: warning: {warning}");
-        if (textPath is not null)
-            File.WriteAllText(textPath, result.Text);
-        output.WriteLine($"wrote {outPath}");
+        read.Report(output, result.Text, source, result.Warnings, $"wrote {outPath}");
         return Saved;
     }
 
     private static int RunAtlas(string[] arguments, TextWriter output)
     {
-        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null, name = null;
+        string? name = null;
         var form = AtlasForm.World;
         var timing = AtlasTiming.Always;
         float height = 1f;
-        for (var index = 0; index < arguments.Length; index++)
+        WriteArguments read = WriteArguments.Read(arguments, "atlas takes one file", (argument, value) =>
         {
-            switch (arguments[index])
+            switch (argument)
             {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--profile": profilePath = Value(arguments, ref index); break;
-                case "--catalog": catalogPath = Value(arguments, ref index); break;
-                case "--text": textPath = Value(arguments, ref index); break;
-                case "--name": name = Value(arguments, ref index); break;
-                case "--form": form = Enum.TryParse(Value(arguments, ref index), ignoreCase: true, out AtlasForm parsedForm) ? parsedForm : throw new UsageException("--form is world or ui"); break;
-                case "--timing": timing = Enum.TryParse(Value(arguments, ref index), ignoreCase: true, out AtlasTiming parsedTiming) ? parsedTiming : throw new UsageException("--timing is always or clip"); break;
-                case "--height": height = float.TryParse(Value(arguments, ref index), System.Globalization.CultureInfo.InvariantCulture, out float parsedHeight) ? parsedHeight : throw new UsageException("--height is a number"); break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    if (source is not null)
-                        throw new UsageException("atlas takes one file");
-                    source = arguments[index];
-                    break;
+                case "--name": name = value(); break;
+                case "--form": form = Enum.TryParse(value(), ignoreCase: true, out AtlasForm parsedForm) ? parsedForm : throw new UsageException("--form is world or ui"); break;
+                case "--timing": timing = Enum.TryParse(value(), ignoreCase: true, out AtlasTiming parsedTiming) ? parsedTiming : throw new UsageException("--timing is always or clip"); break;
+                case "--height": height = float.TryParse(value(), System.Globalization.CultureInfo.InvariantCulture, out float parsedHeight) ? parsedHeight : throw new UsageException("--height is a number"); break;
+                default: return false;
             }
-        }
-
-        if (source is null || outPath is null || profilePath is null)
-            throw new UsageException("atlas needs a file, --out and --profile");
+            return true;
+        });
+        var (source, outPath, profilePath) = read.Required("atlas needs a file, --out and --profile");
         if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
             throw new UsageException("atlas writes a .resonitepackage, which carries the texture");
-        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
-        if (string.IsNullOrEmpty(catalogPath))
-            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+        string catalogPath = CommandLine.CatalogPath(read.Catalog);
 
         var options = new AtlasObjectOptions { Form = form, Timing = timing, Height = height, ObjectName = name };
         AtlasObjectResult result;
@@ -357,80 +299,32 @@ public static class Program
             output.WriteLine($"resonite-objects: {refusal.Message}");
             return FoundErrors;
         }
-        if (textPath is not null)
-            File.WriteAllText(textPath, result.Text);
-        output.WriteLine($"wrote {outPath}: {result.Atlas.FrameCount} frames in a {result.Atlas.Columns} by {result.Atlas.Rows} grid, {result.Atlas.Timing.Total}");
+        read.Report(output, result.Text, source, [], $"wrote {outPath}: {result.Atlas.FrameCount} frames in a {result.Atlas.Columns} by {result.Atlas.Rows} grid, {result.Atlas.Timing.Total}");
         return Saved;
     }
 
     private static int RunLayers(string[] arguments, TextWriter output)
     {
-        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
-        for (var index = 0; index < arguments.Length; index++)
-        {
-            switch (arguments[index])
-            {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--profile": profilePath = Value(arguments, ref index); break;
-                case "--catalog": catalogPath = Value(arguments, ref index); break;
-                case "--text": textPath = Value(arguments, ref index); break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    if (source is not null)
-                        throw new UsageException("layers takes one file");
-                    source = arguments[index];
-                    break;
-            }
-        }
-
-        if (source is null || outPath is null || profilePath is null)
-            throw new UsageException("layers needs a file, --out and --profile");
+        WriteArguments read = WriteArguments.Read(arguments, "layers takes one file");
+        var (source, outPath, profilePath) = read.Required("layers needs a file, --out and --profile");
         if (ObjectSaver.FormatFor(outPath) != SaveFormat.Package)
             throw new UsageException("layers writes a .resonitepackage, which carries the clips");
-        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
-        if (string.IsNullOrEmpty(catalogPath))
-            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+        string catalogPath = CommandLine.CatalogPath(read.Catalog);
 
         var result = LayerStackPackageWriter.Write(LayerStackSpec.Read(source), outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath));
-        if (textPath is not null)
-            File.WriteAllText(textPath, result.Text);
-        output.WriteLine($"wrote {outPath}");
+        read.Report(output, result.Text, source, [], $"wrote {outPath}");
         return Saved;
     }
 
     private static int RunUi(string[] arguments, TextWriter output)
     {
-        string? source = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
-        for (var index = 0; index < arguments.Length; index++)
-        {
-            switch (arguments[index])
-            {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--profile": profilePath = Value(arguments, ref index); break;
-                case "--catalog": catalogPath = Value(arguments, ref index); break;
-                case "--text": textPath = Value(arguments, ref index); break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    if (source is not null)
-                        throw new UsageException("ui takes one file");
-                    source = arguments[index];
-                    break;
-            }
-        }
-
-        if (source is null || outPath is null || profilePath is null)
-            throw new UsageException("ui needs a file, --out and --profile");
+        WriteArguments read = WriteArguments.Read(arguments, "ui takes one file");
+        var (source, outPath, profilePath) = read.Required("ui needs a file, --out and --profile");
         ObjectSaver.FormatFor(outPath);
-        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
-        if (string.IsNullOrEmpty(catalogPath))
-            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
+        string catalogPath = CommandLine.CatalogPath(read.Catalog);
 
         var result = UixObjectWriter.Write(UixSpec.Read(source), outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath));
-        if (textPath is not null)
-            File.WriteAllText(textPath, result.Text);
-        output.WriteLine($"wrote {outPath}");
+        read.Report(output, result.Text, source, [], $"wrote {outPath}");
         return Saved;
     }
 
@@ -441,7 +335,7 @@ public static class Program
         {
             switch (arguments[index])
             {
-                case "--out": outPath = Value(arguments, ref index); break;
+                case "--out": outPath = CommandLine.Value(arguments, ref index); break;
                 default: throw new UsageException($"unknown argument {arguments[index]}");
             }
         }
@@ -455,41 +349,26 @@ public static class Program
 
     private static int RunRead(string[] arguments, TextWriter output)
     {
-        string? source = null, outPath = null, catalogPath = null;
+        string? outPath = null, chosenCatalog = null;
         bool discardGraphLayout = false;
-        for (var index = 0; index < arguments.Length; index++)
+        string? source = CommandLine.Read(arguments, (argument, value) =>
         {
-            switch (arguments[index])
+            switch (argument)
             {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--catalog": catalogPath = Value(arguments, ref index); break;
+                case "--out": outPath = value(); break;
+                case "--catalog": chosenCatalog = value(); break;
                 case RecordEquality.DiscardGraphLayout: discardGraphLayout = true; break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    if (source is not null)
-                        throw new UsageException("read takes one file");
-                    source = arguments[index];
-                    break;
+                default: return false;
             }
-        }
+            return true;
+        }, "read takes one file").FirstOrDefault();
 
         if (source is null)
             throw new UsageException("read needs a file");
-        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
-        if (string.IsNullOrEmpty(catalogPath))
-            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
-        Resonite.Assets.DataTrees.DataTreeDictionary record;
-        try
-        {
-            record = ObjectSaver.FormatFor(source) == SaveFormat.Package
-                ? ReadPackage(source)
-                : Resonite.Assets.DataTrees.DataTreeFile.Read(source);
-        }
-        catch (ObjectSaveException exception)
-        {
-            throw new UsageException(exception.Message);
-        }
+        string catalogPath = CommandLine.CatalogPath(chosenCatalog);
+        Resonite.Assets.DataTrees.DataTreeDictionary record = CommandLine.Format(source) == SaveFormat.Package
+            ? ReadPackage(source)
+            : Resonite.Assets.DataTrees.DataTreeFile.Read(source);
 
         var readBack = RecordEquality.ReadAndSaveAgain(record, Catalog.Load(catalogPath), discardGraphLayout);
         if (readBack.Differences.Count > 0)
@@ -511,26 +390,14 @@ public static class Program
 
     private static int RunParticles(string[] arguments, TextWriter output)
     {
-        string? preset = null, outPath = null, profilePath = null, catalogPath = null, textPath = null;
         bool list = false;
-        for (var index = 0; index < arguments.Length; index++)
+        WriteArguments read = WriteArguments.Read(arguments, "particles takes one preset", (argument, _) =>
         {
-            switch (arguments[index])
-            {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--profile": profilePath = Value(arguments, ref index); break;
-                case "--catalog": catalogPath = Value(arguments, ref index); break;
-                case "--text": textPath = Value(arguments, ref index); break;
-                case "--list": list = true; break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    if (preset is not null)
-                        throw new UsageException("particles takes one preset");
-                    preset = arguments[index];
-                    break;
-            }
-        }
+            if (argument != "--list")
+                return false;
+            list = true;
+            return true;
+        });
 
         if (list)
         {
@@ -538,28 +405,14 @@ public static class Program
                 output.WriteLine(name);
             return Saved;
         }
-        if (preset is null || outPath is null || profilePath is null)
-            throw new UsageException("particles needs a preset, --out and --profile");
+        var (preset, outPath, profilePath) = read.Required("particles needs a preset, --out and --profile");
         if (!ParticlePresets.All.TryGetValue(preset, out var make))
             throw new UsageException($"no preset {preset}; the presets are {string.Join(", ", ParticlePresets.All.Keys)}");
-        catalogPath ??= Environment.GetEnvironmentVariable(CatalogVariable);
-        if (string.IsNullOrEmpty(catalogPath))
-            throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
-        try
-        {
-            ObjectSaver.FormatFor(outPath);
-        }
-        catch (ObjectSaveException exception)
-        {
-            throw new UsageException(exception.Message);
-        }
+        string catalogPath = CommandLine.CatalogPath(read.Catalog);
+        CommandLine.Format(outPath);
 
         var result = ParticleEffectWriter.Write(make(), outPath, Catalog.Load(catalogPath), SaveProfile.Load(profilePath));
-        foreach (var warning in result.Warnings)
-            output.WriteLine($"{preset}: warning: {warning}");
-        if (textPath is not null)
-            File.WriteAllText(textPath, result.Text);
-        output.WriteLine($"wrote {outPath}");
+        read.Report(output, result.Text, preset, result.Warnings.Select(warning => $"{warning}"), $"wrote {outPath}");
         return Saved;
     }
 
@@ -571,20 +424,19 @@ public static class Program
 
     private static int RunMapBones(string[] arguments, TextWriter output)
     {
-        var sources = new List<string>();
         string? outPath = null, outDirectory = null;
         var evidence = BoneEvidence.Both;
         BodyProportions? proportions = null;
-        for (var index = 0; index < arguments.Length; index++)
+        List<string> sources = CommandLine.Read(arguments, (argument, value) =>
         {
-            switch (arguments[index])
+            switch (argument)
             {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--out-dir": outDirectory = Value(arguments, ref index); break;
-                case "--proportions": proportions = BoneMappingJson.ReadProportions(File.ReadAllText(Value(arguments, ref index))); break;
+                case "--out": outPath = value(); break;
+                case "--out-dir": outDirectory = value(); break;
+                case "--proportions": proportions = BoneMappingJson.ReadProportions(File.ReadAllText(value())); break;
                 case "--trace": BipedMapper.Trace = line => Console.Error.WriteLine(line); break;
                 case "--evidence":
-                    evidence = Value(arguments, ref index) switch
+                    evidence = value() switch
                     {
                         "both" => BoneEvidence.Both,
                         "names" => BoneEvidence.Names,
@@ -592,13 +444,10 @@ public static class Program
                         var other => throw new UsageException($"--evidence takes both, names or structure, not {other}"),
                     };
                     break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    sources.Add(arguments[index]);
-                    break;
+                default: return false;
             }
-        }
+            return true;
+        });
         if (sources.Count == 0)
             throw new UsageException("map-bones needs a skeleton file");
         if (outPath is not null && (sources.Count > 1 || outDirectory is not null))
@@ -624,16 +473,6 @@ public static class Program
                 output.WriteLine(json);
         }
         return allBiped ? Saved : FoundErrors;
-    }
-
-    private static string[] Names(string[] arguments, ref int index) =>
-        Value(arguments, ref index).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-    internal static string Value(string[] arguments, ref int index)
-    {
-        if (index + 1 >= arguments.Length)
-            throw new UsageException($"{arguments[index]} takes a value");
-        return arguments[++index];
     }
 
     internal sealed class UsageException(string message) : Exception(message);

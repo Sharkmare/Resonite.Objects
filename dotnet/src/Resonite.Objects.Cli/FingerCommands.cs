@@ -30,37 +30,34 @@ internal static class FingerCommands
 
     public static int RunFingerCurls(string[] arguments, TextWriter output)
     {
-        string? avatar = null, rigPath = null, outPath = null, posedPath = null;
+        string? rigPath = null, outPath = null, posedPath = null;
         int? mesh = null;
         var blendShapes = new Dictionary<string, double>(StringComparer.Ordinal);
         var options = new FingerCurlOptions();
-        for (int index = 0; index < arguments.Length; index++)
+        string? avatar = CommandLine.Read(arguments, (argument, value) =>
         {
-            switch (arguments[index])
+            switch (argument)
             {
-                case "--rig": rigPath = Value(arguments, ref index); break;
-                case "--out": outPath = Value(arguments, ref index); break;
-                case "--posed": posedPath = Value(arguments, ref index); break;
+                case "--rig": rigPath = value(); break;
+                case "--out": outPath = value(); break;
+                case "--posed": posedPath = value(); break;
                 case "--blendshape":
-                    string setting = Value(arguments, ref index);
+                    string setting = value();
                     int equals = setting.LastIndexOf('=');
                     if (equals <= 0)
                         throw new UsageException("--blendshape takes NAME=WEIGHT");
                     blendShapes[setting[..equals]] = Number(setting[(equals + 1)..]);
                     break;
-                case "--mesh": mesh = int.TryParse(Value(arguments, ref index), out int chosen) ? chosen : throw new UsageException("--mesh takes a mesh index"); break;
-                case "--steps": options = options with { Steps = [.. Value(arguments, ref index).Split(',').Select(Number)] }; break;
-                case "--preset": options = options with { Preset = Enum.TryParse(Value(arguments, ref index), out FingerPresetName preset) ? preset : throw new UsageException("--preset is Fist, Point or Idle") }; break;
-                case "--depth-tolerance": options = options with { DepthTolerance = Number(Value(arguments, ref index)) }; break;
-                case "--crossing-tolerance": options = options with { CrossingTolerance = Number(Value(arguments, ref index)) }; break;
-                case "--tune-step": options = options with { TuneStep = Number(Value(arguments, ref index)) }; break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    avatar = avatar is null ? arguments[index] : throw new UsageException("finger-curls takes one file");
-                    break;
+                case "--mesh": mesh = int.TryParse(value(), out int chosen) ? chosen : throw new UsageException("--mesh takes a mesh index"); break;
+                case "--steps": options = options with { Steps = [.. value().Split(',').Select(Number)] }; break;
+                case "--preset": options = options with { Preset = Enum.TryParse(value(), out FingerPresetName preset) ? preset : throw new UsageException("--preset is Fist, Point or Idle") }; break;
+                case "--depth-tolerance": options = options with { DepthTolerance = Number(value()) }; break;
+                case "--crossing-tolerance": options = options with { CrossingTolerance = Number(value()) }; break;
+                case "--tune-step": options = options with { TuneStep = Number(value()) }; break;
+                default: return false;
             }
-        }
+            return true;
+        }, "finger-curls takes one file").FirstOrDefault();
         if (avatar is null || rigPath is null)
             throw new UsageException("finger-curls needs a glTF file and --rig");
 
@@ -80,11 +77,7 @@ internal static class FingerCommands
             PosedHands.FromFitter(fitter, loaded.Mesh, options.Preset, options.Steps).Write(posedPath);
 
         JsonObject report = Report(fit, loaded, options);
-        string text = report.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
-        if (outPath is null)
-            output.WriteLine(text);
-        else
-            File.WriteAllText(outPath, text + "\n");
+        WriteJson(report, outPath, output);
         foreach (FingerFit finger in fit.Fingers)
         {
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -98,19 +91,14 @@ internal static class FingerCommands
 
     public static int RunFingerCrossings(string[] arguments, TextWriter output)
     {
-        string? posedPath = null, outPath = null;
-        for (int index = 0; index < arguments.Length; index++)
+        string? outPath = null;
+        string? posedPath = CommandLine.Read(arguments, (argument, value) =>
         {
-            switch (arguments[index])
-            {
-                case "--out": outPath = Value(arguments, ref index); break;
-                case var option when option.StartsWith("--", StringComparison.Ordinal):
-                    throw new UsageException($"unknown option {option}");
-                default:
-                    posedPath = posedPath is null ? arguments[index] : throw new UsageException("finger-crossings takes one file");
-                    break;
-            }
-        }
+            if (argument != "--out")
+                return false;
+            outPath = value();
+            return true;
+        }, "finger-crossings takes one file").FirstOrDefault();
         if (posedPath is null)
             throw new UsageException("finger-crossings needs a posed-hands .npz");
         PosedHands posed = PosedHands.Read(posedPath);
@@ -135,12 +123,17 @@ internal static class FingerCommands
             sides[side.ToString()] = new JsonObject { ["fingers"] = perFinger };
         }
         var document = new JsonObject { ["steps"] = new JsonArray([.. posed.Steps.Select(t => (JsonNode)t)]), ["sides"] = sides };
+        WriteJson(document, outPath, output);
+        return Saved;
+    }
+
+    private static void WriteJson(JsonObject document, string? outPath, TextWriter output)
+    {
         string text = document.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
         if (outPath is null)
             output.WriteLine(text);
         else
             File.WriteAllText(outPath, text + "\n");
-        return Saved;
     }
 
     private static JsonObject Report(FingerCurlFit fit, SkinnedAvatar avatar, FingerCurlOptions options)
