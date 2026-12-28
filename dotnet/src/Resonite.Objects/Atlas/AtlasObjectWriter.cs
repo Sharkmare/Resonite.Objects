@@ -72,6 +72,10 @@ public static class AtlasObjectWriter
         {
             throw new AtlasObjectException(tooLarge.Message);
         }
+        catch (OverflowException overflow)
+        {
+            throw new AtlasObjectException($"{Path.GetFileName(imagePath)}: {overflow.Message}");
+        }
 
         if (atlas.Timing.Total.Seconds <= 0)
             throw new AtlasObjectException($"{Path.GetFileName(imagePath)}: every frame has a delay of 0, so there is no time to play it in");

@@ -63,6 +63,13 @@ public class AtlasObjectTests
     }
 
     [Fact]
+    public void Delays_that_do_not_fit_are_refused()
+    {
+        var refused = Assert.Throws<AtlasObjectException>(() => AtlasFixtures.Write("number_edges/images/apng_delays.png", Profile));
+        Assert.Contains("do not fit 64 bits from frame 3", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_file_that_is_no_animated_image_format_is_refused()
     {
         string notAnImage = Path.Combine(RepositoryPaths.Root, "README.md");
