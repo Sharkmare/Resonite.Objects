@@ -207,7 +207,7 @@ public static class FbxPackageWriter
             FbxAnimationProperty.Scale => $"@{ids[target.Model]}.Scale",
             _ => $"@{RendererId(ids[target.Model])}.BlendShapeWeights[{(target.BlendShapeIndex ?? 0).ToString(CultureInfo.InvariantCulture)}]",
         });
-        return $"  Animator as animator {{ Clip = @animation_0; Fields = [{string.Join(", ", fields)}] }}";
+        return SceneText.AnimatorLine(fields);
     }
 
     private static void ModelText(FbxModel model, int depth, Dictionary<FbxModel, string> ids, Dictionary<FbxModel, WrittenMesh> meshes, StringBuilder text)
@@ -232,7 +232,7 @@ public static class FbxPackageWriter
             {
                 string bones = mesh.Joints.Count > 0 ? $"; Bones = [{string.Join(", ", mesh.Joints.Select(joint => "@" + ids[joint]))}]" : "";
                 string weights = mesh.BlendShapes > 0 ? $"; BlendShapeWeights = [{string.Join(", ", Enumerable.Repeat("0", mesh.BlendShapes))}]" : "";
-                text.AppendLine($"{indent}  SkinnedMeshRenderer as {RendererId(ids[model])} {{ {members}; BoundsComputeMethod = Static{bones}{weights} }}");
+                text.AppendLine(SceneText.SkinnedRendererLine(indent, RendererId(ids[model]), members, bones, weights));
             }
             else
                 text.AppendLine($"{indent}  MeshRenderer {{ {members} }}");
@@ -252,13 +252,7 @@ public static class FbxPackageWriter
         text.AppendLine("    slot Materials {");
         text.AppendLine("      slot \"default\" { PBS_Metallic as default_material { } }");
         text.AppendLine("    }");
-        if (stacks.Count > 0)
-        {
-            text.AppendLine("    slot Animations {");
-            for (int stack = 0; stack < stacks.Count; stack++)
-                text.AppendLine($"      slot {String(stacks[stack].Label)} {{ StaticAnimationProvider as animation_{stack} {{ URL = {String(stacks[stack].Url)} }} }}");
-            text.AppendLine("    }");
-        }
+        SceneText.AnimationSlots(text, stacks.Select(stack => (stack.Label, stack.Url)).ToList());
         text.AppendLine("  }");
     }
 

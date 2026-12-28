@@ -52,7 +52,7 @@ internal static class GltfAnimationText
     public static string AnimatorLine(IReadOnlyList<WrittenAnimation> animations, IReadOnlySet<int> jointNodes)
     {
         var fields = animations[0].Conversion.Targets.Select(target => FieldOf(target, jointNodes)).ToList();
-        return $"  Animator as animator {{ Clip = @animation_0; Fields = [{string.Join(", ", fields)}] }}";
+        return SceneText.AnimatorLine(fields);
     }
 
     private static string FieldOf(GltfAnimationTarget target, IReadOnlySet<int> jointNodes) => target.Path switch
@@ -79,12 +79,7 @@ internal static class GltfAnimationText
 
     public static void AssetsText(System.Text.StringBuilder text, IReadOnlyList<WrittenAnimation> animations)
     {
-        if (animations.Count == 0)
-            return;
-        text.AppendLine("    slot Animations {");
-        for (int animation = 0; animation < animations.Count; animation++)
-            text.AppendLine($"      slot {String(animations[animation].Label)} {{ StaticAnimationProvider as animation_{animation} {{ URL = {String(animations[animation].Url)} }} }}");
-        text.AppendLine("    }");
+        SceneText.AnimationSlots(text, animations.Select(animation => (animation.Label, animation.Url)).ToList());
     }
 
     /// <summary>Each difference from the engine's own import, as a line starting with its finding id.</summary>

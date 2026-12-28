@@ -393,7 +393,8 @@ public static class GltfPackageWriter
             {
                 string id = $"skinned_{Number(nodeIndex)}";
                 string bones = mesh.JointNodes.Count > 0 ? $"; Bones = [{string.Join(", ", mesh.JointNodes.Select(JointId).Select(joint => "@" + joint))}]" : "";
-                text.AppendLine($"{indent}  SkinnedMeshRenderer as {id} {{ {members}; BoundsComputeMethod = Static{bones}{Weights(file, node, meshIndex, mesh, label, options, warnings, placing.MorphAnimatedNodes.Contains(nodeIndex))} }}");
+                string weights = Weights(file, node, meshIndex, mesh, label, options, warnings, placing.MorphAnimatedNodes.Contains(nodeIndex));
+                text.AppendLine(SceneText.SkinnedRendererLine(indent, id, members, bones, weights));
                 placing.Rig.AddRenderer(id, mesh.JointNodes);
             }
             else
