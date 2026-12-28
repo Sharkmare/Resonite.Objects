@@ -160,7 +160,6 @@ internal sealed class UiBuilder
         return Current!;
     }
 
-    // An empty slot to nest into.
     public UiSlot Panel()
     {
         var panel = Next("Panel");
@@ -327,7 +326,6 @@ internal sealed class UiBuilder
         return (left, right);
     }
 
-    // A null text makes no label.
     public UiComponent Button(string? text, UiComponent? sprite, UiColor? tint, UiColor spriteTint, float split = 0.3333333f, float gap = 0.05f)
     {
         Next("Button");

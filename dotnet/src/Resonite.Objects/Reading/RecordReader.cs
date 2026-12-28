@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Resonite.Assets.DataTrees;
 using Resonite.Code.Catalogs;
+using Resonite.Code.Checking;
 using Resonite.Code.Syntax;
 
 namespace Resonite.Objects.Reading;
@@ -17,12 +18,6 @@ public sealed class RecordReadException(IReadOnlyList<string> reasons)
 public sealed partial class RecordReader
 {
     // The slot fields a slot line may set, each written only when it differs from SlotFieldDefaults.
-    private static readonly Dictionary<string, string> SlotFieldTypes = new(StringComparer.Ordinal)
-    {
-        ["Tag"] = "string", ["Active"] = "bool", ["Persistent"] = "bool", ["Position"] = "float3",
-        ["Rotation"] = "floatQ", ["Scale"] = "float3", ["OrderOffset"] = "long",
-    };
-
     private static readonly Dictionary<string, string> SlotFieldDefaults = new(StringComparer.Ordinal)
     {
         ["Tag"] = "null", ["Active"] = "true", ["Persistent"] = "true", ["Position"] = "float3(0, 0, 0)",
@@ -162,7 +157,7 @@ public sealed partial class RecordReader
                         slot.Components.Add(IndexComponent(entry, path));
                     break;
                 default:
-                    if (key != NameField && !SlotFieldTypes.ContainsKey(key))
+                    if (key != NameField && !SlotProperties.Types.ContainsKey(key))
                     {
                         Refuse($"slot {path} holds {key}, which is not a slot field Slot.Save writes");
                         break;
@@ -336,7 +331,7 @@ public sealed partial class RecordReader
         {
             if (field == NameField)
                 continue;
-            string written = Value(value, SlotFieldTypes[field], $"slot {slot.Path} {field}");
+            string written = Value(value, SlotProperties.Types[field], $"slot {slot.Path} {field}");
             if (written != SlotFieldDefaults[field])
                 slot.Lines.Add($"{field} = {written}");
         }

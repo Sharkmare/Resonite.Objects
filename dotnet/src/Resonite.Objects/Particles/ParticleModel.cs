@@ -42,7 +42,6 @@ public sealed record ParticleValue
     /// <summary>A literal taken as written, which <see cref="ParticleEffectReader"/> makes canonical.</summary>
     public static ParticleValue Literal(string text) => new(text, null);
 
-    /// <summary>The value as a number, when it is one.</summary>
     public float? AsNumber() => Part is null && float.TryParse(Text, NumberStyles.Float, CultureInfo.InvariantCulture, out float number) ? number : null;
 
     public override string ToString() => Text;
@@ -66,7 +65,6 @@ public sealed class ParticleComponent(string type, IEnumerable<ParticleMember> m
 
     public ParticleValue? Member(string name) => Members.FirstOrDefault(member => member.Name == name)?.Value;
 
-    /// <summary>A copy with the member set to the value, replacing it where it is set already.</summary>
     public ParticleComponent With(string name, ParticleValue value) =>
         Member(name) is null
             ? new(Type, [.. Members, new ParticleMember(name, value)])

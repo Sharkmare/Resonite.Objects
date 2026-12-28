@@ -20,8 +20,6 @@ internal sealed class GltfTextureTable(GltfFile file, string baseDirectory, Reso
 
     public List<(string Label, string Line)> Written { get; } = [];
 
-    public int ImagesWritten => _imageUrls.Count;
-
     /// <summary>What the import report names without refusing, such as a map rounded at 16 bits.</summary>
     public List<string> Findings { get; } = [];
 

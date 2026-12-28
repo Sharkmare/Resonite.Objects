@@ -101,7 +101,7 @@ public static class FbxPackageWriter
 
             var animationLosses = new List<ConversionLoss>();
             IReadOnlyList<WrittenStack> stacks = WriteStacks(scene, package, options, animationLosses, refusals);
-            RefuseTargetsWithNoSlotMember(scene, stacks, meshes, refusals);
+            RefuseTargetsWithNoSlotMember(stacks, meshes, refusals);
             if (refusals.Count > 0)
                 throw new FbxPackageException(refusals);
             warnings.AddRange(Findings(stacks));
@@ -192,7 +192,7 @@ public static class FbxPackageWriter
         return written;
     }
 
-    private static void RefuseTargetsWithNoSlotMember(FbxSceneFile scene, IReadOnlyList<WrittenStack> stacks, Dictionary<FbxModel, WrittenMesh> meshes, List<string> refusals)
+    private static void RefuseTargetsWithNoSlotMember(IReadOnlyList<WrittenStack> stacks, Dictionary<FbxModel, WrittenMesh> meshes, List<string> refusals)
     {
         if (stacks.Count == 0)
             return;

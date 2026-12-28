@@ -138,8 +138,6 @@ public sealed partial class ObjectRecordWriter
         };
     }
 
-    private static double Number(LiteralExpression literal) => literal.Value is decimal whole ? (double)whole : (double)literal.Value!;
-
     // SyncType.InternalSave: the type's index in the record's type table (SaveControl.SaveType), or -1.
     private DataTreeValue TypeValue(Expression value) => value switch
     {

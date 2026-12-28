@@ -23,7 +23,6 @@ public static class UixSpec
     public static readonly string[] RadioValueTypes = ["bool", "int", "long", "float", "double", "string"];
     public const int MaxRepeatCount = 2000;
 
-    private static readonly Dictionary<string, string> LaterTypes = new(StringComparer.Ordinal);
 
     internal static readonly string[] TopKeys = ["name", "stylePreset", "styles", "spec"];
     private static readonly string[] LiveOnlyKeys = ["parentId", "atomic", "dryRun", "verify", "verifyStrict", "verifyFrames"];
@@ -135,8 +134,6 @@ public static class UixSpec
 
             if (type is null)
                 Problems.Add($"element '{label}' has no 'type'; valid types: {string.Join(", ", WrittenTypes)}");
-            else if (LaterTypes.TryGetValue(type, out string? reason))
-                Problems.Add($"element '{label}': type '{type}' {reason}");
             else if (type == "repeat")
                 Problems.Add($"element '{label}': a repeat stamps the children of a container, so it cannot stand where one element is read");
             else if (!WrittenTypes.Contains(type))

@@ -69,12 +69,12 @@ public static class LayerStackText
         {
             string id = $"override_{stage.Layer}_{channel.Bone}_{channel.Member.ToString().ToLowerInvariant()}";
             string rest = Rest(channel);
-            Mapper(stage.Layer, MapperType(channel.Member), id, channel, stage, rest, rest, sink);
+            Mapper(stage.Layer, MapperType(channel.Member), id, stage, rest, rest, sink);
             _fields[stage.Layer][stage.Track] = $"@{id}.TargetMax";
             return $"@{id}.TargetMin";
         }
 
-        private void Mapper(int layer, string type, string id, Channel channel, Stage stage, string targetMin, string targetMax, string target) =>
+        private void Mapper(int layer, string type, string id, Stage stage, string targetMin, string targetMax, string target) =>
             Add(_mappers, layer, $"{type} as {id} {{ Source = @weight_{layer}.Value; SourceMin = 0; SourceMax = {Float(1f / stage.MaskWeight)}; " +
                 $"TargetMin = {targetMin}; TargetMax = {targetMax}; AllowReverseMapping = false; Clamp = true; Target = {target} }}");
 

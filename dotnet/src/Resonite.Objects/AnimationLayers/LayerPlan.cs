@@ -57,7 +57,7 @@ internal sealed class LayerPlan
                 problems.Add($"{label}: weight {description.Weight} is outside 0 to 1");
 
             var clipChannels = ClipChannels(label, description.Clip, boneIndex, problems);
-            var weights = MaskWeights(label, description, clipChannels.Select(found => found.Channel).ToList(), stack.Bones, boneIndex, problems);
+            var weights = MaskWeights(label, description, clipChannels.Select(found => found.Channel).ToList(), boneIndex, problems);
             int kept = 0;
             foreach (var (channel, track) in clipChannels)
             {
@@ -165,7 +165,7 @@ internal sealed class LayerPlan
     }
 
     // A bone name containing '.' is matched as a bone before the key is split into bone and member.
-    private static Func<Channel, float> MaskWeights(string label, AnimationLayer layer, List<Channel> clipChannels, IReadOnlyList<RigBone> bones,
+    private static Func<Channel, float> MaskWeights(string label, AnimationLayer layer, List<Channel> clipChannels,
         Dictionary<string, int> boneIndex, List<string> problems)
     {
         if (layer.Mask is null)

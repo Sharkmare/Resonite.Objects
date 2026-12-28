@@ -86,7 +86,7 @@ internal sealed class StructureSolver
         yield return -Vector3.UnitX;
     }
 
-    private sealed record LimbFit(double Cost, int Upper, int Lower, int End, int? Next, int? Before, List<string> Evidence, List<int> Path);
+    private sealed record LimbFit(double Cost, int Upper, int Lower, int End, int? Next, List<string> Evidence, List<int> Path);
 
     private sealed record FingerChain(List<int> Nodes);
 
@@ -217,7 +217,7 @@ internal sealed class StructureSolver
                 return Drop("the limbs share no ancestor");
             int armMeeting = _skeleton.LowestCommonAncestor(new[] { armA.Upper, armB.Upper });
             DecideForward(legA, legB, armA, armB);
-            double spineCost = MapSpineAndHead(hips, armMeeting, legA, legB);
+            double spineCost = MapSpineAndHead(hips, armMeeting);
             if (double.IsPositiveInfinity(spineCost))
                 return Drop("the arms do not meet above the hips");
             Cost = legCost + armCost + spineCost + UprightPrior() + _forwardDoubt;
@@ -367,7 +367,7 @@ internal sealed class StructureSolver
                         cost += NameCost(path[upper], BoneKind.UpperLeg, null) + NameCost(path[lower], BoneKind.LowerLeg, null)
                             + NameCost(path[end], BoneKind.Foot, null);
                         if (best is null || cost < best.Cost)
-                            best = new LimbFit(cost, path[upper], path[lower], path[end], null, upper > 0 ? path[upper - 1] : null, new List<string>
+                            best = new LimbFit(cost, path[upper], path[lower], path[end], null, new List<string>
                             {
                                 $"structure: mirrored chain reaching the floor; thigh {BipedMapper.Format(thigh / _bodyHeight)} and shin {BipedMapper.Format(shin / _bodyHeight)} of the body height (ratio {BipedMapper.Format(thigh / shin)}); ankle {BipedMapper.Format(footHeight)} of the leg above the sole",
                             }, path);
@@ -439,7 +439,7 @@ internal sealed class StructureSolver
                             + NameCost(path[end], BoneKind.Hand, null);
                         cost -= hand is not null ? 2 : 0;
                         if (best is null || cost < best.Cost)
-                            best = new LimbFit(cost, path[upper], path[lower], path[end], null, upper > 0 ? path[upper - 1] : null, new List<string>
+                            best = new LimbFit(cost, path[upper], path[lower], path[end], null, new List<string>
                             {
                                 $"structure: mirrored chain above the hips{(hand is not null ? " ending in a hand that branches into fingers" : "")}; upper arm {BipedMapper.Format(upperArm / _bodyHeight)} and forearm {BipedMapper.Format(foreArm / _bodyHeight)} of the body height (ratio {BipedMapper.Format(upperArm / foreArm)})",
                             }, path);
@@ -522,7 +522,7 @@ internal sealed class StructureSolver
             }
         }
 
-        private double MapSpineAndHead(int hips, int armMeeting, LimbFit legA, LimbFit legB)
+        private double MapSpineAndHead(int hips, int armMeeting)
         {
             if (armMeeting < 0 || (armMeeting != hips && !_skeleton.IsAncestor(hips, armMeeting)))
                 return double.PositiveInfinity;
@@ -676,7 +676,7 @@ internal sealed class StructureSolver
                 List<FingerChain> chains = FingerChains(arm.End, null);
                 if (chains.Count < 3)
                     continue;
-                FingerChain thumb = PickThumb(arm.End, chains, null, Vector3.Zero, out _);
+                FingerChain thumb = PickThumb(arm.End, chains, Vector3.Zero, out _);
                 Vector3 mean = chains.Where(chain => chain != thumb).Aggregate(Vector3.Zero, (sum, chain) => sum + _positions[chain.Nodes[0]])
                     / (chains.Count - 1);
                 Vector3 offset = _positions[thumb.Nodes[0]] - mean;
@@ -760,7 +760,7 @@ internal sealed class StructureSolver
             }
         }
 
-        private FingerChain PickThumb(int hand, List<FingerChain> chains, Side? side, Vector3 forward, out string evidence)
+        private FingerChain PickThumb(int hand, List<FingerChain> chains, Vector3 forward, out string evidence)
         {
             if (_solver._useNames)
             {
@@ -818,7 +818,7 @@ internal sealed class StructureSolver
                 _notes.Add($"the {side.ToString().ToLowerInvariant()} hand has {chains.Count} finger chain(s): no fingers mapped");
                 return;
             }
-            FingerChain thumb = PickThumb(hand, chains, side, _forward, out string thumbEvidence);
+            FingerChain thumb = PickThumb(hand, chains, _forward, out string thumbEvidence);
             BipedMapper.Trace?.Invoke($"  {side} hand {_skeleton.Nodes[hand].Name}: chains {string.Join(", ", chains.Select(chain => string.Join("/", chain.Nodes.Select(node => _skeleton.Nodes[node].Name))))}");
             var rest = chains.Where(chain => chain != thumb)
                 .OrderBy(chain => Vector3.Distance(_positions[chain.Nodes[0]], _positions[thumb.Nodes[0]])).ToList();
